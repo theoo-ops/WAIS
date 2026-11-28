@@ -1,28 +1,36 @@
-import { useState } from 'react';
-import { Button, Logo, Panel, Scene } from '../components/ui.jsx';
+import { Badge, Icon, Pill, useScreenFocus } from '../components/town.jsx';
 
-export default function Start({ canContinue, onStart, onContinue }) {
-  const [help, setHelp] = useState(false);
+/** Screen 1 — Title. Rendered inside the shared <Scene> by App. */
+export default function Start({ canContinue, onStart, onContinue, onHowTo }) {
+  const heading = useScreenFocus();
   return (
-    <Scene>
-      <div className="absolute inset-x-0 top-10 flex flex-col items-center gap-2 text-center">
-        <div className="motion-safe:animate-pop"><Logo /></div>
-        <h1 className="text-[112px] font-bold leading-none text-[#FFBF00] [-webkit-text-stroke:5px_black] [paint-order:stroke_fill] motion-safe:animate-pop [animation-delay:80ms]">WAIS</h1>
-        <p className="rounded-lg bg-white px-5 py-1 text-base font-semibold motion-safe:animate-pop [animation-delay:160ms]">Web-based Adventure Game for Interactive Skills</p>
-        <div className="mt-3 flex gap-4 motion-safe:animate-pop [animation-delay:240ms]">
-          <Button tone="sun" className="w-40" onClick={onStart}>▶ Start</Button>
-          <Button tone="teal" className="w-40" disabled={!canContinue} onClick={onContinue}>↪ Continue</Button>
-        </div>
-        <Button tone="coral" className="w-52 motion-safe:animate-pop [animation-delay:320ms]" onClick={() => setHelp(true)}>How to Play?</Button>
+    <div className="absolute inset-x-0 top-14 flex flex-col items-center text-center">
+      <Badge />
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="mt-1.5 font-display text-[84px] font-extrabold leading-[.95] tracking-[2px] text-town-title outline-none [-webkit-text-stroke:7px_#1F2A44] [paint-order:stroke_fill] [text-shadow:3px_4px_0_#1F2A44]"
+      >
+        WAIS
+      </h1>
+      <p className="relative -mt-1.5 rounded-full border-2 border-town-teal bg-white px-4 py-1.5 font-body text-xs font-bold text-town-ink shadow-[0_4px_12px_rgba(31,42,68,.08)]">
+        Web-based Adventure Game for Interactive Skills
+      </p>
+      <div className="mt-6 flex gap-3">
+        <Pill tone="orange" className="h-[34px] min-w-[110px] text-sm" onClick={onStart}>
+          <Icon.play className="h-[1em] w-[1em]" /> Start
+        </Pill>
+        <Pill
+          tone="teal"
+          className="h-[34px] min-w-[110px] text-sm"
+          disabled={!canContinue}
+          title={canContinue ? 'Continue your saved game' : 'No saved game yet'}
+          onClick={onContinue}
+        >
+          <Icon.restart className="h-[1em] w-[1em]" /> Continue
+        </Pill>
       </div>
-      {help && (
-        <div className="absolute inset-0 z-20 grid place-items-center bg-black/30">
-          <Panel className="w-[520px] text-center text-lg">
-            <p>Walk the map, enter a stop, and sort each item as a Need (helps you live and work) or a Want (nice to have). Fewer mistakes earn more stars and XP.</p>
-            <Button className="mt-4" onClick={() => setHelp(false)}>Got it</Button>
-          </Panel>
-        </div>
-      )}
-    </Scene>
+      <Pill tone="coral" className="mt-3.5 h-[38px] min-w-[150px] text-[15px]" onClick={onHowTo}>How to Play?</Pill>
+    </div>
   );
 }
