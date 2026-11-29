@@ -70,6 +70,7 @@ export default function App() {
   const [weekStart, setWeekStart] = useState(EMPTY_ENVELOPES);
   const [flags, setFlags] = useState([]);
   const [links, setLinks] = useState([]);
+  const [celebrate, setCelebrate] = useState(null); // place id just unlocked, for the map's unlock moment
 
   useEffect(() => {
     try { if (game.player.name) localStorage.setItem(KEY, JSON.stringify(game)); } catch { /* storage unavailable */ }
@@ -95,6 +96,7 @@ export default function App() {
     }));
     setResult({
       retry: 'catch',
+      unlockId: allNeeds ? 'home' : null,
       title: allNeeds ? 'Task Completed!' : "Time's Up!",
       stars, xpGain, wallet, badge, unlocked,
       explanation: explainRun({ ...run, allNeeds, wallet }),
@@ -120,6 +122,7 @@ export default function App() {
     }));
     setResult({
       retry: 'budget',
+      unlockId: 'cafe',
       title: 'Task Completed!',
       stars: rating.stars, xpGain, wallet, badge, unlocked: 'Internet Cafe',
       explanation: explainWeek(rating),
@@ -143,6 +146,7 @@ export default function App() {
     }));
     setResult({
       retry: 'email',
+      unlockId: 'mall',
       title: 'Task Completed!',
       stars, xpGain, wallet: game.wallet, badge, unlocked: 'Mall',
       explanation: explainCafe(run),
@@ -162,7 +166,7 @@ export default function App() {
     character: <Character initial={game.player} onConfirm={(player) => { setGame((g) => ({ ...g, player })); setScreen('prologue'); }} />,
     prologue: <Prologue player={game.player} onDone={() => setScreen('kitchen')} />,
     kitchen: <Kitchen onDone={() => setScreen('map')} />,
-    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} />,
+    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} />,
     catchHowto: (
       <EdgeScene>
         <HowToPlay {...CATCH_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('catch')} />
@@ -186,7 +190,7 @@ export default function App() {
     email: <EmailInspect key={round} wallet={game.wallet} onDone={(found) => { setFlags(found); setScreen('links'); }} onExit={() => setScreen('map')} />,
     links: <LinkCheck key={round} wallet={game.wallet} onDone={(r) => { setLinks(r); setScreen('trace'); }} onExit={() => setScreen('map')} />,
     trace: <Trace onDone={finishCafe} />,
-    result: result && <Result result={result} onRetry={() => { setRound((r) => r + 1); setScreen(result.retry); }} onContinue={() => setScreen('map')} />,
+    result: result && <Result result={result} onRetry={() => { setRound((r) => r + 1); setScreen(result.retry); }} onContinue={() => { setCelebrate(result.unlockId); setScreen('map'); }} />,
   };
 
   // Title, How to Play and Character share one Scene, so the sky and clouds stay put while the foreground fades between screens.

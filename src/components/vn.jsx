@@ -90,7 +90,7 @@ export function useAdvanceKeys(onAdvance) {
   useEffect(() => {
     function onKey(e) {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-      const onControl = e.target.closest?.('button, a, input, textarea, select');
+      const onControl = e.target.closest?.('button, a, input, textarea, select, [role="button"]');
       if (e.key === 'ArrowRight' || ((e.key === 'Enter' || e.key === ' ') && !onControl)) {
         e.preventDefault();
         onAdvance();

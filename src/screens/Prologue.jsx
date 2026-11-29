@@ -107,7 +107,180 @@ function Street() {
   );
 }
 
-export function Room({ wall = '#F2E4CC', clock = true, window: showWindow = true, curtainX = null }) {
+/** Extra décor for the Chapter 2 "Your Home" scene. Each piece is drawn at its own layer inside Room. */
+const SUN = { x: 114, y: 106, r: 13 };
+
+function HomeWallpaper() {
+  return (
+    <>
+      <defs>
+        <pattern id="home-dots" width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="20" cy="20" r="4" fill="#EBD9B4" fillOpacity=".4" />
+        </pattern>
+      </defs>
+      <rect width="960" height="370" fill="url(#home-dots)" />
+    </>
+  );
+}
+
+/** Glow + 12 alternating rays behind the sun, clipped to the window pane. */
+function HomeSunRays() {
+  const { x, y, r } = SUN;
+  return (
+    <>
+      <defs>
+        <clipPath id="home-pane"><rect x="88" y="80" width="104" height="120" /></clipPath>
+        <radialGradient id="home-glow">
+          <stop offset="0" stopColor="#FFF3B0" stopOpacity="1" />
+          <stop offset="1" stopColor="#FFF3B0" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <g clipPath="url(#home-pane)">
+        <circle cx={x} cy={y} r={r * 2.8} fill="url(#home-glow)" className="home-glow" opacity=".45" />
+        <g className="home-rays" strokeWidth="3" strokeLinecap="round">
+          {Array.from({ length: 12 }, (_, i) => {
+            const long = i % 2 === 0;
+            const a = (i * 30 * Math.PI) / 180;
+            const r1 = r * 1.6;
+            const r2 = r * (long ? 2.4 : 2.0);
+            return (
+              <line key={i} x1={x + Math.cos(a) * r1} y1={y + Math.sin(a) * r1} x2={x + Math.cos(a) * r2} y2={y + Math.sin(a) * r2}
+                stroke={long ? '#F7C95B' : '#FFE08A'} />
+            );
+          })}
+        </g>
+      </g>
+    </>
+  );
+}
+
+function HomeWindowExtras() {
+  return (
+    <>
+      {/* frame re-drawn over the rays, plus a faint centre mullion */}
+      <rect x="84" y="76" width="112" height="128" fill="none" stroke="#fff" strokeWidth="7" />
+      <line x1="140" y1="80" x2="140" y2="200" stroke="#fff" strokeOpacity=".4" strokeWidth="3" />
+    </>
+  );
+}
+
+function HomeTiebacks() {
+  return [56, 192].map((x) => (
+    <g key={x}>
+      <rect x={x - 1} y="169" width="34" height="8" rx="4" fill="#F7EBD8" />
+      <circle cx={x + 16} cy="173" r="3.5" fill="#E8A857" />
+    </g>
+  ));
+}
+
+function HomeSill() {
+  return (
+    <g>
+      <rect x="43" y="232" width="183" height="8" rx="2" fill="#B9834F" />
+      <rect x="45" y="240" width="179" height="3" rx="1" fill="#9A6A3C" />
+      {/* yellow cup, left end */}
+      <rect x="54" y="220" width="12" height="12" rx="2.5" fill="#F7C95B" />
+      <path d="M66 223 q6 0 6 4 q0 4 -6 4" fill="none" stroke="#F7C95B" strokeWidth="2.5" />
+      {/* terracotta pot with three round leaves, right end */}
+      <circle cx="202" cy="210" r="6" fill="#5FA86B" />
+      <circle cx="212" cy="206" r="6.5" fill="#5FA86B" />
+      <circle cx="221" cy="211" r="5.5" fill="#5FA86B" />
+      <path d="M199 216 H223 L220 232 H202 Z" fill="#D98B5F" />
+      <rect x="197" y="214" width="28" height="5" rx="2" fill="#C2774E" />
+    </g>
+  );
+}
+
+function HomeWallCluster() {
+  return (
+    <g>
+      {/* framed piggy-bank picture (x 51–57%, y 25–42%) */}
+      <rect x="490" y="135" width="57" height="92" rx="4" fill="#B9834F" />
+      <rect x="496" y="141" width="45" height="80" rx="2" fill="#FDF5E0" />
+      <circle cx="518" cy="166" r="6" fill="#F7C95B" />
+      <line x1="515" y1="166" x2="521" y2="166" stroke="#E0A93E" strokeWidth="1.5" />
+      <ellipse cx="518" cy="194" rx="15" ry="11" fill="#F4A6C0" />
+      <path d="M509 185 l3 -6 l4 5 z" fill="#F4A6C0" />
+      <circle cx="531" cy="195" r="4" fill="#EF93B2" />
+      <rect x="514" y="183" width="9" height="2.5" rx="1.2" fill={INK} />
+      <circle cx="526" cy="190" r="1.3" fill={INK} />
+      <rect x="509" y="203" width="4" height="6" rx="1.5" fill="#F4A6C0" />
+      <rect x="523" y="203" width="4" height="6" rx="1.5" fill="#F4A6C0" />
+
+      {/* floating shelf (x 59–70%, y 45–46.5%) with books, plant, mug */}
+      <path d="M582 251 h7 l-7 10 z" fill="#9A6A3C" />
+      <path d="M656 251 h7 l0 10 z" fill="#9A6A3C" />
+      <rect x="566" y="243" width="106" height="6" rx="2" fill="#B9834F" />
+      <rect x="566" y="248" width="106" height="2.5" rx="1" fill="#9A6A3C" />
+      {[[573, 236, 34, '#E8A857'], [576, 229, 30, '#7BBFB0'], [574, 222, 32, '#E5A59B']].map(([x, y, w, c]) => (
+        <g key={c}>
+          <rect x={x} y={y} width={w} height="7" rx="1.5" fill={c} />
+          <rect x={x + w - 4} y={y + 1.5} width="3" height="4" fill="#fff" opacity=".6" />
+        </g>
+      ))}
+      <circle cx="628" cy="226" r="9" fill="#5FA86B" />
+      <circle cx="625" cy="223" r="3" fill="#7CC489" />
+      <path d="M620 232 H636 L634 243 H622 Z" fill="#FDF5E0" />
+      <rect x="649" y="233" width="11" height="10" rx="2" fill="#fff" stroke="#E2CFAF" strokeWidth="1" />
+      <path d="M660 236 q4 0 4 3 q0 3 -4 3" fill="none" stroke="#fff" strokeWidth="2" />
+
+      {/* wall calendar (x 70.5–77%, y 24–40%) */}
+      <g aria-hidden>
+        <rect x="677" y="130" width="62" height="86" rx="4" fill="#fff" />
+        <rect x="677" y="130" width="62" height="16" rx="4" fill="#E8A857" />
+        <rect x="677" y="140" width="62" height="6" fill="#E8A857" />
+        {Array.from({ length: 28 }, (_, i) => {
+          const cx = 684 + (i % 7) * 7.3;
+          const cy = 154 + Math.floor(i / 7) * 14;
+          return <rect key={i} x={cx} y={cy} width="5" height="5" rx="1" fill="#D6DAE2" />;
+        })}
+        {[[2, 0], [5, 1], [3, 2]].map(([c, r]) => <circle key={`${c}${r}`} cx={686.5 + c * 7.3} cy={156.5 + r * 14} r="2.2" fill="#E8A857" />)}
+        <path d={`M${684 + 5 * 7.3} ${154 + 3 * 14 + 2.5} l1.8 1.8 l3.4 -3.6`} fill="none" stroke="#5CBFAE" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="677" y="130" width="62" height="86" rx="4" fill="none" stroke={INK} strokeWidth="3" />
+        <rect x="690" y="125" width="4" height="10" rx="2" fill={INK} />
+        <rect x="722" y="125" width="4" height="10" rx="2" fill={INK} />
+      </g>
+    </g>
+  );
+}
+
+function HomeBedExtras() {
+  return (
+    <>
+      <circle cx="852" cy="296" r="12" fill="#E8A857" />
+      <rect x="752" y="321" width="226" height="4" rx="2" fill="#FDF5E0" />
+    </>
+  );
+}
+
+function HomeFloorExtras() {
+  // round rug (x 38–64%, y 83–97%) with a scalloped edge
+  const scallops = Array.from({ length: 30 }, (_, i) => {
+    const t = (i / 30) * Math.PI * 2;
+    return [490 + Math.cos(t) * 118, 486 + Math.sin(t) * 33];
+  });
+  return (
+    <>
+      <ellipse cx="490" cy="492" rx="126" ry="38" fill="#1F2A44" opacity=".08" />
+      {scallops.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="6.5" fill="#5FA898" />)}
+      <ellipse cx="490" cy="486" rx="119" ry="34" fill="#7BBFB0" />
+      <ellipse cx="490" cy="486" rx="86" ry="24" fill="none" stroke="#FDF5E0" strokeWidth="4" />
+      <ellipse cx="490" cy="486" rx="50" ry="14" fill="none" stroke="#FDF5E0" strokeWidth="4" />
+
+      {/* potted floor plant (x 2–9.5%, y 49–70%) */}
+      <ellipse cx="55" cy="380" rx="27" ry="5" fill="#1F2A44" opacity=".12" />
+      <g className="home-plant">
+        {[[-30, 70, '#4F9660'], [-14, 92, '#5FA86B'], [2, 100, '#4F9660'], [16, 90, '#5FA86B'], [30, 72, '#4F9660'], [-4, 80, '#5FA86B']].map(([rot, len, c], i) => (
+          <ellipse key={i} cx="55" cy={340 - len / 2} rx="9" ry={len / 2} fill={c} transform={`rotate(${rot} 55 340)`} />
+        ))}
+      </g>
+      <path d="M36 344 H74 L69 378 H41 Z" fill="#D98B5F" />
+      <rect x="32" y="337" width="46" height="9" rx="3" fill="#C2774E" />
+    </>
+  );
+}
+
+export function Room({ wall = '#F2E4CC', clock = true, window: showWindow = true, curtainX = null, homeDetails = false, clockX = 612 }) {
   return (
     <svg viewBox="0 0 960 540" className="absolute inset-0 h-full w-full" aria-hidden>
       <rect width="960" height="380" fill={wall} />
@@ -119,25 +292,31 @@ export function Room({ wall = '#F2E4CC', clock = true, window: showWindow = true
           <line x1={(i * 173) % 900 + 40} y1={y - 24} x2={(i * 173) % 900 + 40} y2={y} />
         </g>
       ))}
+      {homeDetails && <HomeWallpaper />}
 
       {/* window with curtains */}
       {showWindow && (
         <>
           <rect x="84" y="76" width="112" height="128" fill="#A9D8F0" stroke="#fff" strokeWidth="7" />
+          {homeDetails && <HomeSunRays />}
           <circle cx="114" cy="106" r="13" fill="#FFC94A" />
+          {homeDetails && <HomeWindowExtras />}
           <rect x="56" y="64" width="32" height="166" rx="5" fill="#F2A29A" />
           <rect x="192" y="64" width="32" height="166" rx="5" fill="#F2A29A" />
+          {homeDetails && <HomeTiebacks />}
+          {homeDetails && <HomeSill />}
         </>
       )}
+      {homeDetails && <HomeWallCluster />}
       {curtainX !== null && <rect x={curtainX} y="62" width="34" height="182" rx="4" fill="#F2A29A" />}
 
       {clock && (<>
       {/* clock */}
-      <circle cx="612" cy="90" r="24" fill="#fff" stroke={INK} strokeWidth="4" />
-      <line x1="612" y1="90" x2="612" y2="74" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-      <line x1="612" y1="90" x2="624" y2="90" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
-      <line x1="612" y1="94" x2="612" y2="71" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" className="[transform-box:view-box] motion-safe:animate-tick" style={{ transformOrigin: '612px 90px' }} />
-      <circle cx="612" cy="90" r="2.5" fill={INK} />
+      <circle cx={clockX} cy="90" r="24" fill="#fff" stroke={INK} strokeWidth="4" />
+      <line x1={clockX} y1="90" x2={clockX} y2="74" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <line x1={clockX} y1="90" x2={clockX + 12} y2="90" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <line x1={clockX} y1="94" x2={clockX} y2="71" stroke="#E5484D" strokeWidth="1.5" strokeLinecap="round" className="[transform-box:view-box] motion-safe:animate-tick" style={{ transformOrigin: `${clockX}px 90px` }} />
+      <circle cx={clockX} cy="90" r="2.5" fill={INK} />
       </>)}
 
       {/* bed */}
@@ -145,6 +324,8 @@ export function Room({ wall = '#F2E4CC', clock = true, window: showWindow = true
       <rect x="772" y="282" width="64" height="24" rx="10" fill="#fff" stroke="#E2CFAF" strokeWidth="2.5" />
       <rect x="750" y="318" width="230" height="70" rx="10" fill="#6E9C9A" />
       <rect x="744" y="380" width="236" height="28" rx="6" fill="#8A5A3C" />
+      {homeDetails && <HomeBedExtras />}
+      {homeDetails && <HomeFloorExtras />}
     </svg>
   );
 }

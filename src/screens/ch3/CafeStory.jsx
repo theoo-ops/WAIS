@@ -215,7 +215,7 @@ export default function CafeStory({ onDone }) {
         {atCafe ? (
           <CafeRoom monitors={beat.scene === 'cafe-meet' ? [290, 422] : [298, 432]} evidence={beat.scene === 'cafe-meet'} />
         ) : (
-          <Room wall="#F8E6C8" clock={false} window={false} curtainX={336} />
+          <Room wall="#F8E6C8" homeDetails clockX={627} />
         )}
       </div>
 

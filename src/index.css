@@ -7,3 +7,72 @@
   body { @apply bg-wais-sky font-sans text-wais-ink antialiased; overscroll-behavior: none; }
   input { @apply text-base; } /* 16px stops iOS zooming on focus */
 }
+
+/* ---------- Chapter 1 kitchen: ambient motion and props ---------- */
+@keyframes k-flyalong { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes k-flutter { from { transform: scaleY(1); } to { transform: scaleY(.3); } }
+@keyframes k-twitch { 0%, 84%, 100% { transform: rotate(0); } 88% { transform: rotate(-16deg); } 92% { transform: rotate(12deg); } }
+@keyframes k-rub { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(22deg); } }
+@keyframes k-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+@keyframes k-mote { 0% { transform: translate(0, 0); opacity: 0; } 20%, 80% { opacity: .6; } 100% { transform: translate(14px, -46px); opacity: 0; } }
+@keyframes k-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } 75% { transform: rotate(-1.5deg); } }
+@keyframes k-glow { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: .65; transform: scale(1.18); } }
+
+.k-wing { transform-box: fill-box; transform-origin: 50% 100%; }
+.k-fly[data-mode="rest"] .k-wing { animation: k-twitch 3s ease-in-out infinite; }
+.k-fly[data-mode="fly"] .k-wing, .k-fly[data-mode="zip"] .k-wing { animation: k-flutter 45ms linear infinite alternate; }
+.k-legs-front { transform-box: fill-box; transform-origin: 50% 0; }
+.k-fly[data-mode="rest"] .k-legs-front { animation: k-rub .45s ease-in-out infinite; }
+.k-curtain { transform-box: fill-box; transform-origin: 50% 0; animation: k-sway 6s ease-in-out infinite; }
+.k-mote { animation: k-mote 5s ease-in-out infinite; }
+.k-door { transform-box: view-box; transform-origin: 578px 250px; }
+.k-door.is-wobbling { animation: k-wobble .5s ease-in-out; }
+.k-glow { transform-box: fill-box; transform-origin: center; animation: k-glow 3s ease-in-out infinite; }
+.k-chair { transform-box: fill-box; transform-origin: 50% 100%; }
+.k-chair.is-wiggling { animation: k-wobble .45s ease-in-out; }
+.k-prop { cursor: pointer; transition: transform 150ms ease-out; outline: none; }
+.k-prop:hover, .k-prop:focus-visible { transform: translateY(-2px); }
+.k-focus { fill: none; stroke: transparent; stroke-width: 3; }
+.k-prop:focus-visible .k-focus { stroke: #1F2A44; }
+
+@media (prefers-reduced-motion: reduce) {
+  .k-wing, .k-legs-front, .k-curtain, .k-glow, .k-door.is-wobbling, .k-chair.is-wiggling { animation: none !important; }
+  .k-mote { display: none; }
+  .k-prop { transition: none; }
+  .k-prop:hover { transform: none; }
+}
+
+/* ---------- Aling Nena: waving SALE sign ---------- */
+@keyframes nena-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.nena-sign { transform-box: view-box; transform-origin: 203px 304px; animation: nena-wave 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .nena-sign { animation: none; } }
+
+/* ---------- Town map: padlock pops off on an unlock moment ---------- */
+@keyframes map-unlock-pop { 0% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-16px) scale(1.7); opacity: 0; } }
+.map-unlock-pop { animation: map-unlock-pop 700ms 150ms cubic-bezier(.22, 1, .36, 1) forwards; }
+@media (prefers-reduced-motion: reduce) { .map-unlock-pop { display: none; } }
+
+/* ---------- Brightville town map ---------- */
+@keyframes map-ring { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes map-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes map-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+.map-bldg { cursor: pointer; outline: none; transition: transform 160ms ease-out; }
+.map-bldg:hover, .map-bldg:focus-visible { transform: translateY(-6px); }
+.map-bldg:focus-visible .map-patch { stroke: #F2A53A; stroke-width: 4; }
+.map-ring { animation: map-ring 1.6s ease-in-out infinite; }
+.map-arrow { animation: map-bounce 1s ease-in-out infinite; }
+.map-shake { animation: map-shake 400ms ease-in-out; }
+.map-art { transition: filter 700ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .map-bldg, .map-art { transition: none; }
+  .map-ring, .map-arrow, .map-shake { animation: none; }
+}
+
+/* ---------- Chapter 2 "Your Home": sun rays, glow, floor plant ---------- */
+@keyframes home-spin { to { transform: rotate(360deg); } }
+@keyframes home-glow { 0%, 100% { opacity: .4; } 50% { opacity: .55; } }
+@keyframes home-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.home-rays { transform-box: view-box; transform-origin: 114px 106px; animation: home-spin 45s linear infinite; }
+.home-glow { animation: home-glow 4s ease-in-out infinite; }
+.home-plant { transform-box: view-box; transform-origin: 55px 340px; animation: home-sway 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .home-rays, .home-glow, .home-plant { animation: none; } }

@@ -7,14 +7,17 @@ export const KITCHEN_LINE =
 
 export const MAP_TIP = 'This is the Town Map! Go to the Grocery of Aling Nena to start shopping.';
 
-/** Town map. x/y = top-left of the 150x110 building art on the 960x540 stage. */
+/**
+ * Brightville town map (viewBox 0 0 1200 675). x/y = base centre of each building; every building is the
+ * same 170 x 140 footprint. Order of progress: Grocery → Home → Internet Cafe → Town Hall → Bank → Mall.
+ */
 export const PLACES = [
-  { id: 'grocery', label: 'Grocery', icon: 'cart', x: 92, y: 66 },
-  { id: 'home', label: 'Home', icon: 'mail', x: 405, y: 66 },
-  { id: 'cafe', label: 'Internet Cafe', icon: 'at', x: 724, y: 66 },
-  { id: 'townhall', label: 'Town Hall', icon: 'doc', x: 214, y: 302 },
-  { id: 'bank', label: 'Bank', icon: 'peso', x: 405, y: 302 },
-  { id: 'mall', label: 'Mall', icon: 'bag', x: 724, y: 302 },
+  { id: 'grocery', label: 'Grocery', icon: 'cart', x: 200, y: 274 },
+  { id: 'home', label: 'Home', icon: 'mail', x: 600, y: 274 },
+  { id: 'cafe', label: 'Internet Cafe', icon: 'at', x: 1000, y: 274 },
+  { id: 'townhall', label: 'Town Hall', icon: 'doc', x: 200, y: 610 },
+  { id: 'bank', label: 'Bank', icon: 'peso', x: 600, y: 610 },
+  { id: 'mall', label: 'Mall', icon: 'bag', x: 1000, y: 610 },
 ];
 
 /** What a current destination says when its chapter isn't built yet. */

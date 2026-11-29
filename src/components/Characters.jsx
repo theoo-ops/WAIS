@@ -71,32 +71,32 @@ export function Avatar({ kind, className = 'h-[132px]' }) {
 /** Ate Bea, the neighbor and guide: high bun, green sleeveless dress, orange belt. Waist-up; the
     lower edge is meant to sit behind the dialogue box. */
 export function AteBea({ className = 'h-[300px]' }) {
-  const skin = '#FBD3B5';
+  const skin = '#F6D5BB';
   const hair = '#1B1B22';
   return (
     <svg viewBox="0 0 200 300" className={`w-auto ${className}`} role="img" aria-label="Ate Bea, your neighbor">
       {/* bun + clip (behind head) */}
       <circle cx="100" cy="40" r="22" fill={hair} />
-      <circle cx="117" cy="27" r="5.5" fill="#F2A646" />
+      <circle cx="117" cy="27" r="5.5" fill="#E8A857" />
       {/* arms */}
       <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />
       <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />
       {/* dress */}
-      <path d="M58 174 Q100 160 142 174 L154 300 L46 300 Z" fill="#3E8F5F" />
+      <path d="M58 174 Q100 160 142 174 L154 300 L46 300 Z" fill="#55906A" />
       <path d="M85 166 L100 194 L115 166 Z" fill={skin} />
-      <rect x="50" y="240" width="100" height="13" rx="3" fill="#E0974A" />
+      <rect x="50" y="240" width="100" height="13" rx="3" fill="#D49A58" />
       {/* puffy sleeves */}
-      <circle cx="50" cy="180" r="23" fill="#FCEBD3" />
-      <circle cx="150" cy="180" r="23" fill="#FCEBD3" />
+      <circle cx="50" cy="180" r="23" fill="#F7EBD8" />
+      <circle cx="150" cy="180" r="23" fill="#F7EBD8" />
       {/* neck + head */}
-      <rect x="90" y="146" width="20" height="24" rx="6" fill="#F2BE9C" />
+      <rect x="89" y="146" width="22" height="30" rx="6" fill="#EBC0A0" />
       <circle cx="100" cy="106" r="50" fill={skin} />
       <path d="M50 104 C46 66 72 54 100 54 C130 54 156 66 150 104 C142 86 124 76 106 78 C102 86 90 90 80 86 C68 90 56 96 50 104 Z" fill={hair} />
       {/* face */}
       <circle cx="82" cy="112" r="4.2" fill="#1F2A44" />
       <circle cx="118" cy="112" r="4.2" fill="#1F2A44" />
-      <circle cx="70" cy="126" r="9" fill="#F6A0A0" opacity=".75" />
-      <circle cx="130" cy="126" r="9" fill="#F6A0A0" opacity=".75" />
+      <circle cx="70" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
+      <circle cx="130" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
       <path d="M90 130 Q100 139 110 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
@@ -175,6 +175,67 @@ export function KuyaJun({ className = 'h-[395px]', crop = 'full', happy = false 
       {happy
         ? <path d="M188 262 Q218 304 248 262 Z" fill={ink} />
         : <path d="M190 264 Q218 290 246 264" fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+/**
+ * Aling Nena, the shopkeeper (300 x 500 viewBox, flat chibi proportions): black hair cap with side puffs,
+ * yellow earrings and shoulder caps, red A-line apron with a sprout pocket, blue skirt, and a SALE sign.
+ * The sign waves ±3° (class `nena-sign`, disabled under reduced motion). No neck, as in the reference.
+ */
+export function AlingNena({ className = 'h-[120px]', ...placement }) {
+  const skin = '#F0BA94';
+  const line = '#E0A074';
+  return (
+    <svg viewBox="0 0 300 500" className={placement.width ? undefined : `w-auto ${className}`} role="img" aria-label="Aling Nena, the shopkeeper" {...placement}>
+      {/* hair puffs (behind the head) */}
+      <circle cx="30" cy="160" r="20" fill="#111" />
+      <circle cx="196" cy="160" r="20" fill="#111" />
+      {/* legs + shoes */}
+      <rect x="80" y="424" width="22" height="44" rx="9" fill={skin} stroke={line} strokeWidth="3" />
+      <rect x="118" y="424" width="22" height="44" rx="9" fill={skin} stroke={line} strokeWidth="3" />
+      <ellipse cx="86" cy="474" rx="23" ry="11" fill="#111" transform="rotate(-8 86 474)" />
+      <ellipse cx="134" cy="474" rx="23" ry="11" fill="#111" transform="rotate(8 134 474)" />
+      {/* left arm hanging, right arm bent up */}
+      <path d="M48 262 L32 322" stroke={line} strokeWidth="26" strokeLinecap="round" />
+      <path d="M48 262 L32 322" stroke={skin} strokeWidth="20" strokeLinecap="round" />
+      <circle cx="31" cy="326" r="16" fill={skin} stroke={line} strokeWidth="3" />
+      <path d="M172 262 L196 306" stroke={line} strokeWidth="26" strokeLinecap="round" />
+      <path d="M172 262 L196 306" stroke={skin} strokeWidth="20" strokeLinecap="round" />
+      {/* shirt + puffy yellow shoulder caps */}
+      <rect x="58" y="230" width="104" height="70" rx="18" fill="#E8C25A" />
+      <ellipse cx="52" cy="252" rx="24" ry="21" fill="#E8C25A" />
+      <ellipse cx="168" cy="252" rx="24" ry="21" fill="#E8C25A" />
+      {/* skirt strip under the apron hem */}
+      <path d="M46 396 H174 L178 430 H42 Z" fill="#3E5A8C" />
+      {/* red A-line apron with straps and a sprout pocket */}
+      <path d="M74 236 H146 L150 266 L180 404 Q110 416 40 404 L70 266 Z" fill="#D45A4E" />
+      <line x1="78" y1="238" x2="64" y2="226" stroke="#D45A4E" strokeWidth="7" strokeLinecap="round" />
+      <line x1="142" y1="238" x2="156" y2="226" stroke="#D45A4E" strokeWidth="7" strokeLinecap="round" />
+      {[96, 110, 124].map((x, i) => <line key={x} x1={x} y1="350" x2={x} y2={i === 1 ? 330 : 335} stroke="#8CC88A" strokeWidth="5" strokeLinecap="round" />)}
+      <rect x="82" y="348" width="56" height="36" rx="9" fill="#BF4A40" />
+      {/* SALE sign on a pole held in her right fist (decorative) */}
+      <g className="nena-sign" aria-hidden>
+        <rect x="200" y="226" width="7" height="104" rx="3" fill="#7A4A2A" />
+        <g transform="rotate(-8 204 232)">
+          <rect x="169" y="212" width="70" height="40" rx="8" fill="#C93B3B" />
+          <rect x="173" y="216" width="62" height="32" rx="6" fill="none" stroke="#fff" strokeWidth="2" />
+          <text x="204" y="240" textAnchor="middle" fontFamily='"Baloo 2", "Arial Black", sans-serif' fontWeight="800" fontSize="22" fill="#fff">SALE</text>
+        </g>
+      </g>
+      <circle cx="203" cy="304" r="16" fill={skin} stroke={line} strokeWidth="3" />
+      {/* head, hair cap with highlight, earrings, face */}
+      <ellipse cx="113" cy="165" rx="76" ry="72" fill={skin} stroke={line} strokeWidth="3" />
+      <path d="M37 165 Q37 88 113 88 Q189 88 189 165 Q165 122 113 122 Q61 122 37 165 Z" fill="#111" />
+      <path d="M72 110 Q113 98 154 110" fill="none" stroke="#C9CCD2" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="30" cy="187" r="5" fill="#E8C25A" />
+      <circle cx="196" cy="187" r="5" fill="#E8C25A" />
+      <circle cx="88" cy="172" r="6" fill="#111" />
+      <circle cx="132" cy="172" r="6" fill="#111" />
+      <circle cx="66" cy="194" r="12" fill="#EE9CA8" />
+      <circle cx="154" cy="194" r="12" fill="#EE9CA8" />
+      <path d="M82 194 Q110 222 138 194" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" />
     </svg>
   );
 }

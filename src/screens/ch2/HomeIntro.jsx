@@ -58,7 +58,7 @@ export default function HomeIntro({ wallet, onDone }) {
 
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Chapter 2, your home">
-      <Room wall="#F8E6C8" />
+      <Room wall="#F8E6C8" homeDetails />
       <div className="absolute left-[288px] top-[86px] motion-safe:animate-idle"><AteBea className="h-[290px]" /></div>
       {lastBeat && <EnvelopePanel show={typer.done} />}
       <Banner>{CHAPTER2_TITLE}</Banner>
