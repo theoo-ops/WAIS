@@ -76,3 +76,34 @@
 .home-glow { animation: home-glow 4s ease-in-out infinite; }
 .home-plant { transform-box: view-box; transform-origin: 55px 340px; animation: home-sway 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .home-rays, .home-glow, .home-plant { animation: none; } }
+
+/* Chapter 4: Mr. Phish's mask lifts off on the seller-profile card (600ms). */
+@keyframes ch4-mask-lift {
+  0%, 30% { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(-16px) rotate(-12deg); opacity: 0; }
+}
+.ch4-mask { transform-box: fill-box; transform-origin: center; animation: ch4-mask-lift 600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+@media (prefers-reduced-motion: reduce) { .ch4-mask { animation: none; opacity: 0; } }
+
+/* Chapter 4: Ate Bea's GOOD JOB! card pops up with a little wobble; sparkles for 1s; and her gentle breathing sway (±1°, 4s) in the relaxed pose. */
+@keyframes bea-sparkle { 0% { opacity: 0; transform: scale(.4); } 25%, 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.8); } }
+@keyframes bea-placard { 0% { transform: scale(.5) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.08) rotate(4deg); opacity: 1; } 80% { transform: scale(.97) rotate(-2deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.bea-placard { transform-box: fill-box; transform-origin: 50% 90%; animation: bea-placard 550ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+.bea-sparkle { transform-box: fill-box; transform-origin: center; animation: bea-sparkle 1s ease-out 250ms both; }
+@keyframes bea-breathe { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+.bea-breathe { transform-box: view-box; transform-origin: 100px 388px; animation: bea-breathe 2s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .bea-sparkle { animation: none; opacity: 0; } .bea-breathe, .bea-placard { animation: none; } }
+
+/* Chapter 5 bank: the plant sways ±1.5° (5s) and the hanging board ±1° (6s). */
+@keyframes bank-sway-15 { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes bank-sway-1 { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+.bank-plant { transform-box: view-box; transform-origin: 34px 330px; animation: bank-sway-15 2.5s ease-in-out infinite alternate; }
+.bank-board { transform-box: view-box; transform-origin: 150.5px 33px; animation: bank-sway-1 3s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .bank-plant, .bank-board { animation: none; } }
+
+/* Chapter 5 weekly-amount slider: teal fill up to the thumb, gold thumb with a navy ring. */
+.bank-range { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 999px; background: linear-gradient(to right, #5CBFAE var(--fill), #D7DCE4 var(--fill)); cursor: pointer; }
+.bank-range:disabled { cursor: default; opacity: .7; }
+.bank-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #F9C846; border: 3px solid #1F2A44; }
+.bank-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F9C846; border: 3px solid #1F2A44; }
+.bank-range:focus-visible { outline: 3px solid #1F2A44; outline-offset: 6px; }

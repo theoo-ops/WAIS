@@ -1,5 +1,6 @@
-/** Sky scene frame for gameplay screens: gradient, sun (x≈62%), two clouds, slate road along the bottom 16%. */
-export function SkyFrame({ roadTop = 454 }) {
+/** Sky scene frame for gameplay screens: gradient, sun (x≈62%), two clouds, slate road along the bottom 16%.
+    sun / clouds: pass false to leave them out. */
+export function SkyFrame({ roadTop = 454, sun = true, clouds = true }) {
   return (
     <svg viewBox="0 0 960 540" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs>
@@ -8,15 +9,15 @@ export function SkyFrame({ roadTop = 454 }) {
         </linearGradient>
       </defs>
       <rect width="960" height="540" fill="url(#sky-frame)" />
-      <g transform="translate(600 30)">
+      {sun && <g transform="translate(600 30)">
         <circle r="26" fill="#FFE08A" className="origin-center [transform-box:fill-box] motion-safe:animate-halo" />
         {Array.from({ length: 10 }, (_, i) => <line key={i} x1="0" y1="-24" x2="0" y2="-30" stroke="#FFC94A" strokeWidth="4" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}
         <circle r="18" fill="#FFC94A" />
-      </g>
-      <g fill="#fff">
+      </g>}
+      {clouds && <g fill="#fff">
         <circle cx="352" cy="34" r="12" /><circle cx="368" cy="28" r="15" /><circle cx="386" cy="34" r="11" />
         <circle cx="726" cy="34" r="12" /><circle cx="742" cy="28" r="15" /><circle cx="760" cy="34" r="11" />
-      </g>
+      </g>}
       <rect y={roadTop} width="960" height={540 - roadTop} fill="#4B5069" />
       <line x1="0" y1={(roadTop + 540) / 2 + 4} x2="960" y2={(roadTop + 540) / 2 + 4} stroke="#fff" strokeWidth="5" strokeDasharray="35 33" strokeLinecap="round" opacity=".9" />
     </svg>
@@ -50,8 +51,9 @@ function EdgeBuilding({ x, y, w, color, roof, cols = 2, bottom }) {
 /**
  * Sky with buildings cropped at both edges, used behind briefing and results cards.
  * variant 'howto': small sun top-right, lavender building right. 'result': big sun top-left, salmon building right.
+ * plain: leave out the sun and clouds.
  */
-export function EdgeScene({ variant = 'howto', children }) {
+export function EdgeScene({ variant = 'howto', plain = false, children }) {
   const result = variant === 'result';
   const roadTop = result ? 490 : 480;
   return (
@@ -63,7 +65,7 @@ export function EdgeScene({ variant = 'howto', children }) {
           </linearGradient>
         </defs>
         <rect width="960" height="540" fill={`url(#edge-sky-${variant})`} />
-        {result ? (
+        {plain ? null : result ? (
           <g transform="translate(76 70)">
             {Array.from({ length: 12 }, (_, i) => <circle key={i} cx="0" cy="-62" r="7" fill="#FFC94A" transform={`rotate(${i * 30})`} />)}
             <circle r="48" fill="#FFC94A" />
@@ -75,7 +77,7 @@ export function EdgeScene({ variant = 'howto', children }) {
             <circle r="20" fill="#FFC94A" />
           </g>
         )}
-        {result ? <Cloud x={800} y={12} s={1.15} /> : (<><Cloud x={-24} y={222} /><Cloud x={380} y={0} s={1.05} /></>)}
+        {plain ? null : result ? <Cloud x={800} y={12} s={1.15} /> : (<><Cloud x={-24} y={222} /><Cloud x={380} y={0} s={1.05} /></>)}
         {result ? (
           <>
             <EdgeBuilding x={-6} y={278} w={118} color="#F3CFA8" roof="#DDB48A" bottom={roadTop} />

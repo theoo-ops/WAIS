@@ -71,6 +71,11 @@ export const Icon = {
   chat: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>,
   link: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></svg>,
   flag: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}><path d="M6 21V4" stroke="#1F2A44" strokeWidth="2" strokeLinecap="round" /><path d="M6 4.5h11l-2.5 4 2.5 4H6z" fill="#E5484D" stroke="#1F2A44" strokeWidth="1.5" strokeLinejoin="round" /></svg>,
+  search: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5.5 5.5" /></svg>,
+  shield: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>,
+  bankb: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M3 9.5L12 4l9 5.5z" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18" /></svg>,
+  piggy: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M4.5 12.5c0-3.6 3.4-6 7.5-6 2 0 3.8.5 5.1 1.5l2.4-1v3c.6.7 1 1.5 1.2 2.5H22v3h-1.5c-.6 1.2-1.6 2.2-2.9 2.8V20h-3v-1.2h-3.2V20h-3v-1.9c-2.3-1.1-3.9-3.2-3.9-5.6z" /><circle cx="16.5" cy="11" r=".7" fill="currentColor" /><path d="M10 8.8h3" /></svg>,
+  coin: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.6.8-2.6 2s1.1 1.6 2.6 2 2.7.8 2.7 2.1-1.2 2-2.7 2c-1.2 0-2.2-.5-2.7-1.3M12 6.5v11" /></svg>,
   left: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}><path d="M15.5 5.5v13L6 12z" fill="currentColor" /></svg>,
   right: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}><path d="M8.5 5.5v13L18 12z" fill="currentColor" /></svg>,
 };

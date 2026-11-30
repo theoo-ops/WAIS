@@ -19,6 +19,14 @@ import EmailInspect from './screens/ch3/EmailInspect.jsx';
 import LinkCheck from './screens/ch3/LinkCheck.jsx';
 import Trace from './screens/ch3/Trace.jsx';
 import { PHISH_HOWTO, explainCafe, rateCafe, xpForCafe } from './data/chapter3.js';
+import RoomStory from './screens/ch4/RoomStory.jsx';
+import Shops from './screens/ch4/Shops.jsx';
+import SellerChat from './screens/ch4/SellerChat.jsx';
+import BankScene from './screens/ch5/BankScene.jsx';
+import Saving from './screens/ch5/Saving.jsx';
+import Security from './screens/ch5/Security.jsx';
+import { BANK_BADGE, BANK_HOWTO, BANK_XP, EXPLAIN_BANK, RULES_LINE, WELCOME_LINE, rateBank } from './data/chapter5.js';
+import { EXPLAIN_SAFE, EXPLAIN_SCAMMED, INTRO_BEATS, MALL_BADGE, MALL_XP, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO } from './data/chapter4.js';
 
 const KEY = 'wais-save-v1';
 const TOWN_SCREENS = ['start', 'howto', 'character'];
@@ -38,7 +46,7 @@ const BLANK = {
   villain: null, // set to 'Mr. Phish' after Chapter 3
 };
 
-const PLAYABLE = ['grocery', 'home', 'cafe'];
+const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank'];
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -71,6 +79,8 @@ export default function App() {
   const [flags, setFlags] = useState([]);
   const [links, setLinks] = useState([]);
   const [celebrate, setCelebrate] = useState(null); // place id just unlocked, for the map's unlock moment
+  const [shop, setShop] = useState(null); // Chapter 4: 'A' (scam) or 'B' (safe)
+  const [bankRun, setBankRun] = useState({ goalFirstTry: false, securityFirstTry: false }); // Chapter 5
 
   useEffect(() => {
     try { if (game.player.name) localStorage.setItem(KEY, JSON.stringify(game)); } catch { /* storage unavailable */ }
@@ -154,10 +164,68 @@ export default function App() {
     setScreen('result');
   }
 
+  /** Chapter 4, Shop A: the seller vanished. No rewards; Retry goes back to the shops. */
+  function finishScammed() {
+    setResult({
+      retry: 'shops',
+      retryOnly: true,
+      unlockId: null,
+      title: 'Try Again!',
+      stars: 0, xpGain: 0, wallet: game.wallet, badge: null, unlocked: null,
+      explanation: EXPLAIN_SCAMMED,
+    });
+    setScreen('result');
+  }
+
+  /** Chapter 4, Shop B: paid safely. Completes the Mall and unlocks the Bank. */
+  function finishSafe() {
+    const xpGain = game.completed.includes('mall') ? 0 : MALL_XP;
+    setGame((g) => ({
+      ...g,
+      xp: g.xp + xpGain,
+      stars: { ...g.stars, mall: 3 },
+      badges: add(g.badges, MALL_BADGE),
+      completed: add(g.completed, 'mall'),
+      unlocked: add(g.unlocked, 'bank'),
+    }));
+    setResult({
+      retry: 'shops',
+      unlockId: 'bank',
+      title: 'Task Completed!',
+      stars: 3, xpGain, wallet: game.wallet, badge: MALL_BADGE, unlocked: 'Bank',
+      explanation: EXPLAIN_SAFE,
+    });
+    setScreen('result');
+  }
+
+  /** Chapter 5: after Saving, Security and the Bank Rules reminder. Completes the Bank and unlocks Town Hall. */
+  function finishBank() {
+    const stars = rateBank(bankRun);
+    const xpGain = game.completed.includes('bank') ? 0 : BANK_XP;
+    setGame((g) => ({
+      ...g,
+      xp: g.xp + xpGain,
+      stars: { ...g.stars, bank: Math.max(g.stars.bank || 0, stars) },
+      badges: add(g.badges, BANK_BADGE),
+      completed: add(g.completed, 'bank'),
+      unlocked: add(g.unlocked, 'townhall'),
+    }));
+    setResult({
+      retry: 'saving',
+      unlockId: 'townhall',
+      title: 'Task Completed!',
+      stars, xpGain, wallet: game.wallet, badge: BANK_BADGE, unlocked: 'Town Hall',
+      explanation: EXPLAIN_BANK,
+    });
+    setScreen('result');
+  }
+
   function visit(id) {
     if (id === 'grocery') { setBudget(game.tripBudget ?? game.wallet); setScreen('catchHowto'); }
     if (id === 'home') { setAllowance(game.weekBudget ?? game.wallet); setScreen('home'); }
     if (id === 'cafe') setScreen('cafeStory');
+    if (id === 'mall') setScreen('mallIntro');
+    if (id === 'bank') setScreen('bankIntro');
   }
 
   const screens = {
@@ -190,6 +258,25 @@ export default function App() {
     email: <EmailInspect key={round} wallet={game.wallet} onDone={(found) => { setFlags(found); setScreen('links'); }} onExit={() => setScreen('map')} />,
     links: <LinkCheck key={round} wallet={game.wallet} onDone={(r) => { setLinks(r); setScreen('trace'); }} onExit={() => setScreen('map')} />,
     trace: <Trace onDone={finishCafe} />,
+    mallIntro: <RoomStory beats={INTRO_BEATS} player={game.player.avatar} label="Chapter 4, too good to be true" onDone={() => setScreen('shopHowto')} />,
+    shopHowto: (
+      <EdgeScene>
+        <HowToPlay {...SHOP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('shops')} />
+      </EdgeScene>
+    ),
+    shops: <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />,
+    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
+    scammed: <RoomStory beats={SCAMMED_BEATS} label="Your room, the seller vanished" onDone={finishScammed} />,
+    bankIntro: <BankScene kind="welcome" text={WELCOME_LINE} onDone={() => setScreen('bankHowto')} />,
+    bankHowto: (
+      <EdgeScene plain>
+        <HowToPlay {...BANK_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('saving')} />
+      </EdgeScene>
+    ),
+    saving: <Saving key={round} wallet={game.wallet} onDone={(r) => { setBankRun((b) => ({ ...b, ...r })); setScreen('security'); }} onExit={() => setScreen('map')} />,
+    security: <Security key={round} wallet={game.wallet} onDone={(r) => { setBankRun((b) => ({ ...b, ...r })); setScreen('bankRules'); }} onExit={() => setScreen('map')} />,
+    bankRules: <BankScene kind="rules" text={RULES_LINE} onDone={finishBank} />,
+    safe: <RoomStory beats={SAFE_BEATS} label="Your room, nice work" onDone={finishSafe} />,
     result: result && <Result result={result} onRetry={() => { setRound((r) => r + 1); setScreen(result.retry); }} onContinue={() => { setCelebrate(result.unlockId); setScreen('map'); }} />,
   };
 

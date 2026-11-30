@@ -38,18 +38,18 @@ function Chair({ x, back, label, wiggling, onTap }) {
   const backX = back === 'left' ? x : x + w - 16;
   return (
     <g {...propHandlers(onTap)} aria-label={label}>
-      <rect className="k-focus" x={x - 4} y="298" width={w + 8} height="114" rx="8" />
+      <rect className="k-focus" x={x - 4} y="270" width={w + 8} height="142" rx="8" />
       <g className={`k-chair ${wiggling ? 'is-wiggling' : ''}`}>
         <ellipse cx={x + w / 2} cy="410" rx="40" ry="5" fill="#1F2A44" opacity=".08" />
         {/* backrest */}
-        <path d={`M${backX} 360 V316 Q${backX} 302 ${backX + 8} 302 Q${backX + 16} 302 ${backX + 16} 316 V360 Z`} fill="#B9834F" stroke="#9A6A3C" strokeWidth="2" />
+        <path d={`M${backX} 338 V288 Q${backX} 274 ${backX + 8} 274 Q${backX + 16} 274 ${backX + 16} 288 V338 Z`} fill="#B9834F" stroke="#9A6A3C" strokeWidth="2" />
         {/* legs */}
         {[x + 3, x + 16, x + w - 22, x + w - 9].map((lx, i) => (
-          <rect key={lx} x={lx} y="368" width="6" height={i === 1 || i === 2 ? 36 : 42} rx="2" fill="#9A6A3C" />
+          <rect key={lx} x={lx} y="344" width="6" height={i === 1 || i === 2 ? 60 : 66} rx="2" fill="#9A6A3C" />
         ))}
-        {/* seat + cushion */}
-        <rect x={x} y="362" width={w} height="10" rx="4" fill="#B9834F" stroke="#9A6A3C" strokeWidth="2" />
-        <rect x={x + 3} y="354" width={w - 6} height="10" rx="5" fill="#F7B96A" stroke="#E0974A" strokeWidth="2" />
+        {/* seat + cushion: seat sits ~50px under the tabletop */}
+        <rect x={x} y="338" width={w} height="10" rx="4" fill="#B9834F" stroke="#9A6A3C" strokeWidth="2" />
+        <rect x={x + 3} y="330" width={w - 6} height="10" rx="5" fill="#F7B96A" stroke="#E0974A" strokeWidth="2" />
       </g>
     </g>
   );
@@ -67,14 +67,14 @@ function DiningSet({ onBowl, wiggle, onChair }) {
       <rect x="320" y="292" width="9" height="112" rx="2" fill="#9A6A3C" />
       <rect x="77" y="281" width="269" height="12" rx="6" fill="#B9834F" />
       <rect x="80" y="291" width="263" height="7" rx="2" fill="#9A6A3C" />
-      {/* salt shaker at x≈34% */}
-      <rect x="320" y="265" width="11" height="16" rx="3" fill="#fff" stroke={INK} strokeWidth="1.5" />
-      <rect x="320" y="261" width="11" height="5" rx="2" fill="#C9CEDA" stroke={INK} strokeWidth="1.5" />
-      {/* empty fruit bowl at x 11–17% */}
-      <g {...propHandlers(onBowl)} aria-label="Empty fruit bowl">
-        <rect className="k-focus" x="101" y="253" width="66" height="32" rx="8" />
-        <path d="M106 263 H162 Q160 281 134 281 Q108 281 106 263 Z" fill="#FDF5E0" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        <ellipse cx="134" cy="263" rx="28" ry="4" fill="#F3EDD6" stroke={INK} strokeWidth="2" />
+      {/* one vase with a single flower */}
+      <g {...propHandlers(onBowl)} aria-label="Flower vase">
+        <rect className="k-focus" x="114" y="226" width="40" height="58" rx="8" />
+        <path d="M134 262 Q133 248 134 238" fill="none" stroke="#55906A" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M134 254 Q141 248 145 251 Q140 257 134 254 Z" fill="#55906A" />
+        {[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="134" cy="231" rx="4" ry="6" fill="#EBB0B0" stroke={INK} strokeWidth="1.3" transform={`rotate(${r} 134 237)`} />)}
+        <circle cx="134" cy="237" r="3.5" fill="#F7C95B" stroke={INK} strokeWidth="1.3" />
+        <path d="M128 262 H140 Q141 266 145 270 Q148 281 134 281 Q120 281 123 270 Q127 266 128 262 Z" fill="#D2E8F5" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       </g>
     </g>
   );
@@ -84,8 +84,8 @@ function BackLayer({ onWindow, onFridge, wobble, onBowl, wiggle, onChair }) {
   return (
     <svg viewBox="0 0 960 540" className="absolute inset-0 h-full w-full">
       {/* wall, baseboard, floor with planks */}
-      <rect width="960" height="410" fill="#F3EDD6" />
-      <rect y="402" width="960" height="10" fill="#E2D7B4" />
+      <rect width="960" height="410" fill="#E9D8B4" />
+      <rect y="402" width="960" height="10" fill="#D6C397" />
       <rect y="410" width="960" height="130" fill="#E8DFC4" />
       {[437, 464, 491, 518].map((y) => <line key={y} x1="0" y1={y} x2="960" y2={y} stroke="#D8CBA6" strokeWidth="2" />)}
 
@@ -288,7 +288,7 @@ export default function Kitchen({ onDone }) {
         onWindow={() => say('Nice day for shopping!', 413, 56)}
         onFridge={onFridge}
         wobble={wobble}
-        onBowl={() => say('Not even a banana!', 134, 244)}
+        onBowl={() => say('Pretty, but not a snack!', 134, 218)}
         wiggle={wiggle}
         onChair={onChair}
       />

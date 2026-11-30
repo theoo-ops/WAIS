@@ -5,8 +5,22 @@ const PACK = '#F28C38';
 const STRAP = '#E07A2E';
 const INK = '#1F2A44';
 
-/** Flat cartoon student with an orange backpack, holding a smartphone. kind: 'boy' | 'girl' */
-export function Avatar({ kind, className = 'h-[132px]' }) {
+/* Player faces: only the brows and mouth change with the mood. */
+const AVATAR_MOUTH = {
+  smile: <path d="M53 51 Q60 57.5 67 51" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+  sad: <path d="M54 54.5 Q60 49.5 66 54.5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+  surprised: <ellipse cx="60" cy="53" rx="3" ry="3.8" fill={INK} />,
+  worried: <path d="M54 53 Q57 50.8 60 53 Q63 55.2 66 53" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+};
+const AVATAR_BROWS = {
+  sad: ['M48.5 38 L55 35.8', 'M65 35.8 L71.5 38'],
+  worried: ['M48.5 37.5 L55 35.5', 'M65 35.5 L71.5 37.5'],
+  surprised: ['M48.5 35.5 Q52 33.5 55.5 35.5', 'M64.5 35.5 Q68 33.5 71.5 35.5'],
+};
+
+/** Flat cartoon student with an orange backpack, holding a smartphone. kind: 'boy' | 'girl'.
+    mood: 'smile' | 'sad' | 'surprised' | 'worried' (brows + mouth only). */
+export function Avatar({ kind, className = 'h-[132px]', mood = 'smile' }) {
   const girl = kind === 'girl';
   return (
     <svg viewBox="0 0 120 160" className={`w-auto ${className}`} role="img" aria-label={girl ? 'Girl with a ponytail and a teal skirt' : 'Boy with short hair and navy trousers'}>
@@ -63,41 +77,124 @@ export function Avatar({ kind, className = 'h-[132px]' }) {
       <circle cx="68" cy="43" r="2.6" fill={INK} />
       <circle cx="46.5" cy="50" r="3.6" fill="#F29A8A" opacity=".55" />
       <circle cx="73.5" cy="50" r="3.6" fill="#F29A8A" opacity=".55" />
-      <path d="M53 51 Q60 57.5 67 51" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      {AVATAR_BROWS[mood]?.map((d) => <path key={d} d={d} fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />)}
+      {AVATAR_MOUTH[mood] || AVATAR_MOUTH.smile}
     </svg>
   );
 }
 
-/** Ate Bea, the neighbor and guide: high bun, green sleeveless dress, orange belt. Waist-up; the
-    lower edge is meant to sit behind the dialogue box. */
-export function AteBea({ className = 'h-[300px]' }) {
+/* Ate Bea's face: blush, hair and bun never change; the brows and mouth follow the mood, and 'happy'
+   also turns the dot eyes into smiling arcs. */
+const BEA_MOUTH = {
+  smile: <path d="M90 130 Q100 139 110 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />,
+  happy: <path d="M87 128 Q100 146 113 128 Q100 133 87 128 Z" fill="#1F2A44" stroke="#1F2A44" strokeWidth="2" strokeLinejoin="round" />,
+  worried: <path d="M91 135 Q100 128 109 135" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />,
+  surprised: <ellipse cx="100" cy="133" rx="5" ry="6.5" fill="#1F2A44" />,
+};
+const BEA_BROWS = {
+  worried: ['M73 100 L89 95', 'M111 95 L127 100'],
+  surprised: ['M73 96 Q81 91 89 95', 'M111 95 Q119 91 127 96'],
+};
+
+/** Ate Bea, the neighbor and guide: high bun, green sleeveless dress, orange belt.
+    Waist-up by default (the lower edge sits behind the dialogue box). `full` continues the dress as a
+    knee-length A-line with legs, shoes and a floor shadow (viewBox 200 x 400, feet at y ≈ 388).
+    mood: 'smile' | 'happy' | 'worried' | 'surprised'.
+    pose (full only): 'stand' | 'placard' (right hand holds up a "GOOD JOB!" card; viewBox widens to 310) |
+    'present' (relaxed: head tilted 3°, hips 2°, pointing toward the viewer's right, gentle sway; width 285). */
+export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', pose = 'stand' }) {
   const skin = '#F6D5BB';
   const hair = '#1B1B22';
+  const placard = full && pose === 'placard';
+  const present = full && pose === 'present';
+  const width = placard ? 310 : present ? 285 : 200;
+  const headTilt = present ? 'rotate(3 100 156)' : undefined;
+  const arm = { fill: 'none', stroke: skin, strokeWidth: 22, strokeLinecap: 'round', strokeLinejoin: 'round' };
   return (
-    <svg viewBox="0 0 200 300" className={`w-auto ${className}`} role="img" aria-label="Ate Bea, your neighbor">
-      {/* bun + clip (behind head) */}
-      <circle cx="100" cy="40" r="22" fill={hair} />
-      <circle cx="117" cy="27" r="5.5" fill="#E8A857" />
-      {/* arms */}
-      <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />
-      <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />
-      {/* dress */}
-      <path d="M58 174 Q100 160 142 174 L154 300 L46 300 Z" fill="#55906A" />
-      <path d="M85 166 L100 194 L115 166 Z" fill={skin} />
-      <rect x="50" y="240" width="100" height="13" rx="3" fill="#D49A58" />
-      {/* puffy sleeves */}
-      <circle cx="50" cy="180" r="23" fill="#F7EBD8" />
-      <circle cx="150" cy="180" r="23" fill="#F7EBD8" />
-      {/* neck + head */}
-      <rect x="89" y="146" width="22" height="30" rx="6" fill="#EBC0A0" />
-      <circle cx="100" cy="106" r="50" fill={skin} />
-      <path d="M50 104 C46 66 72 54 100 54 C130 54 156 66 150 104 C142 86 124 76 106 78 C102 86 90 90 80 86 C68 90 56 96 50 104 Z" fill={hair} />
-      {/* face */}
-      <circle cx="82" cy="112" r="4.2" fill="#1F2A44" />
-      <circle cx="118" cy="112" r="4.2" fill="#1F2A44" />
-      <circle cx="70" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
-      <circle cx="130" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
-      <path d="M90 130 Q100 139 110 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+    <svg viewBox={full ? `0 0 ${width} 400` : '0 0 200 300'} className={`w-auto ${className}`} role="img" aria-label="Ate Bea, your neighbor">
+      <g className={present ? 'bea-breathe' : undefined}>
+        {full && (
+          <>
+            {/* floor shadow, legs, shoes pointing slightly outward */}
+            <ellipse cx="100" cy="390" rx="54" ry="7" fill="#1F2A44" opacity=".12" />
+            <rect x="80" y="320" width="13" height="64" rx="6" fill={skin} />
+            <rect x="107" y="320" width="13" height="64" rx="6" fill={skin} />
+            <ellipse cx="83" cy="384" rx="15" ry="7" fill="#5B4636" transform="rotate(-10 83 384)" />
+            <ellipse cx="117" cy="384" rx="15" ry="7" fill="#5B4636" transform="rotate(10 117 384)" />
+          </>
+        )}
+        {/* bun + clip (behind head) */}
+        <g transform={headTilt}>
+          <circle cx="100" cy="40" r="22" fill={hair} />
+          <circle cx="117" cy="27" r="5.5" fill="#E8A857" />
+        </g>
+        {/* arms */}
+        {present
+          ? <path d="M42 190 Q29 236 40 280" {...arm} />
+          : <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />}
+        {present && (
+          <g>
+            {/* bent arm reaching toward the viewer's right, ending in a clear pointing hand */}
+            <path d="M158 194 L190 244 L236 224" {...arm} />
+            <circle cx="240" cy="222" r="14" fill={skin} />
+            <rect x="242" y="210" width="34" height="11" rx="5.5" fill={skin} transform="rotate(-14 242 215)" />
+            <ellipse cx="238" cy="209" rx="5" ry="8" fill={skin} transform="rotate(-40 238 209)" />
+            <path d="M233 226 Q240 230 248 226" fill="none" stroke="#EBC0A0" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+        )}
+        {!placard && !present && <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />}
+        {/* dress (hips tilt 2° in the relaxed pose) */}
+        <g transform={present ? 'rotate(2 100 246)' : undefined}>
+          <path d={full ? 'M58 174 Q100 160 142 174 L150 253 L164 326 Q100 336 36 326 L50 253 Z' : 'M58 174 Q100 160 142 174 L154 300 L46 300 Z'} fill="#55906A" />
+          <path d="M85 166 L100 194 L115 166 Z" fill={skin} />
+          <rect x="50" y="240" width="100" height="13" rx="3" fill="#D49A58" />
+        </g>
+        {/* puffy sleeves (a touch lower when relaxed) */}
+        <g transform={present ? 'translate(0 3)' : undefined}>
+          <circle cx="50" cy="180" r="23" fill="#F7EBD8" />
+          <circle cx="150" cy="180" r="23" fill="#F7EBD8" />
+        </g>
+        {placard && (
+          <g>
+            {/* right arm bent up, holding a playful "GOOD JOB!" card beside her face */}
+            <path d="M158 194 L202 242 L232 206" {...arm} />
+            <g className="bea-placard">
+              <g transform="rotate(-6 238 160)">
+                <rect x="176" y="118" width="124" height="76" rx="12" fill="#FDF5E0" stroke="#5CBFAE" strokeWidth="5" />
+                <text x="238" y="166" textAnchor="middle" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="23" fill="#1F2A44">GOOD JOB!</text>
+                <path d="M292 102 l4.2 8.5 9.4 1.4 -6.8 6.6 1.6 9.3 -8.4 -4.4 -8.4 4.4 1.6 -9.3 -6.8 -6.6 9.4 -1.4z" fill="#F9C846" stroke="#1F2A44" strokeWidth="1.8" strokeLinejoin="round" />
+              </g>
+            </g>
+            <circle cx="232" cy="198" r="13" fill={skin} />
+            <g className="bea-sparkle" fill="#F9C846">
+              <path d="M172 100 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8z" />
+              <path d="M296 206 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
+            </g>
+          </g>
+        )}
+        {/* neck + head */}
+        <rect x="89" y="146" width="22" height="30" rx="6" fill="#EBC0A0" />
+        <g transform={headTilt}>
+          <circle cx="100" cy="106" r="50" fill={skin} />
+          <path d="M50 104 C46 66 72 54 100 54 C130 54 156 66 150 104 C142 86 124 76 106 78 C102 86 90 90 80 86 C68 90 56 96 50 104 Z" fill={hair} />
+          {/* face */}
+          {mood === 'happy' ? (
+            <>
+              <path d="M77 114 Q82 107 87 114" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+              <path d="M113 114 Q118 107 123 114" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <circle cx="82" cy="112" r="4.2" fill="#1F2A44" />
+              <circle cx="118" cy="112" r="4.2" fill="#1F2A44" />
+            </>
+          )}
+          <circle cx="70" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
+          <circle cx="130" cy="126" r="9" fill="#EBB0B0" opacity=".75" />
+          {BEA_BROWS[mood]?.map((d) => <path key={d} d={d} fill="none" stroke="#1F2A44" strokeWidth="2.6" strokeLinecap="round" />)}
+          {BEA_MOUTH[mood] || BEA_MOUTH.smile}
+        </g>
+      </g>
     </svg>
   );
 }
@@ -236,6 +333,44 @@ export function AlingNena({ className = 'h-[120px]', ...placement }) {
       <circle cx="66" cy="194" r="12" fill="#EE9CA8" />
       <circle cx="154" cy="194" r="12" fill="#EE9CA8" />
       <path d="M82 194 Q110 222 138 194" fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Ms. Carla, the Brightville Bank teller (viewBox 200 x 300, waist-up; her lower edge sits behind the
+ * counter): a slightly chubby build with a full, round face, long black hair with a swept fringe and a gold star clip, smiling eyes,
+ * maroon blazer with dark lapels over a white collar, gold name badge.
+ */
+export function MsCarla({ className = 'h-[260px]' }) {
+  const skin = '#F6D5BB';
+  const hair = '#1B1B22';
+  return (
+    <svg viewBox="0 0 200 300" className={`w-auto ${className}`} role="img" aria-label="Ms. Carla, the bank teller">
+      {/* long hair: one solid shape behind the head, neck and shoulders (no gaps), ends softly rounded */}
+      <path d="M44 108 C42 58 70 42 100 42 C130 42 158 58 156 108 C158 140 162 168 164 190 Q152 202 134 196 L66 196 Q48 202 36 190 C38 168 42 140 44 108 Z" fill={hair} />
+      {/* sleeves */}
+      <rect x="25" y="182" width="32" height="118" rx="16" fill="#6E1F40" />
+      <rect x="143" y="182" width="32" height="118" rx="16" fill="#6E1F40" />
+      {/* blazer, collar, lapels, badge */}
+      <path d="M47 178 Q100 158 153 178 Q166 236 169 300 H31 Q34 236 47 178 Z" fill="#7A2347" />
+      <path d="M84 168 L100 202 L116 168 Z" fill="#fff" />
+      <path d="M84 168 L100 202 L88 214 L72 176 Z" fill="#5E1A37" />
+      <path d="M116 168 L100 202 L112 214 L128 176 Z" fill="#5E1A37" />
+      <rect x="126" y="198" width="15" height="9" rx="2" fill="#E8B04B" />
+      {/* fuller neck + a naturally full, round face (soft jawline and chin) */}
+      <rect x="85" y="142" width="30" height="30" rx="8" fill="#EBC0A0" />
+      <path d="M100 56 C132 56 155 78 155 110 C155 141 132 160 100 160 C68 160 45 141 45 110 C45 78 68 56 100 56 Z" fill={skin} />
+      <path d="M90 153 Q100 158 110 153" fill="none" stroke="#EBC0A0" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M47 110 C43 64 76 50 104 50 C134 50 158 66 153 106 C138 84 113 74 92 80 C80 88 62 98 47 110 Z" fill={hair} />
+      {/* star hair clip */}
+      <path d="M139 61 l2.9 5.9 6.5 .9 -4.7 4.6 1.1 6.5 -5.8 -3.1 -5.8 3.1 1.1 -6.5 -4.7 -4.6 6.5 -.9z" fill="#F9C846" stroke="#1F2A44" strokeWidth="1.5" strokeLinejoin="round" />
+      {/* face: smiling eyes, blush, smile */}
+      <path d="M77 113 Q84 105 91 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+      <path d="M109 113 Q116 105 123 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="68" cy="128" r="9.5" fill="#EBB0B0" opacity=".75" />
+      <circle cx="132" cy="128" r="9.5" fill="#EBB0B0" opacity=".75" />
+      <path d="M89 130 Q100 140 111 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

@@ -35,13 +35,13 @@ export function Banner({ children }) {
 /**
  * Dialogue box with a speaker tab. Text types in; clicking the box finishes it.
  * The visible text is aria-hidden and the full line sits in a polite live region,
- * so screen readers get each line once and complete.
+ * so screen readers get each line once and complete. `low` drops it below full-body characters' feet (top 70%).
  */
-export function Dialogue({ speaker, text, typer }) {
+export function Dialogue({ speaker, text, typer, low = false }) {
   return (
     <div
       onClick={typer.skip}
-      className="absolute left-[125px] top-[346px] z-20 h-[103px] w-[710px] cursor-default rounded-[18px] border border-vn-box-line bg-vn-box shadow-[0_6px_14px_rgba(31,42,68,.15)]"
+      className={`absolute left-[125px] z-20 w-[710px] ${low ? 'top-[378px] h-[97px]' : 'top-[346px] h-[103px]'} cursor-default rounded-[18px] border border-vn-box-line bg-vn-box shadow-[0_6px_14px_rgba(31,42,68,.15)]`}
     >
       {speaker && (
         <span className="absolute -top-[13px] left-6 h-[26px] rounded-lg bg-town-teal px-3.5 font-display text-[14px] font-bold leading-[28px] text-white">

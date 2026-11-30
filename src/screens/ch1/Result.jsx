@@ -40,13 +40,13 @@ function Star({ on, delay, sparkle }) {
   );
 }
 
-/** 1-5: results. result = { title, stars, xpGain, wallet, badge, unlocked, explanation } */
+/** 1-5: results. result = { title, stars, xpGain, wallet, badge, unlocked, explanation, retryOnly? } */
 export default function Result({ result, onRetry, onContinue }) {
   const heading = useScreenFocus();
   const { title, stars, xpGain, wallet, badge, unlocked, explanation } = result;
   return (
     <EdgeScene variant="result">
-      <Confetti />
+      {result.stars > 0 && <Confetti />}
       <p className="sr-only" aria-live="polite">{`${title.replace('!', '')}, ${stars} of 3 stars.`}</p>
       <div className="absolute inset-0 grid place-items-center pb-6">
         <TownCard className="flex h-[458px] w-[615px] flex-col items-center px-7 pt-5 text-center motion-safe:animate-card">
@@ -84,9 +84,11 @@ export default function Result({ result, onRetry, onContinue }) {
             <Pill tone="teal" className="h-[42px] min-w-[150px] text-[17px] font-extrabold" onClick={onRetry}>
               <Icon.restart className="h-[1em] w-[1em]" /> Retry
             </Pill>
-            <Pill tone="orange" className="h-[42px] min-w-[150px] text-[17px] font-extrabold" onClick={onContinue}>
-              Continue <Icon.play className="h-[0.9em] w-[0.9em]" />
-            </Pill>
+            {!result.retryOnly && (
+              <Pill tone="orange" className="h-[42px] min-w-[150px] text-[17px] font-extrabold" onClick={onContinue}>
+                Continue <Icon.play className="h-[0.9em] w-[0.9em]" />
+              </Pill>
+            )}
           </div>
         </TownCard>
       </div>

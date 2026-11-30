@@ -47,7 +47,7 @@ function Road() {
 
 function Bus({ still }) {
   const body = (
-    <g transform="translate(0 -15)">
+    <g transform="translate(0 -23) scale(1.55)">
       <rect x="-36" y="-15" width="72" height="30" rx="8" fill="#F6C65B" stroke={NAVY} strokeWidth="2.5" />
       {[-28, -10, 8].map((x) => <rect key={x} x={x} y="-10" width="14" height="10" rx="2" fill="#D2E8F5" />)}
       <rect x="25" y="-10" width="7" height="14" rx="2" fill="#D2E8F5" />
