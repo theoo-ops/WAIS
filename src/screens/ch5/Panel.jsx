@@ -1,11 +1,11 @@
 import { BagButton, Pill } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
 
-/** Sky frame (no sun, no clouds), label, Bag, Exit and the large teal-bordered panel shared by 5-4 and 5-5. */
-export function BankPanel({ label, ariaLabel, wallet, onExit, children }) {
+/** Sky frame (no sun or clouds unless `sky`), label, Bag, Exit and the large teal-bordered panel (5-4, 5-5, 6-4). */
+export function BankPanel({ label, ariaLabel, wallet, onExit, sky = false, children }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label={ariaLabel}>
-      <SkyFrame sun={false} clouds={false} />
+      <SkyFrame sun={sky} clouds={sky} />
       <p className="absolute left-7 top-5 font-display text-[16px] font-bold text-town-ink">{label}</p>
       <BagButton wallet={wallet} items={[]} className="right-6 top-3.5" />
       <div className="absolute left-[24px] top-[66px] flex h-[378px] w-[912px] flex-col gap-3 rounded-[24px] border-[3px] border-town-teal bg-white px-5 py-4 shadow-card">

@@ -26,6 +26,12 @@ import BankScene from './screens/ch5/BankScene.jsx';
 import Saving from './screens/ch5/Saving.jsx';
 import Security from './screens/ch5/Security.jsx';
 import { BANK_BADGE, BANK_HOWTO, BANK_XP, EXPLAIN_BANK, RULES_LINE, WELCOME_LINE, rateBank } from './data/chapter5.js';
+import Office from './screens/ch6/Office.jsx';
+import { Celebrate, FinaleStory } from './screens/finale/FinaleStory.jsx';
+import { Certificate, FinalStats } from './screens/finale/FinalScreens.jsx';
+import { playerName } from './data/finale.js';
+import Payslip from './screens/ch6/Payslip.jsx';
+import { EXPLAIN_PAYSLIP, OFFICE_LINE, PAYSLIP_BADGES, PAYSLIP_HOWTO, PAYSLIP_XP, ratePayslip } from './data/chapter6.js';
 import { EXPLAIN_SAFE, EXPLAIN_SCAMMED, INTRO_BEATS, MALL_BADGE, MALL_XP, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO } from './data/chapter4.js';
 
 const KEY = 'wais-save-v1';
@@ -46,7 +52,7 @@ const BLANK = {
   villain: null, // set to 'Mr. Phish' after Chapter 3
 };
 
-const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank'];
+const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
@@ -90,7 +96,7 @@ export default function App() {
     const { allNeeds, stars } = rateRun(run);
     const wallet = budget - run.spent;
     const xpGain = Math.max(0, xpForStars(stars) - xpForStars(game.stars.grocery || 0));
-    const badge = allNeeds && run.wants.length === 0 ? 'Smart Saver' : null;
+    const badge = allNeeds && run.wants.length === 0 ? 'Smart Shopper' : null;
     const unlocked = allNeeds ? 'Home' : null;
     setGame((g) => ({
       ...g,
@@ -206,7 +212,7 @@ export default function App() {
       ...g,
       xp: g.xp + xpGain,
       stars: { ...g.stars, bank: Math.max(g.stars.bank || 0, stars) },
-      badges: add(g.badges, BANK_BADGE),
+      badges: add(add(g.badges, BANK_BADGE), 'Secure Account'),
       completed: add(g.completed, 'bank'),
       unlocked: add(g.unlocked, 'townhall'),
     }));
@@ -220,12 +226,35 @@ export default function App() {
     setScreen('result');
   }
 
+  /** Chapter 6: payslip matched and the take-home quiz answered. Completes Town Hall (the last stop). */
+  function finishPayslip({ mistakes }) {
+    const stars = ratePayslip(mistakes);
+    const xpGain = game.completed.includes('townhall') ? 0 : PAYSLIP_XP;
+    const [badge, badge2] = PAYSLIP_BADGES;
+    setGame((g) => ({
+      ...g,
+      xp: g.xp + xpGain,
+      stars: { ...g.stars, townhall: Math.max(g.stars.townhall || 0, stars) },
+      badges: add(add(g.badges, badge), badge2),
+      completed: add(g.completed, 'townhall'),
+    }));
+    setResult({
+      retry: 'payslip',
+      unlockId: null,
+      title: 'Task Completed!',
+      stars, xpGain, wallet: game.wallet, badge, badge2, unlocked: null,
+      explanation: EXPLAIN_PAYSLIP,
+    });
+    setScreen('result');
+  }
+
   function visit(id) {
     if (id === 'grocery') { setBudget(game.tripBudget ?? game.wallet); setScreen('catchHowto'); }
     if (id === 'home') { setAllowance(game.weekBudget ?? game.wallet); setScreen('home'); }
     if (id === 'cafe') setScreen('cafeStory');
     if (id === 'mall') setScreen('mallIntro');
     if (id === 'bank') setScreen('bankIntro');
+    if (id === 'townhall') setScreen('office');
   }
 
   const screens = {
@@ -234,7 +263,11 @@ export default function App() {
     character: <Character initial={game.player} onConfirm={(player) => { setGame((g) => ({ ...g, player })); setScreen('prologue'); }} />,
     prologue: <Prologue player={game.player} onDone={() => setScreen('kitchen')} />,
     kitchen: <Kitchen onDone={() => setScreen('map')} />,
-    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} />,
+    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} onFinale={() => setScreen('finale')} />,
+    finale: <FinaleStory player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('celebrate')} />,
+    celebrate: <Celebrate player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('finalStats')} />,
+    finalStats: <FinalStats game={game} onContinue={() => setScreen('certificate')} />,
+    certificate: <Certificate game={game} onPlayAgain={() => { setGame(BLANK); setScreen('character'); }} onMenu={() => setScreen('start')} />,
     catchHowto: (
       <EdgeScene>
         <HowToPlay {...CATCH_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('catch')} />
@@ -267,6 +300,13 @@ export default function App() {
     shops: <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />,
     chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
     scammed: <RoomStory beats={SCAMMED_BEATS} label="Your room, the seller vanished" onDone={finishScammed} />,
+    office: <Office text={OFFICE_LINE} onDone={() => setScreen('payslipHowto')} />,
+    payslipHowto: (
+      <EdgeScene>
+        <HowToPlay {...PAYSLIP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('payslip')} />
+      </EdgeScene>
+    ),
+    payslip: <Payslip key={round} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />,
     bankIntro: <BankScene kind="welcome" text={WELCOME_LINE} onDone={() => setScreen('bankHowto')} />,
     bankHowto: (
       <EdgeScene plain>

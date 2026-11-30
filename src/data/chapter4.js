@@ -46,7 +46,7 @@ export const PLAYER_REPLY = "Can you send proof that it's brand new?";
  * window: draw the phone-shop window. pose / beaX: Ate Bea's pose and left edge in px (default 77).
  */
 export const INTRO_BEATS = [
-  { banner: CHAPTER4_TITLE, mood: 'smile', player: 'sad', prop: 'cracked', window: true,
+  { banner: CHAPTER4_TITLE, mood: 'serious', player: 'sad', prop: 'cracked', window: true,
     text: "Your screen is still cracked. Let's find a replacement online, but watch out for deals that look too good." },
 ];
 

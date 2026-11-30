@@ -294,7 +294,7 @@ export default function Kitchen({ onDone }) {
       />
       <Fly onBuzz={(p) => say('Bzzz!', p.x, p.y - 16, 1000)} />
       <FrontLayer />
-      <div className="pointer-events-none absolute left-[167px] top-[97px] motion-safe:animate-idle"><AteBea className="h-[275px]" /></div>
+      <div className="pointer-events-none absolute left-[167px] top-[97px] motion-safe:animate-idle"><AteBea mood="surprised" className="h-[275px]" /></div>
       <Banner>{CHAPTER_TITLE}</Banner>
       <Dialogue speaker="Ate Bea" text={KITCHEN_LINE} typer={typer} />
       <NextButton onClick={next} />

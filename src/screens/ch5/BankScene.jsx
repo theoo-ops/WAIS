@@ -167,7 +167,7 @@ export default function BankScene({ kind, text, onDone }) {
       <BackLayer />
       <Plaque />
       <InfoPanel panel={PANELS[kind]} />
-      <div className="pointer-events-none absolute left-[384px] top-[90px] motion-safe:animate-idle"><MsCarla className="h-[260px]" /></div>
+      <div className="pointer-events-none absolute left-[384px] top-[90px] motion-safe:animate-idle"><MsCarla mood={kind === 'rules' ? 'serious' : 'smile'} className="h-[260px]" /></div>
       <FrontLayer />
       <Dialogue speaker="Ms. Carla" text={text} typer={typer} />
       <Banner>{CHAPTER5_TITLE}</Banner>

@@ -70,7 +70,7 @@ export default function Trace({ onDone }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Internet Cafe, tracing the sender">
       <CafeRoom deskX={[420, 940]} deskTop={318} />
-      <KuyaStanding left={184} top={55} />
+      <KuyaStanding left={184} top={55} mood="serious" />
       <TraceMonitor />
       <Banner>Chapter 3: Internet Cafe</Banner>
       <LocationTag />

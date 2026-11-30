@@ -76,6 +76,9 @@ export const Icon = {
   bankb: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M3 9.5L12 4l9 5.5z" /><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18" /></svg>,
   piggy: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><path d="M4.5 12.5c0-3.6 3.4-6 7.5-6 2 0 3.8.5 5.1 1.5l2.4-1v3c.6.7 1 1.5 1.2 2.5H22v3h-1.5c-.6 1.2-1.6 2.2-2.9 2.8V20h-3v-1.2h-3.2V20h-3v-1.9c-2.3-1.1-3.9-3.2-3.9-5.6z" /><circle cx="16.5" cy="11" r=".7" fill="currentColor" /><path d="M10 8.8h3" /></svg>,
   coin: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.6.8-2.6 2s1.1 1.6 2.6 2 2.7.8 2.7 2.1-1.2 2-2.7 2c-1.2 0-2.2-.5-2.7-1.3M12 6.5v11" /></svg>,
+  goRight: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><circle cx="5" cy="12" r="1.6" fill="currentColor" /><path d="M8 12h12M16 8l4 4-4 4" /></svg>,
+  checkCircle: (p) => <svg viewBox="0 0 24 24" aria-hidden {...stroke} {...p}><circle cx="12" cy="12" r="8.5" /><path d="M8.2 12.3l2.6 2.6 5-5.3" /></svg>,
+  grip: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}>{[7, 12, 17].map((y) => [9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="currentColor" />))}</svg>,
   left: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}><path d="M15.5 5.5v13L6 12z" fill="currentColor" /></svg>,
   right: (p) => <svg viewBox="0 0 24 24" aria-hidden {...p}><path d="M8.5 5.5v13L18 12z" fill="currentColor" /></svg>,
 };

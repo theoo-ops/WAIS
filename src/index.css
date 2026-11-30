@@ -107,3 +107,16 @@
 .bank-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #F9C846; border: 3px solid #1F2A44; }
 .bank-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F9C846; border: 3px solid #1F2A44; }
 .bank-range:focus-visible { outline: 3px solid #1F2A44; outline-offset: 6px; }
+
+/* Finale park: the Aspin dashes left to right across the back of the lawn, bounding with a two-pose gallop. */
+@keyframes park-bound { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes park-dash { from { transform: translateX(-280px); } to { transform: translateX(860px); } }
+@keyframes park-gait { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.park-run { animation: park-bound .45s ease-in-out infinite; }
+.park-dash { animation: park-dash 9s linear infinite; }
+.park-gait-a { animation: park-gait .45s steps(1) infinite; }
+.park-gait-b { animation: park-gait .45s steps(1) infinite reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .park-run, .park-dash, .park-gait-a { animation: none; }
+  .park-gait-b { animation: none; opacity: 0; }
+}

@@ -86,10 +86,10 @@ export function LocationTag() {
  * Kuya Jun standing in the cafe (scale 0.5: head ≈120px). His neck ends ~186px below `top`,
  * well above the dialogue box (y 346), which only covers his legs.
  */
-export function KuyaStanding({ left = 85, top = 44 }) {
+export function KuyaStanding({ left = 85, top = 44, mood = 'smile' }) {
   return (
     <div className="absolute motion-safe:animate-idle" style={{ left, top }}>
-      <KuyaJun className="h-[395px]" />
+      <KuyaJun mood={mood} className="h-[395px]" />
     </div>
   );
 }
@@ -222,11 +222,11 @@ export default function CafeStory({ onDone }) {
       <div key={`fg-${beat.scene}`} className="absolute inset-0 motion-safe:animate-fade">
         {beat.scene === 'home' && (
           <>
-            <div className="absolute left-[125px] top-[24px] motion-safe:animate-idle"><AteBea className="h-[324px]" /></div>
+            <div className="absolute left-[125px] top-[24px] motion-safe:animate-idle"><AteBea mood="worried" className="h-[324px]" /></div>
             <SuspiciousPhone />
           </>
         )}
-        {atCafe && <KuyaStanding />}
+        {atCafe && <KuyaStanding mood={beat.scene === 'cafe-list' ? 'serious' : 'happy'} />}
         {beat.scene === 'cafe-meet' && <EvidenceHotspots />}
         {beat.scene === 'cafe-list' && <ChecklistDisplay />}
       </div>

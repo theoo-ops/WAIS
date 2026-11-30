@@ -4,6 +4,7 @@ import { AteBea } from '../../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
 import { Room } from '../Prologue.jsx';
 
+const MOODS = ['happy', 'serious', 'worried', 'smile']; // one per HOME_BEATS line
 const STAGGER = ['[animation-delay:0ms]', '[animation-delay:120ms]', '[animation-delay:240ms]', '[animation-delay:360ms]'];
 
 export function EnvelopeGlyph({ className = 'h-4 w-5' }) {
@@ -59,7 +60,7 @@ export default function HomeIntro({ wallet, onDone }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Chapter 2, your home">
       <Room wall="#F8E6C8" homeDetails />
-      <div className="absolute left-[288px] top-[86px] motion-safe:animate-idle"><AteBea className="h-[290px]" /></div>
+      <div className="absolute left-[288px] top-[86px] motion-safe:animate-idle"><AteBea mood={MOODS[i]} className="h-[290px]" /></div>
       {lastBeat && <EnvelopePanel show={typer.done} />}
       <Banner>{CHAPTER2_TITLE}</Banner>
       <Dialogue speaker="Ate Bea" text={text} typer={typer} />

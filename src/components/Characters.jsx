@@ -11,19 +11,25 @@ const AVATAR_MOUTH = {
   sad: <path d="M54 54.5 Q60 49.5 66 54.5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
   surprised: <ellipse cx="60" cy="53" rx="3" ry="3.8" fill={INK} />,
   worried: <path d="M54 53 Q57 50.8 60 53 Q63 55.2 66 53" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+  serious: <path d="M55.5 53 H64.5" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+  confused: <path d="M55 53.5 Q58 51.8 61 53.5 Q63 54.6 65.5 52.6" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />,
+  excited: <path d="M52.5 50.5 Q60 61 67.5 50.5 Q60 52.5 52.5 50.5 Z" fill={INK} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />,
 };
 const AVATAR_BROWS = {
   sad: ['M48.5 38 L55 35.8', 'M65 35.8 L71.5 38'],
   worried: ['M48.5 37.5 L55 35.5', 'M65 35.5 L71.5 37.5'],
   surprised: ['M48.5 35.5 Q52 33.5 55.5 35.5', 'M64.5 35.5 Q68 33.5 71.5 35.5'],
+  serious: ['M48.5 36 L55 37.6', 'M65 37.6 L71.5 36'],
+  confused: ['M48.5 37 L55 37', 'M64.5 35 Q68 32.6 71.5 34.6'],
+  excited: ['M48.5 35.5 Q52 33.5 55.5 35.5', 'M64.5 35.5 Q68 33.5 71.5 35.5'],
 };
 
 /** Flat cartoon student with an orange backpack, holding a smartphone. kind: 'boy' | 'girl'.
-    mood: 'smile' | 'sad' | 'surprised' | 'worried' (brows + mouth only). */
-export function Avatar({ kind, className = 'h-[132px]', mood = 'smile' }) {
+    mood: 'smile' | 'excited' | 'sad' | 'surprised' | 'worried' | 'serious' | 'confused' (brows + mouth only). crop 'waist' shows head to waist only. */
+export function Avatar({ kind, className = 'h-[132px]', mood = 'smile', crop = 'full' }) {
   const girl = kind === 'girl';
   return (
-    <svg viewBox="0 0 120 160" className={`w-auto ${className}`} role="img" aria-label={girl ? 'Girl with a ponytail and a teal skirt' : 'Boy with short hair and navy trousers'}>
+    <svg viewBox={crop === 'waist' ? '0 0 120 110' : '0 0 120 160'} className={`w-auto ${className}`} role="img" aria-label={girl ? 'Girl with a ponytail and a teal skirt' : 'Boy with short hair and navy trousers'}>
       <ellipse cx="60" cy="153" rx="30" ry="4.5" fill={INK} opacity=".12" />
       {/* backpack */}
       <rect x="29" y="64" width="62" height="53" rx="13" fill={PACK} />
@@ -90,8 +96,10 @@ const BEA_MOUTH = {
   happy: <path d="M87 128 Q100 146 113 128 Q100 133 87 128 Z" fill="#1F2A44" stroke="#1F2A44" strokeWidth="2" strokeLinejoin="round" />,
   worried: <path d="M91 135 Q100 128 109 135" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />,
   surprised: <ellipse cx="100" cy="133" rx="5" ry="6.5" fill="#1F2A44" />,
+  serious: <path d="M92 132 H108" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />,
 };
 const BEA_BROWS = {
+  serious: ['M73 98 L89 100', 'M111 100 L127 98'],
   worried: ['M73 100 L89 95', 'M111 95 L127 100'],
   surprised: ['M73 96 Q81 91 89 95', 'M111 95 Q119 91 127 96'],
 };
@@ -99,10 +107,10 @@ const BEA_BROWS = {
 /** Ate Bea, the neighbor and guide: high bun, green sleeveless dress, orange belt.
     Waist-up by default (the lower edge sits behind the dialogue box). `full` continues the dress as a
     knee-length A-line with legs, shoes and a floor shadow (viewBox 200 x 400, feet at y ≈ 388).
-    mood: 'smile' | 'happy' | 'worried' | 'surprised'.
+    mood: 'smile' | 'happy' | 'worried' | 'surprised' | 'serious'.
     pose (full only): 'stand' | 'placard' (right hand holds up a "GOOD JOB!" card; viewBox widens to 310) |
     'present' (relaxed: head tilted 3°, hips 2°, pointing toward the viewer's right, gentle sway; width 285). */
-export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', pose = 'stand' }) {
+export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', pose = 'stand', crop = null }) {
   const skin = '#F6D5BB';
   const hair = '#1B1B22';
   const placard = full && pose === 'placard';
@@ -111,7 +119,7 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
   const headTilt = present ? 'rotate(3 100 156)' : undefined;
   const arm = { fill: 'none', stroke: skin, strokeWidth: 22, strokeLinecap: 'round', strokeLinejoin: 'round' };
   return (
-    <svg viewBox={full ? `0 0 ${width} 400` : '0 0 200 300'} className={`w-auto ${className}`} role="img" aria-label="Ate Bea, your neighbor">
+    <svg viewBox={crop === 'head' ? '35 8 130 150' : full ? `0 0 ${width} 400` : '0 0 200 300'} className={`w-auto ${className}`} role="img" aria-label="Ate Bea, your neighbor">
       <g className={present ? 'bea-breathe' : undefined}>
         {full && (
           <>
@@ -206,9 +214,21 @@ const KUYA_VIEW = { full: '0 0 440 790', waist: '0 0 440 560', avatar: '28 50 38
  * Kuya Jun, the Internet Cafe owner, drawn from the character reference: blue tunic with puffy sleeves,
  * white shield badge, headphones, round glasses, magnifying glass with a red "!" in the lens.
  * The body sits 36px lower than the head so a clear neck shows between chin and collar.
- * crop: 'full' | 'waist' | 'avatar'. happy: open grin.
+ * crop: 'full' | 'waist' | 'avatar'. mood: 'smile' | 'happy' (open grin) | 'serious' | 'surprised'.
+ * `happy` is kept as a shorthand for mood 'happy'.
  */
-export function KuyaJun({ className = 'h-[395px]', crop = 'full', happy = false }) {
+const KUYA_MOUTH = {
+  smile: <path d="M190 264 Q218 290 246 264" fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" />,
+  happy: <path d="M188 262 Q218 304 248 262 Z" fill="#1E1E1E" />,
+  serious: <path d="M198 272 H238" fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" />,
+  surprised: <ellipse cx="218" cy="274" rx="11" ry="14" fill="#1E1E1E" />,
+};
+const KUYA_BROWS = {
+  serious: 'M152 174 L198 181 M238 181 L284 174',
+  surprised: 'M154 172 Q178 162 200 171 M236 171 Q258 162 282 172',
+};
+export function KuyaJun({ className = 'h-[395px]', crop = 'full', happy = false, mood: moodProp = 'smile' }) {
+  const mood = happy ? 'happy' : moodProp;
   const skin = '#F0BD94';
   const skinLine = '#E0A074';
   const shirt = '#3F7FC1';
@@ -269,9 +289,8 @@ export function KuyaJun({ className = 'h-[395px]', crop = 'full', happy = false 
       <circle cx="258" cy="216" r="9" fill="#111" />
       <ellipse cx="146" cy="262" rx="20" ry="16" fill="#F2A0A6" />
       <ellipse cx="290" cy="262" rx="20" ry="16" fill="#F2A0A6" />
-      {happy
-        ? <path d="M188 262 Q218 304 248 262 Z" fill={ink} />
-        : <path d="M190 264 Q218 290 246 264" fill="none" stroke="#111" strokeWidth="6" strokeLinecap="round" />}
+      {KUYA_BROWS[mood] && <path d={KUYA_BROWS[mood]} fill="none" stroke="#1B1B1B" strokeWidth="7" strokeLinecap="round" />}
+      {KUYA_MOUTH[mood] || KUYA_MOUTH.smile}
     </svg>
   );
 }
@@ -342,7 +361,8 @@ export function AlingNena({ className = 'h-[120px]', ...placement }) {
  * counter): a slightly chubby build with a full, round face, long black hair with a swept fringe and a gold star clip, smiling eyes,
  * maroon blazer with dark lapels over a white collar, gold name badge.
  */
-export function MsCarla({ className = 'h-[260px]' }) {
+export function MsCarla({ className = 'h-[260px]', mood = 'smile' }) {
+  const serious = mood === 'serious';
   const skin = '#F6D5BB';
   const hair = '#1B1B22';
   return (
@@ -366,11 +386,113 @@ export function MsCarla({ className = 'h-[260px]' }) {
       {/* star hair clip */}
       <path d="M139 61 l2.9 5.9 6.5 .9 -4.7 4.6 1.1 6.5 -5.8 -3.1 -5.8 3.1 1.1 -6.5 -4.7 -4.6 6.5 -.9z" fill="#F9C846" stroke="#1F2A44" strokeWidth="1.5" strokeLinejoin="round" />
       {/* face: smiling eyes, blush, smile */}
-      <path d="M77 113 Q84 105 91 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
-      <path d="M109 113 Q116 105 123 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+      {serious ? (
+        <>
+          <path d="M75 100 L92 102 M108 102 L125 100" fill="none" stroke="#1B1B22" strokeWidth="3.2" strokeLinecap="round" />
+          <circle cx="84" cy="111" r="4.2" fill="#1F2A44" />
+          <circle cx="116" cy="111" r="4.2" fill="#1F2A44" />
+        </>
+      ) : (
+        <>
+          <path d="M77 113 Q84 105 91 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+          <path d="M109 113 Q116 105 123 113" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
       <circle cx="68" cy="128" r="9.5" fill="#EBB0B0" opacity=".75" />
       <circle cx="132" cy="128" r="9.5" fill="#EBB0B0" opacity=".75" />
-      <path d="M89 130 Q100 140 111 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+      {serious
+        ? <path d="M92 133 Q100 135 108 133" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />
+        : <path d="M89 130 Q100 140 111 130" fill="none" stroke="#1F2A44" strokeWidth="3" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
+/**
+ * Sir Ben, the elderly HR officer (viewBox 220 x 300, waist-up; his lower edge sits behind the desk), drawn from the
+ * face reference: light-gray hair cap with slim sideburns (ears visible), thick white brows, round eyes with highlights,
+ * a few soft age lines, a hooked nose line and a warm toothy smile; cream Barong Tagalog with collar and embroidery,
+ * pink-lanyard ID, and a payslip held in his raised hand (palm behind the page, thumb in front)
+ * (thumb on the front, fingertips behind the edge). His other arm rests at his side.
+ */
+export function SirBen({ className = 'h-[250px]', mood = 'smile' }) {
+  const concerned = mood === 'concerned';
+  const skin = '#EEC9A8';
+  const line = '#D0A484';
+  const barong = '#F3E6C8';
+  const stitch = '#E0CFA6';
+  return (
+    <svg viewBox="0 0 220 300" className={`w-auto ${className}`} role="img" aria-label="Sir Ben, the HR officer">
+      {/* relaxed arm at his side (below the waist it is behind the desk) */}
+      <rect x="34" y="186" width="27" height="114" rx="13" fill={barong} />
+      {/* Barong Tagalog: body, embroidery panels, buttoned placket, pointed collar */}
+      <path d="M54 182 Q110 162 166 182 L176 300 H44 Z" fill={barong} />
+      {[76, 86, 134, 144].map((x) => <line key={x} x1={x} y1="192" x2={x + (x < 110 ? -3 : 3)} y2="300" stroke={stitch} strokeWidth="2" />)}
+      {[[81, 214], [81, 240], [81, 266], [139, 214], [139, 240], [139, 266]].map(([x, y]) => (
+        <path key={`${x}-${y}`} d={`M${x} ${y - 5} l4 5 -4 5 -4 -5z`} fill="none" stroke={stitch} strokeWidth="1.6" strokeLinejoin="round" />
+      ))}
+      {[206, 232, 258].map((y) => <circle key={y} cx="110" cy={y} r="2.6" fill="#D9C7A0" />)}
+      <path d="M93 171 L104 192 L110 178 Z" fill="#F8EFDA" stroke={stitch} strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M127 171 L116 192 L110 178 Z" fill="#F8EFDA" stroke={stitch} strokeWidth="1.5" strokeLinejoin="round" />
+      {/* ID badge on a pink lanyard */}
+      <path d="M99 182 L110 214 L121 182" fill="none" stroke="#E06C8C" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="100" y="212" width="20" height="27" rx="3" fill="#fff" stroke="#E06C8C" strokeWidth="1.6" />
+      <circle cx="110" cy="222" r="4" fill={skin} />
+      <rect x="104" y="230" width="12" height="3" rx="1.5" fill="#E06C8C" />
+
+      {/* raised arm: sleeve up to a cuff at the wrist */}
+      <path d="M158 196 L186 242 L184 228" fill="none" stroke={barong} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
+      {/* hand behind the paper: the palm cups the paper's lower edge (fingers hidden behind the page) */}
+      <ellipse cx="181" cy="214" rx="12.5" ry="10.5" fill={skin} stroke={line} strokeWidth="1.2" />
+      <rect x="173" y="222" width="22" height="9" rx="4" fill="#E8D9B6" transform="rotate(-10 184 226)" />
+      {/* payslip */}
+      <g transform="rotate(6 192 186)">
+        <rect x="172" y="158" width="40" height="54" rx="3" fill="#fff" stroke="#1F2A44" strokeWidth="1.6" />
+        <rect x="172" y="158" width="40" height="11" rx="3" fill="#4E9F6B" />
+        <text x="179" y="167" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="9" fill="#fff">P</text>
+        {[178, 186, 194].map((y) => <line key={y} x1="182" y1={y} x2={y === 194 ? 198 : 206} y2={y} stroke="#C9CEDA" strokeWidth="2" strokeLinecap="round" />)}
+      </g>
+      {/* thumb in front, pressing on the page just above its lower-left corner */}
+      <path d="M174 211 L181 201" stroke={line} strokeWidth="8.4" strokeLinecap="round" />
+      <path d="M174 211 L181 201" stroke={skin} strokeWidth="6" strokeLinecap="round" />
+
+      {/* neck */}
+      <rect x="98" y="146" width="24" height="30" rx="6" fill="#E3B694" />
+      {/* head, drawn in the face reference's proportions (wide face, big forehead, eyes set low), scaled into place */}
+      <g transform="translate(49 37) scale(0.615)">
+        <ellipse cx="14" cy="150" rx="10" ry="15" fill={skin} />
+        <ellipse cx="184" cy="150" rx="10" ry="15" fill={skin} />
+        <path d="M11 143 Q8 150 12 157 M187 143 Q190 150 186 157" fill="none" stroke={line} strokeWidth="2" strokeLinecap="round" />
+        <path d="M99 66 C150 66 178 96 178 140 C178 178 150 205 99 205 C48 205 20 178 20 140 C20 96 48 66 99 66 Z" fill={skin} />
+        {/* light-gray hair: rounded cap and side puffs with a soft outline, a few strand lines */}
+        <path d="M18 112 C10 60 50 38 99 38 C148 38 188 60 180 112 C170 92 140 76 99 76 C58 76 28 92 18 112 Z" fill="#DDE0E6" stroke="#C2C6D0" strokeWidth="3" strokeLinejoin="round" />
+        {/* sideburns: taper down along the face edge and stop above the ears */}
+        <path d="M17 100 C15 114 19 126 27 134 C31 124 31 112 30 100 Z" fill="#DDE0E6" stroke="#C2C6D0" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M181 100 C183 114 179 126 171 134 C167 124 167 112 168 100 Z" fill="#DDE0E6" stroke="#C2C6D0" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M40 70 Q66 52 98 52 M70 50 Q108 42 146 56 M120 62 Q148 62 164 78" fill="none" stroke="#B9BEC8" strokeWidth="2.6" strokeLinecap="round" />
+        {/* thick white brows with a thin gray outline */}
+        <path d={concerned ? 'M54 121 Q68 119 84 112 M104 112 Q120 119 134 121' : 'M54 122 Q68 113 84 119 M104 119 Q120 113 134 122'} fill="none" stroke="#C2C6D0" strokeWidth="10" strokeLinecap="round" />
+        <path d={concerned ? 'M54 121 Q68 119 84 112 M104 112 Q120 119 134 121' : 'M54 122 Q68 113 84 119 M104 119 Q120 113 134 122'} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        {/* round eyes with a highlight, crow's feet */}
+        <circle cx="69" cy="140" r="7" fill="#1F2A44" />
+        <circle cx="119" cy="140" r="7" fill="#1F2A44" />
+        <circle cx="71.5" cy="137.5" r="2.2" fill="#fff" />
+        <circle cx="121.5" cy="137.5" r="2.2" fill="#fff" />
+        <path d="M46 138 l-7 -1.5 M142 138 l7 -1.5" fill="none" stroke={line} strokeWidth="1.8" strokeLinecap="round" opacity=".8" />
+        {/* hooked nose line */}
+        <path d="M95 147 Q90 160 97 163 Q102 164 104 159" fill="none" stroke={line} strokeWidth="2.6" strokeLinecap="round" />
+        {/* a few soft age lines: beside the lips and under the cheeks */}
+        <path d="M71 164 Q64 174 70 185 M127 164 Q134 174 128 185" fill="none" stroke={line} strokeWidth="1.8" strokeLinecap="round" opacity=".75" />
+        <path d="M52 178 Q57 186 64 190 M146 178 Q141 186 134 190" fill="none" stroke={line} strokeWidth="1.6" strokeLinecap="round" opacity=".6" />
+        {/* warm, natural smile centred under the nose (a small, kind closed smile when concerned) */}
+        {concerned ? (
+          <path d="M84 183 Q99 190 114 183" fill="none" stroke="#1F2A44" strokeWidth="4.5" strokeLinecap="round" />
+        ) : (
+          <>
+            <path d="M75 177 Q99 197 123 177 Q99 183 75 177 Z" fill="#1F2A44" stroke="#1F2A44" strokeWidth="4" strokeLinejoin="round" />
+            <path d="M79.5 179.4 Q99 184 118.5 179.4 Q116.5 185.5 99 186.5 Q81.5 185.5 79.5 179.4 Z" fill="#fff" />
+          </>
+        )}
+      </g>
     </svg>
   );
 }

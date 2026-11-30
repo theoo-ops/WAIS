@@ -40,10 +40,10 @@ function Star({ on, delay, sparkle }) {
   );
 }
 
-/** 1-5: results. result = { title, stars, xpGain, wallet, badge, unlocked, explanation, retryOnly? } */
+/** 1-5: results. result = { title, stars, xpGain, wallet, badge, badge2?, unlocked, explanation, retryOnly? } */
 export default function Result({ result, onRetry, onContinue }) {
   const heading = useScreenFocus();
-  const { title, stars, xpGain, wallet, badge, unlocked, explanation } = result;
+  const { title, stars, xpGain, wallet, badge, badge2, unlocked, explanation } = result;
   return (
     <EdgeScene variant="result">
       {result.stars > 0 && <Confetti />}
@@ -66,7 +66,13 @@ export default function Result({ result, onRetry, onContinue }) {
                   Badge: {badge}
                 </span>
               )}
-              {unlocked && (
+              {badge2 && (
+                <span className="flex w-[262px] items-center gap-1.5 rounded-full border-2 border-town-teal bg-town-mint py-1 pl-1.5 pr-3.5 font-body text-[12px] font-extrabold text-town-ink">
+                  <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-town-ink bg-town-gold"><Icon.badge className="h-3.5 w-3.5" /></span>
+                  Badge: {badge2}
+                </span>
+              )}
+              {unlocked && !badge2 && (
                 <span className="flex w-[262px] items-center gap-1.5 rounded-full border-2 border-town-teal bg-town-mint py-1 pl-1.5 pr-3.5 font-body text-[12px] font-extrabold text-town-ink">
                   <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-town-ink bg-white"><Icon.unlock className="h-3.5 w-3.5" /></span>
                   Unlocked: {unlocked}

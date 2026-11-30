@@ -65,7 +65,7 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
         {/* Kuya Jun's hint */}
         <div className="flex h-[88px] items-center gap-4 rounded-2xl border-2 border-town-teal bg-vn-box px-5">
           <span className="h-[62px] w-[62px] shrink-0 overflow-hidden rounded-full border-2 border-town-ink bg-[#C6D8EC]">
-            <KuyaJun crop="avatar" happy={phase === 'right'} className="h-full" />
+            <KuyaJun crop="avatar" mood={phase === 'right' ? 'happy' : phase === 'wrong' ? 'serious' : 'smile'} className="h-full" />
           </span>
           <p className={`font-body text-[16px] font-bold leading-snug ${phase === 'wrong' ? 'text-vn-alert' : 'text-town-ink'}`}>
             <strong className="font-extrabold text-town-ink">Kuya Jun:</strong>{' '}

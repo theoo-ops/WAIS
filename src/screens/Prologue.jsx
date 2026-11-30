@@ -446,12 +446,12 @@ export default function Prologue({ player, onDone }) {
         {beat.place === 'street' ? (
           <>
             <Street />
-            <div className="absolute left-[166px] top-[118px]"><Avatar kind={player.avatar} className="h-[252px]" /></div>
+            <div className="absolute left-[166px] top-[118px]"><Avatar kind={player.avatar} mood={beat.mood} className="h-[252px]" /></div>
           </>
         ) : (
           <>
             <Room />
-            <div className="absolute left-[268px] top-[66px]"><AteBea className="h-[300px]" /></div>
+            <div className="absolute left-[268px] top-[66px]"><AteBea mood={beat.mood} className="h-[300px]" /></div>
           </>
         )}
       </div>
