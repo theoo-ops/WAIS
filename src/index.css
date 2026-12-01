@@ -16,7 +16,6 @@
 @keyframes k-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
 @keyframes k-mote { 0% { transform: translate(0, 0); opacity: 0; } 20%, 80% { opacity: .6; } 100% { transform: translate(14px, -46px); opacity: 0; } }
 @keyframes k-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 50% { transform: rotate(3deg); } 75% { transform: rotate(-1.5deg); } }
-@keyframes k-glow { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: .65; transform: scale(1.18); } }
 
 .k-wing { transform-box: fill-box; transform-origin: 50% 100%; }
 .k-fly[data-mode="rest"] .k-wing { animation: k-twitch 3s ease-in-out infinite; }
@@ -27,7 +26,6 @@
 .k-mote { animation: k-mote 5s ease-in-out infinite; }
 .k-door { transform-box: view-box; transform-origin: 578px 250px; }
 .k-door.is-wobbling { animation: k-wobble .5s ease-in-out; }
-.k-glow { transform-box: fill-box; transform-origin: center; animation: k-glow 3s ease-in-out infinite; }
 .k-chair { transform-box: fill-box; transform-origin: 50% 100%; }
 .k-chair.is-wiggling { animation: k-wobble .45s ease-in-out; }
 .k-prop { cursor: pointer; transition: transform 150ms ease-out; outline: none; }
@@ -36,7 +34,7 @@
 .k-prop:focus-visible .k-focus { stroke: #1F2A44; }
 
 @media (prefers-reduced-motion: reduce) {
-  .k-wing, .k-legs-front, .k-curtain, .k-glow, .k-door.is-wobbling, .k-chair.is-wiggling { animation: none !important; }
+  .k-wing, .k-legs-front, .k-curtain, .k-door.is-wobbling, .k-chair.is-wiggling { animation: none !important; }
   .k-mote { display: none; }
   .k-prop { transition: none; }
   .k-prop:hover { transform: none; }
@@ -68,14 +66,10 @@
   .map-ring, .map-arrow, .map-shake { animation: none; }
 }
 
-/* ---------- Chapter 2 "Your Home": sun rays, glow, floor plant ---------- */
-@keyframes home-spin { to { transform: rotate(360deg); } }
-@keyframes home-glow { 0%, 100% { opacity: .4; } 50% { opacity: .55; } }
+/* ---------- Chapter 2 "Your Home": floor plant ---------- */
 @keyframes home-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
-.home-rays { transform-box: view-box; transform-origin: 114px 106px; animation: home-spin 45s linear infinite; }
-.home-glow { animation: home-glow 4s ease-in-out infinite; }
 .home-plant { transform-box: view-box; transform-origin: 55px 340px; animation: home-sway 5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .home-rays, .home-glow, .home-plant { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .home-plant { animation: none; } }
 
 /* Chapter 4: Mr. Phish's mask lifts off on the seller-profile card (600ms). */
 @keyframes ch4-mask-lift {

@@ -86,8 +86,8 @@ export function Certificate({ game, onPlayAgain, onMenu }) {
           Back to Menu
         </button>
       </div>
-      <div className="pointer-events-none absolute left-[-6px] top-[306px] motion-safe:animate-idle"><Avatar kind={kind} mood="excited" className="h-[236px]" /></div>
-      <div className="pointer-events-none absolute left-[838px] top-[306px] motion-safe:animate-idle motion-safe:[animation-delay:300ms]"><AteBea full mood="happy" className="h-[236px]" /></div>
+      <div className="pointer-events-none absolute left-[-6px] top-[296px] motion-safe:animate-idle"><Avatar kind={kind} mood="excited" className="h-[236px]" /></div>
+      <div className="pointer-events-none absolute left-[838px] top-[296px] motion-safe:animate-idle motion-safe:[animation-delay:300ms]"><AteBea full mood="happy" className="h-[236px]" /></div>
     </section>
   );
 }

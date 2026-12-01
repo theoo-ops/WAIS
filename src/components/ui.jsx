@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Sun } from './Sun.jsx';
 
 /** Fixed 960x540 (16:9) stage scaled to fit the window, so layouts match the mockup 1:1 */
 export function Stage({ children }) {
@@ -102,12 +103,7 @@ export function Scene({ children }) {
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-b from-town-sky-top from-0% to-town-sky-bottom to-70%">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <svg viewBox="0 0 100 100" className="absolute left-10 top-6 w-[78px] overflow-visible">
-          <circle cx="50" cy="50" r="38" fill="#FFE08A" className="origin-center [transform-box:fill-box] motion-safe:animate-halo" />
-          <g stroke="#FFC94A" strokeWidth="5" strokeLinecap="round">
-            {Array.from({ length: 10 }, (_, i) => <line key={i} x1="50" y1="2" x2="50" y2="9" transform={`rotate(${i * 36} 50 50)`} />)}
-          </g>
-          <circle cx="50" cy="50" r="27" fill="#FFC94A" />
-          <circle cx="42" cy="42" r="8" fill="#FFE08A" opacity=".55" />
+          <Sun x={50} y={50} r={27} />
         </svg>
         {CLOUDS.map((c) => <Cloud key={c.x} {...c} />)}
         <svg viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-[98px] h-[144px] w-full">

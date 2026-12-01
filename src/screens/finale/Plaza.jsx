@@ -1,3 +1,4 @@
+import { Sun } from '../../components/Sun.jsx';
 /* Brightville festival plaza at golden hour (Finale-12 and Finale-13) on the 960 x 540 stage: low rayed sun at
    x 8% / y 30%, a pale skyline of the neighborhood at y 40–62%, banderitas across the top, balloons on poles at the
    edges, string lights in the middle distance, stone plaza floor from 78%. variant 'stats' adds trees and flower beds
@@ -85,11 +86,7 @@ export default function Plaza({ variant = 'stats' }) {
       </defs>
       <rect width="960" height={HORIZON} fill="url(#plaza-sky)" />
       {/* low setting sun, partly behind the rooftops */}
-      <circle cx="77" cy="162" r="46" fill="#FFF3B0" opacity=".7" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <line key={i} x1="77" y1="120" x2="77" y2="106" stroke="#FFC94A" strokeWidth="5" strokeLinecap="round" transform={`rotate(${i * 30} 77 162)`} />
-      ))}
-      <circle cx="77" cy="162" r="32" fill="#FFD54F" />
+      <Sun x={77} y={162} r={32} />
       {/* pale skyline of the neighborhood */}
       {SKYLINE.map(([x, w, top, c, extra]) => (
         <g key={x}>

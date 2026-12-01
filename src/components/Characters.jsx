@@ -1,9 +1,12 @@
+import { Finger, Grip, Hand, PhoneInHand, Shoe } from './Limbs.jsx';
+
 const SKIN = '#F6C9A4';
 const HAIR = '#3A2A22';
 const TOP = '#F9B84A';
 const PACK = '#F28C38';
 const STRAP = '#E07A2E';
 const INK = '#1F2A44';
+const SKIN_LINE = '#DDA27C';
 
 /* Player faces: only the brows and mouth change with the mood. */
 const AVATAR_MOUTH = {
@@ -28,6 +31,11 @@ const AVATAR_BROWS = {
     mood: 'smile' | 'excited' | 'sad' | 'surprised' | 'worried' | 'serious' | 'confused' (brows + mouth only). crop 'waist' shows head to waist only. */
 export function Avatar({ kind, className = 'h-[132px]', mood = 'smile', crop = 'full' }) {
   const girl = kind === 'girl';
+  // A simple, relaxed grip, phone upright and facing the viewer: palm behind it, fingers wrapped round the left side,
+  // thumb resting along the right edge. Same hand size as the relaxed hand; the girl holds hers a touch higher.
+  const phone = girl
+    ? { x: 72.5, y: 86, fingers: [-5, 1, 7, 12.5], screen: '#F06575', skin: SKIN, line: SKIN_LINE }
+    : { x: 72.5, y: 87, fingers: [-5, 1, 7, 12.5], screen: '#5CBFAE', skin: SKIN, line: SKIN_LINE };
   return (
     <svg viewBox={crop === 'waist' ? '0 0 120 110' : '0 0 120 160'} className={`w-auto ${className}`} role="img" aria-label={girl ? 'Girl with a ponytail and a teal skirt' : 'Boy with short hair and navy trousers'}>
       <ellipse cx="60" cy="153" rx="30" ry="4.5" fill={INK} opacity=".12" />
@@ -37,33 +45,35 @@ export function Avatar({ kind, className = 'h-[132px]', mood = 'smile', crop = '
       {/* legs */}
       {girl ? (
         <>
-          <rect x="47" y="116" width="10" height="30" rx="5" fill={SKIN} />
-          <rect x="63" y="116" width="10" height="30" rx="5" fill={SKIN} />
-          <ellipse cx="51" cy="148" rx="9.5" ry="5" fill={INK} />
-          <ellipse cx="69" cy="148" rx="9.5" ry="5" fill={INK} />
+          <rect x="47" y="116" width="10" height="31" rx="5" fill={SKIN} />
+          <rect x="63" y="116" width="10" height="31" rx="5" fill={SKIN} />
+          {/* mary-jane flats */}
+          <Shoe x={52} y={145} w={10} dir={-1} kind="flat" color={INK} line="#141C30" accent="#F06575" />
+          <Shoe x={68} y={145} w={10} dir={1} kind="flat" color={INK} line="#141C30" accent="#F06575" />
         </>
       ) : (
         <>
           <rect x="45" y="110" width="13" height="36" rx="5" fill="#2F3B63" />
           <rect x="62" y="110" width="13" height="36" rx="5" fill="#2F3B63" />
           <rect x="41" y="106" width="38" height="14" rx="5" fill="#2F3B63" />
-          <ellipse cx="50" cy="148" rx="10" ry="5" fill={INK} />
-          <ellipse cx="70" cy="148" rx="10" ry="5" fill={INK} />
+          {/* sneakers */}
+          <Shoe x={51.5} y={145} w={13} dir={-1} kind="sneaker" color={INK} line="#141C30" />
+          <Shoe x={68.5} y={145} w={13} dir={1} kind="sneaker" color={INK} line="#141C30" />
         </>
       )}
       {/* left arm */}
-      <rect x="31" y="70" width="11" height="34" rx="5.5" fill={TOP} />
-      <circle cx="36.5" cy="106" r="5.5" fill={SKIN} />
+      <rect x="31" y="70" width="11" height="33" rx="5.5" fill={TOP} />
+      <Hand x={36.5} y={101.5} size={13} thumb={1} skin={SKIN} line={SKIN_LINE} />
       {/* skirt + top */}
       {girl && <path d="M41 102 H79 L87 124 Q60 130 33 124 Z" fill="#5CBFAE" />}
       <rect x="38" y="64" width="44" height={girl ? 44 : 50} rx="15" fill={TOP} />
       <rect x="44" y="66" width="5" height="30" rx="2.5" fill={STRAP} />
       <rect x="71" y="66" width="5" height="30" rx="2.5" fill={STRAP} />
-      {/* right arm holding the phone */}
-      <path d="M80 73 L88 92 L76 98" fill="none" stroke={TOP} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="66" y="82" width="13" height="20" rx="3" fill={INK} />
-      <rect x="68" y="84.5" width="9" height="14" rx="1.5" fill={girl ? '#F06575' : '#5CBFAE'} />
-      <circle cx="75" cy="99" r="5.5" fill={SKIN} />
+      {/* the near hand holding the phone up at the chest: the upper arm hangs to the elbow, the forearm rises inward to
+          the wrist, and the wrist comes out from under the sleeve into the hand. Same hand size as the relaxed hand. */}
+      <PhoneInHand layer="back" {...phone} />
+      <path d={girl ? 'M80 73 L89.5 99 L80.2 95' : 'M80 73 L89.5 100 L80.2 96'} fill="none" stroke={TOP} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <PhoneInHand layer="front" {...phone} />
       {/* ponytail sits behind the head */}
       {girl && <path d="M78 24 C94 22 100 38 94 54 C92 46 86 40 80 38 Z" fill={HAIR} />}
       {/* neck, ears, head */}
@@ -114,6 +124,7 @@ const BEA_BROWS = {
     'clasp' (any crop): both forearms come forward and the hands meet at the belt. */
 export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', pose = 'stand', crop = null }) {
   const skin = '#F6D5BB';
+  const skinLine = '#DFAF8C';
   const hair = '#1B1B22';
   const placard = full && pose === 'placard';
   const present = full && pose === 'present';
@@ -129,10 +140,11 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
           <>
             {/* floor shadow, legs, shoes pointing slightly outward */}
             <ellipse cx="100" cy="390" rx="54" ry="7" fill="#1F2A44" opacity=".12" />
-            <rect x="80" y="320" width="13" height="64" rx="6" fill={skin} />
-            <rect x="107" y="320" width="13" height="64" rx="6" fill={skin} />
-            <ellipse cx="83" cy="384" rx="15" ry="7" fill="#5B4636" transform="rotate(-10 83 384)" />
-            <ellipse cx="117" cy="384" rx="15" ry="7" fill="#5B4636" transform="rotate(10 117 384)" />
+            <rect x="80" y="320" width="13" height="62" rx="6" fill={skin} />
+            <rect x="107" y="320" width="13" height="62" rx="6" fill={skin} />
+            {/* brown strap flats with a gold button */}
+            <Shoe x={86.5} y={380} w={13} dir={-1} kind="flat" color="#5B4636" line="#3B2A1E" accent="#D49A58" />
+            <Shoe x={113.5} y={380} w={13} dir={1} kind="flat" color="#5B4636" line="#3B2A1E" accent="#D49A58" />
           </>
         )}
         {/* bun + clip (behind head) */}
@@ -142,33 +154,23 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
         </g>
         {/* arms */}
         {present
-          ? <path d="M42 190 Q29 236 40 280" {...arm} />
-          : !wave && !clasp && <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />}
+          ? <><path d="M42 190 Q29 236 40 276" {...arm} /><Hand x={40} y={274} size={32} rotate={-14} thumb={1} skin={skin} line={skinLine} /></>
+          : !wave && !clasp && <><rect x="31" y="178" width="22" height="94" rx="11" fill={skin} /><Hand x={42} y={268} size={32} thumb={1} skin={skin} line={skinLine} /></>}
         {present && (
           <g>
             {/* bent arm reaching toward the viewer's right, ending in a clear pointing hand */}
             <path d="M158 194 L190 244 L236 224" {...arm} />
-            <circle cx="240" cy="222" r="14" fill={skin} />
-            <rect x="242" y="210" width="34" height="11" rx="5.5" fill={skin} transform="rotate(-14 242 215)" />
-            <ellipse cx="238" cy="209" rx="5" ry="8" fill={skin} transform="rotate(-40 238 209)" />
-            <path d="M233 226 Q240 230 248 226" fill="none" stroke="#EBC0A0" strokeWidth="1.6" strokeLinecap="round" />
+            <Hand x={236} y={224} size={38} rotate={-113} thumb={1} pose="point" skin={skin} line={skinLine} />
           </g>
         )}
         {wave && (
           <g className="bea-wave">
             {/* right arm raised beside the head, open hand waving */}
-            <path d="M156 190 L178 150 L178 108" {...arm} />
-            <g fill={skin} transform="rotate(8 178 100)">
-              <rect x="167" y="73" width="6" height="18" rx="3" />
-              <rect x="173.5" y="69" width="6" height="21" rx="3" />
-              <rect x="180" y="70" width="6" height="20" rx="3" />
-              <rect x="186.5" y="75" width="5.5" height="16" rx="2.75" />
-              <ellipse cx="179" cy="95" rx="12.5" ry="13" />
-              <ellipse cx="165" cy="99" rx="4" ry="8" transform="rotate(-35 165 99)" />
-            </g>
+            <path d="M156 190 L168 150 L165 114" {...arm} />
+            <Hand x={165} y={116} size={34} rotate={182} thumb={1} pose="spread" skin={skin} line={skinLine} />
           </g>
         )}
-        {!placard && !present && !wave && !clasp && <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />}
+        {!placard && !present && !wave && !clasp && <><rect x="147" y="178" width="22" height="94" rx="11" fill={skin} /><Hand x={158} y={268} size={32} thumb={-1} skin={skin} line={skinLine} /></>}
         {/* dress (hips tilt 2° in the relaxed pose) */}
         <g transform={present ? 'rotate(2 100 246)' : undefined}>
           <path d={full ? 'M58 174 Q100 160 142 174 L150 253 L164 326 Q100 336 36 326 L50 253 Z' : 'M58 174 Q100 160 142 174 L154 300 L46 300 Z'} fill="#55906A" />
@@ -185,27 +187,26 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
             {/* forearms forward in front of the dress, hands meeting at the belt */}
             <path d="M44 194 Q40 222 58 232 L86 236" {...arm} />
             {clasp && <path d="M156 194 Q160 222 142 232 L114 236" {...arm} />}
-            <ellipse cx="94" cy="237" rx="12" ry="10.5" fill={skin} />
-            {clasp && (
-              <>
-                <ellipse cx="106" cy="238" rx="12.5" ry="11" fill={skin} />
-                <path d="M100 231 Q103 238 100 245 M106 230 Q109 238 106 246" fill="none" stroke="#EBC0A0" strokeWidth="1.6" strokeLinecap="round" />
-              </>
-            )}
+            {/* hands meet at the belt: the right hand lies over the left (only the left shows when waving) */}
+            <Hand x={84} y={236} size={30} rotate={-90} thumb={1} skin={skin} line={skinLine} />
+            {clasp && <Hand x={116} y={237} size={30} rotate={90} thumb={-1} skin={skin} line={skinLine} />}
           </g>
         )}
         {placard && (
           <g>
             {/* right arm bent up, holding a playful "GOOD JOB!" card beside her face */}
-            <path d="M158 194 L202 242 L232 206" {...arm} />
+            <path d="M158 194 L202 242 L229 214" {...arm} />
+            {/* palm and fingers behind the card, the heel of the hand showing below its bottom edge */}
+            <Hand x={229} y={216} size={30} rotate={172} part="back" skin={skin} line={skinLine} />
             <g className="bea-placard">
               <g transform="rotate(-6 238 160)">
                 <rect x="176" y="118" width="124" height="76" rx="12" fill="#FDF5E0" stroke="#5CBFAE" strokeWidth="5" />
                 <text x="238" y="166" textAnchor="middle" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="23" fill="#1F2A44">GOOD JOB!</text>
                 <path d="M292 102 l4.2 8.5 9.4 1.4 -6.8 6.6 1.6 9.3 -8.4 -4.4 -8.4 4.4 1.6 -9.3 -6.8 -6.6 9.4 -1.4z" fill="#F9C846" stroke="#1F2A44" strokeWidth="1.8" strokeLinejoin="round" />
               </g>
+              {/* thumb pressed on the front of the card, just above its bottom edge */}
+              <Finger from={[221, 205]} to={[224.5, 189]} w={5.8} bend={0.08} skin={skin} line={skinLine} />
             </g>
-            <circle cx="232" cy="198" r="13" fill={skin} />
             <g className="bea-sparkle" fill="#F9C846">
               <path d="M172 100 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8z" />
               <path d="M296 206 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
@@ -243,8 +244,9 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
 const KUYA_VIEW = { full: '0 0 440 790', waist: '0 0 440 560', avatar: '28 50 380 380' };
 
 /**
- * Kuya Jun, the Internet Cafe owner, drawn from the character reference: blue tunic with puffy sleeves,
- * white shield badge, headphones, round glasses, magnifying glass with a red "!" in the lens.
+ * Kuya Jun, the Internet Cafe owner: blue knit sweater (ribbed collar, cuffs and hem) with a white shield patch,
+ * dark trousers, black shoes, headphones, round glasses, a relaxed open left hand and a right fist holding a
+ * magnifying glass with a red "!" in the lens. The full crop shows him head to toe.
  * The body sits 36px lower than the head so a clear neck shows between chin and collar.
  * crop: 'full' | 'waist' | 'avatar'. mood: 'smile' | 'happy' (open grin) | 'serious' | 'surprised'.
  * `happy` is kept as a shorthand for mood 'happy'.
@@ -263,45 +265,69 @@ export function KuyaJun({ className = 'h-[395px]', crop = 'full', happy = false,
   const mood = happy ? 'happy' : moodProp;
   const skin = '#F0BD94';
   const skinLine = '#E0A074';
-  const shirt = '#3F7FC1';
   const ink = '#1E1E1E';
+  const knit = { main: '#3F7FC1', shade: '#3569A3', rib: '#2E5C92', line: '#26507F' };
+  const pants = '#3D4357';
+  const shoe = '#16161A';
   return (
     <svg viewBox={KUYA_VIEW[crop]} className={`w-auto ${className}`} role="img" aria-label="Kuya Jun, the Internet Cafe owner">
       {/* everything below the head, lowered 36px */}
       <g transform="translate(0 36)">
-        {/* legs and shoes */}
-        <rect x="160" y="566" width="46" height="144" rx="14" fill="#3D4357" />
-        <rect x="232" y="566" width="46" height="144" rx="14" fill="#3D4357" />
-        <ellipse cx="180" cy="722" rx="42" ry="20" fill="#111" />
-        <ellipse cx="260" cy="722" rx="42" ry="20" fill="#111" />
-        {/* arms (start under the sleeves) */}
-        <path d="M106 356 L80 462" stroke={skinLine} strokeWidth="42" strokeLinecap="round" />
-        <path d="M106 356 L80 462" stroke={skin} strokeWidth="36" strokeLinecap="round" />
-        <path d="M332 356 L360 424" stroke={skinLine} strokeWidth="42" strokeLinecap="round" />
-        <path d="M332 356 L360 424" stroke={skin} strokeWidth="36" strokeLinecap="round" />
-        {/* tunic with a U-shaped neckline scoop (x 178–258, 20px deep) and puffy sleeves */}
-        <path d="M112 318 H178 Q218 358 258 318 H326 L340 586 H98 Z" fill={shirt} />
-        <ellipse cx="122" cy="340" rx="38" ry="32" fill={shirt} />
-        <ellipse cx="316" cy="340" rx="38" ry="32" fill={shirt} />
-        {/* magnifying glass with the red "!" */}
-        <line x1="364" y1="420" x2="384" y2="352" stroke="#6B4423" strokeWidth="11" strokeLinecap="round" />
-        <circle cx="392" cy="300" r="46" fill="#D6E8F5" stroke="#4A4A4F" strokeWidth="10" />
-        <text x="392" y="321" textAnchor="middle" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="58" fill="#D93B4A" className="motion-safe:animate-pulse">!</text>
-        {/* hands */}
-        <circle cx="78" cy="468" r="27" fill={skin} stroke={skinLine} strokeWidth="3" />
-        <circle cx="362" cy="428" r="27" fill={skin} stroke={skinLine} strokeWidth="3" />
-        {/* shield badge */}
-        <g transform="translate(218 450)">
+        {/* trousers: two slightly tapered legs */}
+        <path d="M146 552 H216 L210 700 H156 Z" fill={pants} />
+        <path d="M222 552 H292 L282 700 H228 Z" fill={pants} />
+        <rect x="146" y="552" width="146" height="40" fill={pants} />
+        <path d="M219 592 V690" stroke="#2C3142" strokeWidth="3" strokeLinecap="round" />
+        {/* polished black shoes, toes turned slightly out */}
+        <Shoe x={183} y={697} w={54} dir={-1} kind="dress" color={shoe} line="#000" />
+        <Shoe x={255} y={697} w={54} dir={1} kind="dress" color={shoe} line="#000" />
+
+        {/* sweater body: rounded shoulders, U neckline, ribbed hem */}
+        <path d="M136 318 H178 Q218 358 258 318 H300 Q326 324 328 356 L332 548 H104 L108 356 Q110 324 136 318 Z" fill={knit.main} />
+        <path d="M218 360 V540" stroke={knit.shade} strokeWidth="2" opacity=".35" />
+        <path d="M154 384 V536 M282 384 V536" stroke={knit.shade} strokeWidth="6" strokeLinecap="round" opacity=".5" />
+        <rect x="102" y="536" width="232" height="28" rx="10" fill={knit.rib} />
+        {Array.from({ length: 14 }, (_, i) => <line key={i} x1={114 + i * 16} y1="541" x2={108 + i * 16} y2="559" stroke={knit.line} strokeWidth="3" strokeLinecap="round" />)}
+        {/* knit shield patch */}
+        <g transform="translate(218 448) scale(.82)">
           <path d="M0 -54 L44 -38 V2 C44 30 24 48 0 58 C-24 48 -44 30 -44 2 V-38Z" fill="#fff" />
-          <path d="M-22 4 l15 16 l30 -32" fill="none" stroke={shirt} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M-22 4 l15 16 l30 -32" fill="none" stroke={knit.main} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
         </g>
+
+        {/* sleeves drawn over the body so both arms read clearly: left hangs relaxed, right bends to hold the glass */}
+        <path d="M122 350 Q92 408 74 466" fill="none" stroke={knit.line} strokeWidth="46" strokeLinecap="round" />
+        <path d="M122 350 Q92 408 74 466" fill="none" stroke={knit.main} strokeWidth="40" strokeLinecap="round" />
+        <path d="M314 350 Q342 384 356 420" fill="none" stroke={knit.line} strokeWidth="46" strokeLinecap="round" />
+        <path d="M314 350 Q342 384 356 420" fill="none" stroke={knit.main} strokeWidth="40" strokeLinecap="round" />
+        <path d="M110 380 Q96 410 88 440 M330 380 Q342 396 348 410" fill="none" stroke={knit.shade} strokeWidth="5" strokeLinecap="round" opacity=".6" />
+
+        {/* ribbed cuffs */}
+        <g transform="rotate(15 72 474)">
+          <rect x="48" y="462" width="48" height="22" rx="8" fill={knit.rib} />
+          {[58, 67, 76, 85].map((x) => <line key={x} x1={x} y1="466" x2={x} y2="480" stroke={knit.line} strokeWidth="2.5" strokeLinecap="round" />)}
+        </g>
+        <g transform="rotate(-24 358 426)">
+          <rect x="334" y="414" width="48" height="22" rx="8" fill={knit.rib} />
+          {[344, 353, 362, 371].map((x) => <line key={x} x1={x} y1="418" x2={x} y2="432" stroke={knit.line} strokeWidth="2.5" strokeLinecap="round" />)}
+        </g>
+
+        {/* left hand: open and relaxed, thumb turned toward his body */}
+        <Hand x={73} y={482} size={58} rotate={15} thumb={1} skin={skin} line={skinLine} />
+
+        {/* magnifying glass with the red "!" (handle passes through his fist) */}
+        <line x1="368" y1="466" x2="384" y2="372" stroke="#6B4423" strokeWidth="11" strokeLinecap="round" />
+        <circle cx="388" cy="328" r="40" fill="#D6E8F5" stroke="#4A4A4F" strokeWidth="9" />
+        <text x="388" y="347" textAnchor="middle" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="52" fill="#D93B4A" className="motion-safe:animate-pulse">!</text>
+        {/* right hand: fingers wrapped across the handle, thumb curled over the top from the wrist side */}
+        <Grip x={373} y={438} size={36} rotate={9.7} thumb={-1} skin={skin} line={skinLine} />
       </g>
 
       {/* neck: visible ~45px between chin (y≈315) and collar */}
       <path d="M188 296 H248 V350 Q248 372 218 372 Q188 372 188 350 Z" fill={skin} />
       <path d="M188 312 Q218 338 248 312 V328 Q218 354 188 328 Z" fill={skinLine} opacity=".4" />
-      {/* collar rim over the bottom of the neck */}
-      <path d="M178 354 Q218 394 258 354" fill="none" stroke="#3A6EA5" strokeWidth="6" strokeLinecap="round" />
+      {/* ribbed crew-neck collar over the bottom of the neck */}
+      <path d="M176 354 Q218 398 260 354" fill="none" stroke={knit.rib} strokeWidth="14" strokeLinecap="round" />
+      <path d="M176 354 Q218 398 260 354" fill="none" stroke={knit.line} strokeWidth="2" strokeDasharray="2 7" strokeLinecap="round" />
 
       {/* head */}
       <ellipse cx="218" cy="195" rx="120" ry="120" fill={skin} stroke={skinLine} strokeWidth="4" />
@@ -343,12 +369,13 @@ export function AlingNena({ className = 'h-[120px]', ...placement }) {
       {/* legs + shoes */}
       <rect x="80" y="424" width="22" height="44" rx="9" fill={skin} stroke={line} strokeWidth="3" />
       <rect x="118" y="424" width="22" height="44" rx="9" fill={skin} stroke={line} strokeWidth="3" />
-      <ellipse cx="86" cy="474" rx="23" ry="11" fill="#111" transform="rotate(-8 86 474)" />
-      <ellipse cx="134" cy="474" rx="23" ry="11" fill="#111" transform="rotate(8 134 474)" />
+      {/* black strap flats with a red button to match her apron */}
+      <Shoe x={91} y={462} w={22} dir={-1} kind="flat" color="#1A1A1E" line="#000" accent="#D45A4E" />
+      <Shoe x={129} y={462} w={22} dir={1} kind="flat" color="#1A1A1E" line="#000" accent="#D45A4E" />
       {/* left arm hanging, right arm bent up */}
       <path d="M48 262 L32 322" stroke={line} strokeWidth="26" strokeLinecap="round" />
       <path d="M48 262 L32 322" stroke={skin} strokeWidth="20" strokeLinecap="round" />
-      <circle cx="31" cy="326" r="16" fill={skin} stroke={line} strokeWidth="3" />
+      <Hand x={32} y={318} size={38} rotate={15} thumb={1} skin={skin} line={line} />
       <path d="M172 262 L196 306" stroke={line} strokeWidth="26" strokeLinecap="round" />
       <path d="M172 262 L196 306" stroke={skin} strokeWidth="20" strokeLinecap="round" />
       {/* shirt + puffy yellow shoulder caps */}
@@ -371,8 +398,9 @@ export function AlingNena({ className = 'h-[120px]', ...placement }) {
           <rect x="173" y="216" width="62" height="32" rx="6" fill="none" stroke="#fff" strokeWidth="2" />
           <text x="204" y="240" textAnchor="middle" fontFamily='"Baloo 2", "Arial Black", sans-serif' fontWeight="800" fontSize="22" fill="#fff">SALE</text>
         </g>
+        {/* her fist wrapped round the pole (it swings with the sign around her grip) */}
+        <Grip x={203.5} y={304} size={27} thumb={-1} skin={skin} line={line} />
       </g>
-      <circle cx="203" cy="304" r="16" fill={skin} stroke={line} strokeWidth="3" />
       {/* head, hair cap with highlight, earrings, face */}
       <ellipse cx="113" cy="165" rx="76" ry="72" fill={skin} stroke={line} strokeWidth="3" />
       <path d="M37 165 Q37 88 113 88 Q189 88 189 165 Q165 122 113 122 Q61 122 37 165 Z" fill="#111" />
@@ -473,8 +501,8 @@ export function SirBen({ className = 'h-[250px]', mood = 'smile' }) {
 
       {/* raised arm: sleeve up to a cuff at the wrist */}
       <path d="M158 196 L186 242 L184 228" fill="none" stroke={barong} strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" />
-      {/* hand behind the paper: the palm cups the paper's lower edge (fingers hidden behind the page) */}
-      <ellipse cx="181" cy="214" rx="12.5" ry="10.5" fill={skin} stroke={line} strokeWidth="1.2" />
+      {/* hand behind the paper: palm and fingers reach up behind the page; the thumb is drawn in front below */}
+      <Hand x={184} y={229} size={34} rotate={184} thumb={1} part="back" skin={skin} line={line} />
       <rect x="173" y="222" width="22" height="9" rx="4" fill="#E8D9B6" transform="rotate(-10 184 226)" />
       {/* payslip */}
       <g transform="rotate(6 192 186)">
@@ -484,8 +512,8 @@ export function SirBen({ className = 'h-[250px]', mood = 'smile' }) {
         {[178, 186, 194].map((y) => <line key={y} x1="182" y1={y} x2={y === 194 ? 198 : 206} y2={y} stroke="#C9CEDA" strokeWidth="2" strokeLinecap="round" />)}
       </g>
       {/* thumb in front, pressing on the page just above its lower-left corner */}
-      <path d="M174 211 L181 201" stroke={line} strokeWidth="8.4" strokeLinecap="round" />
-      <path d="M174 211 L181 201" stroke={skin} strokeWidth="6" strokeLinecap="round" />
+      <path d="M177 220 Q172 212 175 203" fill="none" stroke={line} strokeWidth="8.6" strokeLinecap="round" />
+      <path d="M177 220 Q172 212 175 203" fill="none" stroke={skin} strokeWidth="6.4" strokeLinecap="round" />
 
       {/* neck */}
       <rect x="98" y="146" width="24" height="30" rx="6" fill="#E3B694" />

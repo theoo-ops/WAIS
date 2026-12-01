@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TRACE_LINE } from '../../data/chapter3.js';
 import { Banner, Dialogue, NextButton, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
-import { CafeRoom, KuyaStanding, LocationTag } from './CafeStory.jsx';
+import { CAFE_DIALOGUE, CafeRoom, KuyaStanding, LocationTag } from './CafeStory.jsx';
 
 const TAGS = [
   { label: "'Welcome gift' text", y: 52 },
@@ -70,11 +70,11 @@ export default function Trace({ onDone }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Internet Cafe, tracing the sender">
       <CafeRoom deskX={[420, 940]} deskTop={318} />
-      <KuyaStanding left={184} top={55} mood="serious" />
+      <KuyaStanding mood="serious" />
       <TraceMonitor />
       <Banner>Chapter 3: Internet Cafe</Banner>
       <LocationTag />
-      <Dialogue speaker="Kuya Jun" text={TRACE_LINE} typer={typer} />
+      <Dialogue speaker="Kuya Jun" text={TRACE_LINE} typer={typer} place={CAFE_DIALOGUE} />
       <NextButton onClick={next} />
     </section>
   );

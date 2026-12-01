@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { GOALS, PROLOGUE } from '../data/game.js';
 import { AteBea, Avatar } from '../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../components/vn.jsx';
+import { Sun } from '../components/Sun.jsx';
 
 const INK = '#1F2A44';
 
@@ -42,13 +43,7 @@ function Street() {
       <rect width="960" height="380" fill="url(#pro-sky)" />
 
       {/* sun */}
-      <g transform="translate(880 80)">
-        <circle r="44" fill="#FFE08A" className="origin-center [transform-box:fill-box] motion-safe:animate-halo" />
-        <g stroke="#FFC94A" strokeWidth="6" strokeLinecap="round">
-          {Array.from({ length: 10 }, (_, i) => <line key={i} x1="0" y1="-50" x2="0" y2="-60" transform={`rotate(${i * 36})`} />)}
-        </g>
-        <circle r="32" fill="#FFC94A" />
-      </g>
+      <Sun x={880} y={80} r={32} />
       <CloudShape transform="translate(360 135) scale(1.05)" />
       <CloudShape transform="translate(40 40) scale(.7)" />
       <CloudShape transform="translate(600 60) scale(.55)" opacity=".9" />
@@ -119,37 +114,6 @@ function HomeWallpaper() {
         </pattern>
       </defs>
       <rect width="960" height="370" fill="url(#home-dots)" />
-    </>
-  );
-}
-
-/** Glow + 12 alternating rays behind the sun, clipped to the window pane. */
-function HomeSunRays() {
-  const { x, y, r } = SUN;
-  return (
-    <>
-      <defs>
-        <clipPath id="home-pane"><rect x="88" y="80" width="104" height="120" /></clipPath>
-        <radialGradient id="home-glow">
-          <stop offset="0" stopColor="#FFF3B0" stopOpacity="1" />
-          <stop offset="1" stopColor="#FFF3B0" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g clipPath="url(#home-pane)">
-        <circle cx={x} cy={y} r={r * 2.8} fill="url(#home-glow)" className="home-glow" opacity=".45" />
-        <g className="home-rays" strokeWidth="3" strokeLinecap="round">
-          {Array.from({ length: 12 }, (_, i) => {
-            const long = i % 2 === 0;
-            const a = (i * 30 * Math.PI) / 180;
-            const r1 = r * 1.6;
-            const r2 = r * (long ? 2.4 : 2.0);
-            return (
-              <line key={i} x1={x + Math.cos(a) * r1} y1={y + Math.sin(a) * r1} x2={x + Math.cos(a) * r2} y2={y + Math.sin(a) * r2}
-                stroke={long ? '#F7C95B' : '#FFE08A'} />
-            );
-          })}
-        </g>
-      </g>
     </>
   );
 }
@@ -298,8 +262,7 @@ export function Room({ wall = '#F2E4CC', clock = true, window: showWindow = true
       {showWindow && (
         <>
           <rect x="84" y="76" width="112" height="128" fill="#A9D8F0" stroke="#fff" strokeWidth="7" />
-          {homeDetails && <HomeSunRays />}
-          <circle cx="114" cy="106" r="13" fill="#FFC94A" />
+          <Sun x={SUN.x} y={SUN.y} r={SUN.r} />
           {homeDetails && <HomeWindowExtras />}
           <rect x="56" y="64" width="32" height="166" rx="5" fill="#F2A29A" />
           <rect x="192" y="64" width="32" height="166" rx="5" fill="#F2A29A" />
@@ -459,7 +422,7 @@ export default function Prologue({ player, onDone }) {
       {Prop && <div key={i} className="absolute inset-0 z-10 motion-safe:animate-fade"><Prop /></div>}
 
       <Banner>{beat.banner}</Banner>
-      <Dialogue speaker={speaker} text={beat.text} typer={typer} />
+      <Dialogue speaker={speaker} text={beat.text} typer={typer} low={beat.place === 'street'} />
       <ProgressDots total={PROLOGUE.length} current={i} />
       <NextButton onClick={next} />
     </section>

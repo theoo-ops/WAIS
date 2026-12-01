@@ -1,3 +1,4 @@
+import { Sun } from './Sun.jsx';
 /** Sky scene frame for gameplay screens: gradient, sun (x≈62%), two clouds, slate road along the bottom 16%.
     sun / clouds: pass false to leave them out. */
 export function SkyFrame({ roadTop = 454, sun = true, clouds = true }) {
@@ -9,11 +10,7 @@ export function SkyFrame({ roadTop = 454, sun = true, clouds = true }) {
         </linearGradient>
       </defs>
       <rect width="960" height="540" fill="url(#sky-frame)" />
-      {sun && <g transform="translate(600 30)">
-        <circle r="26" fill="#FFE08A" className="origin-center [transform-box:fill-box] motion-safe:animate-halo" />
-        {Array.from({ length: 10 }, (_, i) => <line key={i} x1="0" y1="-24" x2="0" y2="-30" stroke="#FFC94A" strokeWidth="4" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}
-        <circle r="18" fill="#FFC94A" />
-      </g>}
+      {sun && <Sun x={600} y={30} r={18} />}
       {clouds && <g fill="#fff">
         <circle cx="352" cy="34" r="12" /><circle cx="368" cy="28" r="15" /><circle cx="386" cy="34" r="11" />
         <circle cx="726" cy="34" r="12" /><circle cx="742" cy="28" r="15" /><circle cx="760" cy="34" r="11" />
@@ -66,16 +63,9 @@ export function EdgeScene({ variant = 'howto', plain = false, children }) {
         </defs>
         <rect width="960" height="540" fill={`url(#edge-sky-${variant})`} />
         {plain ? null : result ? (
-          <g transform="translate(76 70)">
-            {Array.from({ length: 12 }, (_, i) => <circle key={i} cx="0" cy="-62" r="7" fill="#FFC94A" transform={`rotate(${i * 30})`} />)}
-            <circle r="48" fill="#FFC94A" />
-            <circle r="34" fill="#FFD866" />
-          </g>
+          <Sun x={84} y={82} r={40} />
         ) : (
-          <g transform="translate(882 34)">
-            {Array.from({ length: 10 }, (_, i) => <line key={i} x1="0" y1="-26" x2="0" y2="-34" stroke="#FFC94A" strokeWidth="5" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}
-            <circle r="20" fill="#FFC94A" />
-          </g>
+          <Sun x={882} y={34} r={20} />
         )}
         {plain ? null : result ? <Cloud x={800} y={12} s={1.15} /> : (<><Cloud x={-24} y={222} /><Cloud x={380} y={0} s={1.05} /></>)}
         {result ? (

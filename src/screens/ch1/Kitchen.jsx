@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHAPTER_TITLE, KITCHEN_LINE } from '../../data/chapter1.js';
 import { AteBea } from '../../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
+import { Sun } from '../../components/Sun.jsx';
 
 /* All coordinates are on the 960 x 540 stage (1% x = 9.6px, 1% y = 5.4px). */
 const INK = '#1F2A44';
@@ -100,11 +101,7 @@ function BackLayer({ onWindow, onFridge, wobble, onBowl, wiggle, onChair }) {
       <g {...propHandlers(onWindow)} aria-label="Window">
         <rect className="k-focus" x="330" y="64" width="166" height="120" rx="6" />
         <rect x="336" y="70" width="154" height="108" fill="#B3D7EC" stroke="#fff" strokeWidth="9" />
-        <g transform="translate(413 124)">
-          <circle r="20" fill="#F7C95B" className="k-glow" />
-          {Array.from({ length: 8 }, (_, i) => <line key={i} x1="0" y1="-17" x2="0" y2="-23" stroke="#F7C95B" strokeWidth="3" strokeLinecap="round" transform={`rotate(${i * 45})`} />)}
-          <circle r="12" fill="#F7C95B" />
-        </g>
+        <Sun x={413} y={124} r={12} />
       </g>
 
       <DiningSet onBowl={onBowl} wiggle={wiggle} onChair={onChair} />

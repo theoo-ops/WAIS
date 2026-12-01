@@ -4,13 +4,14 @@ import { AteBea, KuyaJun } from '../../components/Characters.jsx';
 import { Icon } from '../../components/town.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
 import { Room } from '../Prologue.jsx';
+import { Sun } from '../../components/Sun.jsx';
 
 const INK = '#1F2A44';
 
 /* ---------- Internet Cafe room (positions follow the Chapter 3 reference) ---------- */
 
 /** Monitor sitting on the desk: navy bezel, light-blue screen with abstract content. */
-function Monitor({ x, w = 122, deskTop }) {
+function Monitor({ x, w = 116, deskTop }) {
   const h = Math.round(w * 0.62);
   const y = deskTop - h - 8;
   return (
@@ -54,22 +55,136 @@ function Evidence({ deskTop }) {
   );
 }
 
+const WOOD = { line: '#5C3B26', top: '#A8704A', front: '#8A5A3C', panel: '#966443', light: '#C08A5C' };
+
+/** Large window on the right wall: wooden frame, cross bars, simple sky with a cloud, hills and the game's sun. */
+function CafeWindow({ x = 716, y = 84, w = 210, h = 168 }) {
+  const midX = x + w / 2;
+  const midY = y + h * 0.55;
+  return (
+    <g>
+      <defs>
+        <linearGradient id="cafe-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8FD0EE" /><stop offset="1" stopColor="#D4EEF8" />
+        </linearGradient>
+        <clipPath id="cafe-pane"><rect x={x} y={y} width={w} height={h} /></clipPath>
+      </defs>
+      <rect x={x} y={y} width={w} height={h} fill="url(#cafe-sky)" />
+      <g clipPath="url(#cafe-pane)">
+        <Sun x={x + w - 46} y={y + 40} r={15} />
+        <g fill="#fff"><circle cx={x + 40} cy={y + 46} r="11" /><circle cx={x + 54} cy={y + 39} r="14" /><circle cx={x + 70} cy={y + 46} r="10" /><rect x={x + 30} y={y + 46} width="50" height="9" rx="4.5" /></g>
+        <path d={`M${x} ${y + h} V${y + h - 34} Q${x + 60} ${y + h - 62} ${x + 120} ${y + h - 38} Q${x + 170} ${y + h - 56} ${x + w} ${y + h - 40} V${y + h} Z`} fill="#A6D88B" />
+        <path d={`M${x} ${y + h} V${y + h - 16} Q${x + 90} ${y + h - 34} ${x + w} ${y + h - 14} V${y + h} Z`} fill="#86C26B" />
+      </g>
+      <rect x={x} y={y} width={w} height={h} fill="none" stroke={WOOD.front} strokeWidth="10" />
+      <line x1={midX} y1={y} x2={midX} y2={y + h} stroke={WOOD.front} strokeWidth="6" />
+      <line x1={x} y1={midY} x2={x + w} y2={midY} stroke={WOOD.front} strokeWidth="6" />
+      <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx="4" fill="none" stroke={WOOD.line} strokeWidth="2.5" />
+      <rect x={x - 12} y={y + h + 5} width={w + 24} height="9" rx="3" fill={WOOD.light} stroke={WOOD.line} strokeWidth="2" />
+    </g>
+  );
+}
+
+/** Pendant lamp hanging from the ceiling, with a very soft light cone. */
+function Pendant({ x, drop = 96 }) {
+  return (
+    <g>
+      <path d={`M${x - 14} ${drop + 12} L${x - 70} ${drop + 150} H${x + 70} L${x + 14} ${drop + 12} Z`} fill="#FFF3C4" opacity=".35" />
+      <line x1={x} y1="0" x2={x} y2={drop} stroke="#2B3250" strokeWidth="2.5" />
+      <path d={`M${x - 22} ${drop + 14} Q${x - 20} ${drop} ${x} ${drop} Q${x + 20} ${drop} ${x + 22} ${drop + 14} Z`} fill="#F2B45C" stroke="#2B3250" strokeWidth="2.5" strokeLinejoin="round" />
+      <ellipse cx={x} cy={drop + 15} rx="8" ry="3.5" fill="#FFF3C4" />
+    </g>
+  );
+}
+
+/** Simple wooden "INTERNET CAFE" board on the wall. */
+function CafeSign({ cx = 500, y = 104 }) {
+  return (
+    <g>
+      <rect x={cx - 82} y={y} width="164" height="38" rx="8" fill={WOOD.front} stroke={WOOD.line} strokeWidth="2.5" />
+      <rect x={cx - 75} y={y + 6} width="150" height="26" rx="5" fill="none" stroke={WOOD.light} strokeWidth="1.5" />
+      <text x={cx} y={y + 25} textAnchor="middle" fontFamily="Baloo 2, Fredoka, sans-serif" fontSize="16" fontWeight="800" letterSpacing="1.5" fill="#FFF1D0">INTERNET CAFE</text>
+    </g>
+  );
+}
+
+/** Small "FREE WI-FI" card on the wall. */
+function WifiSign({ x = 32, y = 112 }) {
+  const cx = x + 24;
+  return (
+    <g>
+      <rect x={x} y={y} width="48" height="46" rx="6" fill="#fff" stroke={WOOD.line} strokeWidth="2.5" />
+      <g fill="none" stroke="#4FB3A7" strokeWidth="3" strokeLinecap="round">
+        <path d={`M${cx - 13} ${y + 18} Q${cx} ${y + 7} ${cx + 13} ${y + 18}`} />
+        <path d={`M${cx - 8} ${y + 23} Q${cx} ${y + 16} ${cx + 8} ${y + 23}`} />
+      </g>
+      <circle cx={cx} cy={y + 28} r="2.6" fill="#4FB3A7" />
+      <text x={cx} y={y + 40} textAnchor="middle" fontFamily="Nunito, sans-serif" fontSize="7.5" fontWeight="800" fill={INK}>FREE WI-FI</text>
+    </g>
+  );
+}
+
+/** Small potted plant (drawn standing at y 382; CafeRoom scales it down onto the end of the counter). */
+function FloorPlant({ x = 50 }) {
+  return (
+    <g>
+      <ellipse cx={x} cy="382" rx="22" ry="4" fill="#5C3B26" opacity=".18" />
+      <path d={`M${x} 344 Q${x - 26} 322 ${x - 22} 300 Q${x - 6} 316 ${x} 344 Z`} fill="#5FA250" />
+      <path d={`M${x} 344 Q${x + 26} 320 ${x + 20} 296 Q${x + 4} 314 ${x} 344 Z`} fill="#5FA250" />
+      <path d={`M${x} 344 Q${x - 6} 314 ${x + 2} 288 Q${x + 10} 316 ${x} 344 Z`} fill="#7CBF6A" />
+      <path d={`M${x - 17} 342 H${x + 17} L${x + 13} 380 H${x - 13} Z`} fill="#D9825B" stroke={WOOD.line} strokeWidth="2" strokeLinejoin="round" />
+      <rect x={x - 19} y="338" width="38" height="8" rx="2" fill="#E89A72" stroke={WOOD.line} strokeWidth="2" />
+    </g>
+  );
+}
+
 /**
- * Light-blue wall to y≈70%, pale baseboard, tiled grey-blue floor, wooden desk.
- * `deskX` / `deskTop` place the desk; `monitors` = x of each monitor.
+ * Cozy, uncluttered Internet Cafe: warm cream wall with a wooden wainscot, wooden plank floor, two pendant lamps,
+ * an "INTERNET CAFE" board, a small Wi-Fi card, a big window on the right and one small plant on the counter.
+ * The long wooden counter (`deskX` / `deskTop`) and its computers (`monitors` = x of each) are the focus;
+ * the left side and foreground stay open for characters, dialogue and interactive pieces.
  */
 export function CafeRoom({ monitors = [], evidence = false, deskX = [290, 940], deskTop = 255 }) {
+  const [dl, dr] = deskX;
+  const panels = Math.max(1, Math.floor((dr - dl - 16) / 130));
   return (
     <svg viewBox="0 0 960 540" className="absolute inset-0 h-full w-full" aria-hidden>
-      <rect width="960" height="378" fill="#C6D8EC" />
-      <rect y="372" width="960" height="10" fill="#E6EDF6" />
-      <rect y="382" width="960" height="158" fill="#98A6C2" />
-      {Array.from({ length: 13 }, (_, i) => <line key={i} x1={36 + i * 74} y1="382" x2={36 + i * 74} y2="540" stroke="#8793B0" strokeWidth="2" />)}
-      {/* desk */}
-      <rect x={deskX[0] + 6} y={deskTop + 10} width={deskX[1] - deskX[0] - 12} height="76" fill="#8A5A3C" />
-      <rect x={deskX[0]} y={deskTop} width={deskX[1] - deskX[0]} height="12" rx="3" fill="#A8704A" />
+      {/* wall, ceiling trim, wainscot */}
+      <rect width="960" height="382" fill="#F7ECDC" />
+      <rect width="960" height="8" fill="#E9D6BA" />
+      <rect y="296" width="960" height="78" fill="#E6CDA8" />
+      {Array.from({ length: 16 }, (_, i) => <line key={i} x1={30 + i * 60} y1="304" x2={30 + i * 60} y2="372" stroke="#D6B98F" strokeWidth="2" />)}
+      <rect y="290" width="960" height="8" rx="2" fill={WOOD.light} />
+      <rect y="372" width="960" height="10" fill={WOOD.front} />
+
+      {/* wooden floor */}
+      <rect y="382" width="960" height="158" fill="#B98557" />
+      {[414, 450, 490, 534].map((y, r) => (
+        <g key={y} stroke="#A2714A" strokeWidth="2">
+          <line x1="0" y1={y} x2="960" y2={y} />
+          {Array.from({ length: 6 }, (_, c) => {
+            const x = (r % 2 ? 90 : 10) + c * 180;
+            return <line key={c} x1={x} y1={y - (r === 0 ? 32 : [36, 40, 44][r - 1])} x2={x} y2={y} />;
+          })}
+        </g>
+      ))}
+
+      <CafeWindow />
+      <WifiSign />
+      <CafeSign />
+      <Pendant x={380} />
+      <Pendant x={620} />
+
+      {/* long wooden counter */}
+      <rect x={dl + 8} y={deskTop + 10} width={dr - dl - 16} height={372 - deskTop} fill={WOOD.front} stroke={WOOD.line} strokeWidth="2.5" />
+      {Array.from({ length: panels }, (_, i) => {
+        const pw = (dr - dl - 16) / panels;
+        return <rect key={i} x={dl + 8 + i * pw + 10} y={deskTop + 26} width={pw - 20} height={372 - deskTop - 44} rx="4" fill={WOOD.panel} />;
+      })}
+      <rect x={dl} y={deskTop} width={dr - dl} height="13" rx="4" fill={WOOD.top} stroke={WOOD.line} strokeWidth="2.5" />
       {monitors.map((x) => <Monitor key={x} x={x} deskTop={deskTop} />)}
       {evidence && <Evidence deskTop={deskTop} />}
+      <g transform={`translate(${dr - 22} ${deskTop}) scale(.62) translate(-50 -382)`}><FloorPlant /></g>
     </svg>
   );
 }
@@ -82,14 +197,17 @@ export function LocationTag() {
   );
 }
 
+/** Cafe dialogue box, moved right of Kuya Jun so his whole figure stays clear on the left. */
+export const CAFE_DIALOGUE = 'left-[250px] w-[680px] top-[346px] h-[103px]';
+
 /**
- * Kuya Jun standing in the cafe (scale 0.5: head ≈120px). His neck ends ~186px below `top`,
- * well above the dialogue box (y 346), which only covers his legs.
+ * Kuya Jun standing head to toe on the cafe floor, left of the dialogue box (360px tall, about x 24–222,
+ * shoes on the floor at y ≈ 477). Nothing covers his hands, legs or shoes.
  */
-export function KuyaStanding({ left = 85, top = 44, mood = 'smile' }) {
+export function KuyaStanding({ left = 24, top = 128, mood = 'smile' }) {
   return (
     <div className="absolute motion-safe:animate-idle" style={{ left, top }}>
-      <KuyaJun mood={mood} className="h-[395px]" />
+      <KuyaJun mood={mood} className="h-[360px]" />
     </div>
   );
 }
@@ -213,7 +331,7 @@ export default function CafeStory({ onDone }) {
     <section className="absolute inset-0 overflow-hidden" aria-label={atCafe ? 'Internet Cafe' : 'Your home'}>
       <div key={atCafe ? 'bg-cafe' : 'bg-home'} className="absolute inset-0 motion-safe:animate-fade">
         {atCafe ? (
-          <CafeRoom monitors={beat.scene === 'cafe-meet' ? [290, 422] : [298, 432]} evidence={beat.scene === 'cafe-meet'} />
+          <CafeRoom monitors={[300, 440]} evidence={beat.scene === 'cafe-meet'} />
         ) : (
           <Room wall="#F8E6C8" homeDetails clockX={627} />
         )}
@@ -233,8 +351,10 @@ export default function CafeStory({ onDone }) {
 
       <Banner>{beat.banner}</Banner>
       {atCafe && <LocationTag />}
-      <Dialogue speaker={beat.speaker} text={beat.text} typer={typer} />
-      <ProgressDots total={STORY.length} current={i} />
+      <Dialogue speaker={beat.speaker} text={beat.text} typer={typer} place={atCafe ? CAFE_DIALOGUE : null} />
+      <div className={`pointer-events-none absolute inset-0 ${atCafe ? 'translate-x-[125px]' : ''}`}>
+        <ProgressDots total={STORY.length} current={i} />
+      </div>
       <NextButton onClick={next} />
     </section>
   );
