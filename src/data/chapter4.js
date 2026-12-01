@@ -70,3 +70,64 @@ export const MALL_XP = 60;
 export const MALL_BADGE = 'Scam Buster';
 export const EXPLAIN_SCAMMED = 'The seller refused cash on delivery.';
 export const EXPLAIN_SAFE = 'Shop B had a fair price, real reviews and safe payment options.';
+
+/* ---------- 4-2 "The Deal": the MEGA SALE ad, checked with Ate Bea in your room ---------- */
+
+export const DEAL_AD = { tag: 'MEGA SALE TODAY', price: '₱2,999', was: '₱18,999', urgency: 'Only 1 left! Pay now' };
+
+export const DEAL_PAGE = {
+  url: 'http://techhub-sale.xyz',
+  shop: 'TechHub Sale Outlet',
+  product: 'Brand-new phone · 256 GB · Sealed box',
+  price: '₱2,999',
+  was: '₱18,999',
+  off: '-84%',
+  stock: 'Only 1 left!',
+  payment: 'Payment: personal bank transfer only',
+};
+
+/** Countdown starts at 04:59 and quietly restarts at 05:00 when it runs out (a hidden scam clue). */
+export const DEAL_TIMER = 300;
+
+/* Player expressions in the spec, mapped to the Avatar moods. */
+export const FACE = { excited: 'excited', thinking: 'confused', surprised: 'surprised', worried: 'worried', happy: 'smile', determined: 'serious' };
+
+export const DEAL_LINES = {
+  temptation: "₱2,999 for a brand-new phone?! And there's only one left. I'd better grab it before someone else does!",
+  salePage: 'The sale ends in five minutes, and they want me to pay right now by bank transfer… Should I just pay?',
+  choiceA: 'Pay ₱2,999 now',
+  choiceB: 'Wait, something feels off',
+  stepInA: "Wait! Don't send that yet! Rushing you to pay before you can think is exactly what scammers want.",
+  stepInB: "Good call to pause! Let's look at this deal together before you send a single peso.",
+  spotIntro: 'When a deal looks too good to be true, it usually is. Find the 4 red flags on this page. Tap each one.',
+  allFound: "That's all four!",
+  recap: 'Great eyes! A huge discount, a rushing timer, a strange link and an unsafe payment. Those are the classic signs of a scam.',
+  decision: "So before I buy anything, I'll compare this shop with the official store and ask the seller for proof.",
+  handoff: 'Exactly. Check the shops, chat with the seller, and only pay the safe way. Ready, scam buster?',
+};
+
+/** The 4 red flags, in page order. area: what the hint names. */
+export const DEAL_FLAGS = {
+  url: { area: 'the link', label: 'Website link', text: "Look at the link. No https lock, and a strange '.xyz' name instead of the store's official website." },
+  price: { area: 'the price', label: 'Price and discount', text: 'A brand-new phone at 84% off? Real stores almost never cut that much. A price this low is bait.' },
+  urgency: { area: 'the stock and countdown', label: 'Stock and countdown', text: "'Only 1 left!' and a ticking countdown are there to make you panic, so you pay before you check." },
+  payment: { area: 'the payment method', label: 'Payment method', text: 'Personal bank transfer only means no buyer protection. Once you send it, the money is gone.' },
+};
+
+export const DEAL_DECOYS = {
+  photo: { label: 'Product photo', text: 'The photo looks nice, but anyone can copy a product photo. Keep looking for the warning signs!' },
+  name: { label: 'Product name', text: 'The product name looks normal. Check the parts that ask for your money or your trust.' },
+  pay: { label: 'Pay now button', text: 'Not yet! Find all the red flags before you even think about paying.' },
+};
+
+export const DEAL_END = {
+  title: 'Red flags spotted!',
+  subtitle: 'Chapter 4-2 complete · You stopped before paying',
+  chips: [
+    { icon: 'link', title: 'Strange link', text: 'no https, odd .xyz site' },
+    { icon: 'tag', title: 'Unreal price', text: '84% off a new phone' },
+    { icon: 'alert', title: 'Fake urgency', text: 'countdown + "only 1 left"' },
+    { icon: 'bankb', title: 'Unsafe payment', text: 'personal transfer only' },
+  ],
+  next: 'Up next · Chapter 4-3: How to Play. Compare the shops, chat with the seller, pay the safe way.',
+};

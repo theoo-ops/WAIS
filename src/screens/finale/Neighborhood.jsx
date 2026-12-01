@@ -1,7 +1,9 @@
+import { BackgroundDog } from '../../components/RunningDog.jsx';
+
 /* Finale backdrop (Finale-2 to Finale-11): a small neighborhood park on the 960 x 540 stage. A row of homes sits
    behind a white picket fence (base y 292); the characters stand on the grass in front. A few lively details stay
-   in the background so the characters, phone, cards and dialogue keep the focus: an Aspin running along the back of
-   the lawn, a cat sitting at the side, a utility pole with community flyers, and three birds on its power cable. Everything stays below 20% (y 108) so nothing reaches the banner. */
+   in the background so the characters, phone, cards and dialogue keep the focus: a small tan dog running back and forth along
+   the back of the lawn, a cat sitting at the side, a utility pole with community flyers, and three birds on its power cable. Everything stays below 20% (y 108) so nothing reaches the banner. */
 
 const C = { coral: '#F28B6D', mustard: '#F5C04A', teal: '#4FB3A7', cream: '#FFF1D0', terra: '#C8553D', wood: '#A56B3F', glass: '#FFF8E6' };
 const D = { coral: '#D9705A', mustard: '#D9A431', teal: '#3A968B', cream: '#E3D1A8', terra: '#A8432F', wood: '#87542E' };
@@ -63,29 +65,6 @@ function Fence() {
   );
 }
 
-/** An Aspin (native dog: slim, tan, pointed ears, curled tail) running left to right across the back of the lawn. */
-function Aspin({ x, y, s = 0.8 }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx="20" cy="24" rx="26" ry="3.5" fill="#3E5A2E" opacity=".15" />
-      <g className="park-run">
-        <path d="M-6 2 q-10 -6 -6 -16 q6 -2 6 6" fill="none" stroke="#B98350" strokeWidth="4" strokeLinecap="round" />
-        {/* two-pose gallop: legs stretched, then gathered under the body */}
-        <path className="park-gait-a" d="M2 8 L-10 20 M8 10 L0 22 M34 8 L46 18 M30 10 L38 22" stroke="#C99467" strokeWidth="4.5" strokeLinecap="round" />
-        <path className="park-gait-b" d="M4 9 L8 22 M10 10 L5 22 M30 9 L26 22 M34 9 L40 21" stroke="#C99467" strokeWidth="4.5" strokeLinecap="round" />
-        <ellipse cx="18" cy="4" rx="19" ry="9" fill="#D4A26A" />
-        <ellipse cx="26" cy="8" rx="7" ry="4" fill="#F1DDBE" />
-        <circle cx="40" cy="-6" r="9" fill="#D4A26A" />
-        <path d="M34 -13 L37 -24 L42 -13 Z" fill="#B98350" />
-        <ellipse cx="49" cy="-3" rx="6" ry="4" fill="#E2BB8A" />
-        <circle cx="54" cy="-4" r="2" fill="#3A2A22" />
-        <circle cx="42" cy="-8" r="1.7" fill="#1F2A44" />
-        <path d="M47 1 q2 3 5 1" fill="none" stroke="#3A2A22" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M33 -1 q2 4 6 3" stroke="#E5484D" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      </g>
-    </g>
-  );
-}
 
 /** An orange tabby sitting calmly at the side of the lawn, tail curled round its paws. */
 function Cat({ x, y }) {
@@ -181,7 +160,7 @@ export default function Neighborhood({ haze = true }) {
         <g key={x}><circle cx={x} cy={y} r="3" fill={c} /><circle cx={x} cy={y} r="1.2" fill="#F2A646" /></g>
       ))}
 
-      <g className="park-dash"><Aspin x={188} y={302} /></g>
+      <BackgroundDog ground={320} />
       <UtilityPole x={926} />
       <Cat x={868} y={322} />
 

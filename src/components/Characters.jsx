@@ -109,12 +109,16 @@ const BEA_BROWS = {
     knee-length A-line with legs, shoes and a floor shadow (viewBox 200 x 400, feet at y ≈ 388).
     mood: 'smile' | 'happy' | 'worried' | 'surprised' | 'serious'.
     pose (full only): 'stand' | 'placard' (right hand holds up a "GOOD JOB!" card; viewBox widens to 310) |
-    'present' (relaxed: head tilted 3°, hips 2°, pointing toward the viewer's right, gentle sway; width 285). */
+    'present' (relaxed: head tilted 3°, hips 2°, pointing toward the viewer's right, gentle sway; width 285).
+    'wave' (any crop): the right arm is raised beside her head, waving (class `bea-wave`); the left hand rests at her waist.
+    'clasp' (any crop): both forearms come forward and the hands meet at the belt. */
 export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', pose = 'stand', crop = null }) {
   const skin = '#F6D5BB';
   const hair = '#1B1B22';
   const placard = full && pose === 'placard';
   const present = full && pose === 'present';
+  const wave = pose === 'wave';
+  const clasp = pose === 'clasp';
   const width = placard ? 310 : present ? 285 : 200;
   const headTilt = present ? 'rotate(3 100 156)' : undefined;
   const arm = { fill: 'none', stroke: skin, strokeWidth: 22, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -139,7 +143,7 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
         {/* arms */}
         {present
           ? <path d="M42 190 Q29 236 40 280" {...arm} />
-          : <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />}
+          : !wave && !clasp && <rect x="31" y="178" width="22" height="104" rx="11" fill={skin} />}
         {present && (
           <g>
             {/* bent arm reaching toward the viewer's right, ending in a clear pointing hand */}
@@ -150,7 +154,21 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
             <path d="M233 226 Q240 230 248 226" fill="none" stroke="#EBC0A0" strokeWidth="1.6" strokeLinecap="round" />
           </g>
         )}
-        {!placard && !present && <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />}
+        {wave && (
+          <g className="bea-wave">
+            {/* right arm raised beside the head, open hand waving */}
+            <path d="M156 190 L178 150 L178 108" {...arm} />
+            <g fill={skin} transform="rotate(8 178 100)">
+              <rect x="167" y="73" width="6" height="18" rx="3" />
+              <rect x="173.5" y="69" width="6" height="21" rx="3" />
+              <rect x="180" y="70" width="6" height="20" rx="3" />
+              <rect x="186.5" y="75" width="5.5" height="16" rx="2.75" />
+              <ellipse cx="179" cy="95" rx="12.5" ry="13" />
+              <ellipse cx="165" cy="99" rx="4" ry="8" transform="rotate(-35 165 99)" />
+            </g>
+          </g>
+        )}
+        {!placard && !present && !wave && !clasp && <rect x="147" y="178" width="22" height="104" rx="11" fill={skin} />}
         {/* dress (hips tilt 2° in the relaxed pose) */}
         <g transform={present ? 'rotate(2 100 246)' : undefined}>
           <path d={full ? 'M58 174 Q100 160 142 174 L150 253 L164 326 Q100 336 36 326 L50 253 Z' : 'M58 174 Q100 160 142 174 L154 300 L46 300 Z'} fill="#55906A" />
@@ -162,6 +180,20 @@ export function AteBea({ className = 'h-[300px]', full = false, mood = 'smile', 
           <circle cx="50" cy="180" r="23" fill="#F7EBD8" />
           <circle cx="150" cy="180" r="23" fill="#F7EBD8" />
         </g>
+        {(wave || clasp) && (
+          <g>
+            {/* forearms forward in front of the dress, hands meeting at the belt */}
+            <path d="M44 194 Q40 222 58 232 L86 236" {...arm} />
+            {clasp && <path d="M156 194 Q160 222 142 232 L114 236" {...arm} />}
+            <ellipse cx="94" cy="237" rx="12" ry="10.5" fill={skin} />
+            {clasp && (
+              <>
+                <ellipse cx="106" cy="238" rx="12.5" ry="11" fill={skin} />
+                <path d="M100 231 Q103 238 100 245 M106 230 Q109 238 106 246" fill="none" stroke="#EBC0A0" strokeWidth="1.6" strokeLinecap="round" />
+              </>
+            )}
+          </g>
+        )}
         {placard && (
           <g>
             {/* right arm bent up, holding a playful "GOOD JOB!" card beside her face */}

@@ -22,6 +22,7 @@ import { PHISH_HOWTO, explainCafe, rateCafe, xpForCafe } from './data/chapter3.j
 import RoomStory from './screens/ch4/RoomStory.jsx';
 import Shops from './screens/ch4/Shops.jsx';
 import SellerChat from './screens/ch4/SellerChat.jsx';
+import DealScene from './screens/ch4/DealScene.jsx';
 import BankScene from './screens/ch5/BankScene.jsx';
 import Saving from './screens/ch5/Saving.jsx';
 import Security from './screens/ch5/Security.jsx';
@@ -291,7 +292,8 @@ export default function App() {
     email: <EmailInspect key={round} wallet={game.wallet} onDone={(found) => { setFlags(found); setScreen('links'); }} onExit={() => setScreen('map')} />,
     links: <LinkCheck key={round} wallet={game.wallet} onDone={(r) => { setLinks(r); setScreen('trace'); }} onExit={() => setScreen('map')} />,
     trace: <Trace onDone={finishCafe} />,
-    mallIntro: <RoomStory beats={INTRO_BEATS} player={game.player.avatar} label="Chapter 4, too good to be true" onDone={() => setScreen('shopHowto')} />,
+    mallIntro: <RoomStory beats={INTRO_BEATS} player={game.player.avatar} label="Chapter 4, too good to be true" onDone={() => setScreen('deal')} />,
+    deal: <DealScene player={game.player.avatar} onDone={() => setScreen('shopHowto')} />,
     shopHowto: (
       <EdgeScene>
         <HowToPlay {...SHOP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('shops')} />
