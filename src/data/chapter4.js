@@ -2,6 +2,8 @@
 
 export const CHAPTER4_TITLE = 'Chapter 4: Too Good to Be True';
 export const ROOM_TITLE = 'Chapter 4: Your Room';
+/** Banner for the Gadget Hub (mall) beats. */
+export const MALL_TITLE = 'Chapter 4: Mall';
 
 /** 4-4 header pill. */
 export const HEADER_TEXT = 'Tap the shop you think is fake';
@@ -51,16 +53,16 @@ export const INTRO_BEATS = [
 ];
 
 export const SCAMMED_BEATS = [
-  { banner: ROOM_TITLE, mood: 'worried', prop: 'blocked', window: true,
+  { banner: MALL_TITLE, mood: 'worried', prop: 'blocked', window: true,
     text: 'Oh no, the seller vanished with your money. Pressure and personal, a too-good deal.' },
-  { banner: ROOM_TITLE, mood: 'worried', prop: 'steps', window: false,
+  { banner: MALL_TITLE, mood: 'worried', prop: 'steps', window: false,
     text: 'If this ever happens, save your screenshots, report it, and contact your bank or e-wallet right away.' },
 ];
 
 export const SAFE_BEATS = [
-  { banner: ROOM_TITLE, mood: 'happy', pose: 'placard', prop: null, window: true,
+  { banner: MALL_TITLE, mood: 'happy', pose: 'placard', prop: null, window: true,
     text: 'Nice work! You checked the shop and paid safely. A fair price beats a too-good deal.' },
-  { banner: ROOM_TITLE, mood: 'surprised', pose: 'present', beaX: 250, prop: 'phish', window: false,
+  { banner: MALL_TITLE, mood: 'surprised', pose: 'present', beaX: 250, prop: 'phish', window: false,
     text: "Look at the seller's profile. The mask came off, it's Mr. Phish again! Same trick, new disguise. Good thing you checked the clues." },
 ];
 

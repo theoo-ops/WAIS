@@ -3,41 +3,152 @@ import { SCAM_STEPS } from '../../data/chapter4.js';
 import { AteBea, Avatar } from '../../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
 
-/* Layout on the 960 x 540 stage. The wall/floor line is at 64% (y 346); both characters stand with
+/* Layout on the 960 x 540 stage. The wall/floor line is at 62.5% (y 337.5); both characters stand with
    their feet at 68% (y 367) and are about 57% of the stage tall. The dialogue box (top 70%) sits
    entirely below their feet, and every prop sits beside them, never over them. */
-const FLOOR_Y = 346;
 const STEP_DELAYS = ['[animation-delay:150ms]', '[animation-delay:450ms]', '[animation-delay:750ms]'];
 
-const PATTERN = '#CFC6EA';
-const TILE = 48;
+/* ---------- Gadget Hub: a modern mall electronics store (background only) ---------- */
+const GH = {
+  wall: '#F3F5F7', seam: '#E3E7EC', ceil: '#EDEFF2', grid: '#D5DAE1', char: '#3B4350', deep: '#2B3445',
+  blue: '#4F8FD6', soft: '#8FC3EC', pale: '#BFDDF7', tileA: '#E2E6EB', tileB: '#D6DBE1', grout: '#F7F8FA', silver: '#C9D1DC', coral: '#E9967E',
+};
+const GH_FLOOR = 337.5; // wall / floor line (62.5%)
+const GH_WAIN = 291.6; // top of the charcoal wainscot (54%)
+const GH_LIGHTS = [80, 240, 400, 560]; // recessed downlights
+const ln = { stroke: GH.deep, strokeWidth: 2, strokeLinejoin: 'round' };
 
-/** Wall pattern tile: phone, shield-check, ₱ coin and price tag alternating on an 80px grid (icons ≈ 20px). */
-function WallPattern() {
-  const st = { fill: 'none', stroke: PATTERN, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+/** Ceiling band with a faint 100px panel grid, a blue LED strip and soft glow, and four recessed downlights. */
+function GhCeiling() {
   return (
-    <pattern id="ch4-wall" width="160" height="160" patternUnits="userSpaceOnUse">
-      <g transform="translate(30 28)" {...st}><rect x="0" y="0" width="12" height="22" rx="3" /><path d="M4.5 18.5h3" /></g>
-      <g transform="translate(108 28)" {...st}><path d="M11 0l10 4v7c0 6-4.3 10.5-10 12C5.3 21.5 1 17 1 11V4z" /><path d="M6 11.5l3.5 3.5 6-6.5" /></g>
-      <g transform="translate(30 108)" {...st}><circle cx="10" cy="10" r="10" /><path d="M7.5 15V5h3.5a3 3 0 0 1 0 6H7.5M5.5 7.5h9M5.5 9.5h9" strokeWidth="1.6" /></g>
-      <g transform="translate(108 108)" {...st}><path d="M1 9V2a1 1 0 0 1 1-1h7l10 10-8 8z" /><circle cx="5.5" cy="5.5" r="1.4" /></g>
-    </pattern>
+    <g>
+      <defs>
+        <linearGradient id="gh-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={GH.pale} stopOpacity=".7" /><stop offset="1" stopColor={GH.pale} stopOpacity="0" /></linearGradient>
+      </defs>
+      <rect width="960" height="36" fill={GH.ceil} />
+      {Array.from({ length: 9 }, (_, i) => <line key={i} x1={100 + i * 100} y1="0" x2={100 + i * 100} y2="33" stroke={GH.grid} strokeWidth="1.5" />)}
+      <line x1="0" y1="16" x2="960" y2="16" stroke={GH.grid} strokeWidth="1.2" />
+      <rect y="36" width="960" height="14" fill="url(#gh-glow)" />
+      <rect y="33" width="960" height="3" fill={GH.blue} />
+      {GH_LIGHTS.map((x) => (
+        <g key={x}>
+          <path d={`M${x - 11} 30 L${x + 11} 30 L${x + 48} 150 L${x - 48} 150 Z`} fill="#F4FAFF" opacity=".1" />
+          <rect x={x - 15} y="24" width="30" height="8" rx="4" fill="#5A6372" />
+          <rect x={x - 10} y="26" width="20" height="4" rx="2" fill="#fff" />
+        </g>
+      ))}
+    </g>
   );
 }
 
-/** Mall ceiling: a panelled band with a trim line and six recessed downlights casting faint light. */
-function Ceiling() {
+/** Off-white wall with thin seams every 7%, then the charcoal wainscot with its LED line and light-gray baseboard. */
+function GhWall() {
   return (
     <g>
-      <rect width="960" height="32" fill="#CBC1E8" />
-      {Array.from({ length: 11 }, (_, i) => <line key={i} x1={80 + i * 80} y1="0" x2={80 + i * 80} y2="32" stroke="#BEB3DE" strokeWidth="1.5" />)}
-      <rect y="32" width="960" height="6" fill="#B7ACD8" />
-      {[80, 240, 400, 560, 720, 880].map((x) => (
-        <g key={x}>
-          <path d={`M${x - 11} 42 L${x + 11} 42 L${x + 46} 150 L${x - 46} 150 Z`} fill="#FFF8DC" opacity=".22" />
-          <rect x={x - 14} y="37" width="28" height="6" rx="3" fill="#F6F2FF" stroke="#A99BD6" strokeWidth="1.2" />
-        </g>
-      ))}
+      <rect width="960" height={GH_FLOOR} fill={GH.wall} />
+      {Array.from({ length: 14 }, (_, i) => <line key={i} x1={(i + 1) * 67.2} y1="36" x2={(i + 1) * 67.2} y2={GH_WAIN} stroke={GH.seam} strokeWidth="1.5" />)}
+      <rect y={GH_WAIN} width="960" height={GH_FLOOR - GH_WAIN} fill={GH.char} />
+      <rect y={GH_WAIN} width="960" height="2" fill={GH.blue} />
+      <rect y={GH_FLOOR - 7} width="960" height="7" fill={GH.silver} />
+    </g>
+  );
+}
+
+/** Polished mall floor: 100px checkerboard tiles with light grout, a charcoal threshold, soft streaks and light pools. */
+function GhFloor() {
+  return (
+    <g>
+      <rect y={GH_FLOOR} width="960" height={540 - GH_FLOOR} fill={GH.tileA} />
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 10 }, (_, c) => ((r + c) % 2 ? (
+        <rect key={`${r}-${c}`} x={c * 100} y={GH_FLOOR + r * 100} width="100" height="100" fill={GH.tileB} />
+      ) : null)))}
+      {Array.from({ length: 9 }, (_, i) => <line key={`v${i}`} x1={(i + 1) * 100} y1={GH_FLOOR} x2={(i + 1) * 100} y2="540" stroke={GH.grout} strokeWidth="2" />)}
+      {[1, 2].map((r) => <line key={`h${r}`} x1="0" y1={GH_FLOOR + r * 100} x2="960" y2={GH_FLOOR + r * 100} stroke={GH.grout} strokeWidth="2" />)}
+      {/* polish: diagonal streaks and a pool of reflected light under each downlight */}
+      <g fill="#fff" opacity=".14">
+        <path d="M130 540 L230 340 H262 L162 540 Z" />
+        <path d="M560 540 L660 340 H676 L576 540 Z" />
+        <path d="M800 540 L880 380 H902 L822 540 Z" />
+      </g>
+      {GH_LIGHTS.map((x) => <ellipse key={x} cx={x} cy={GH_FLOOR + 30} rx="62" ry="10" fill="#fff" opacity=".12" />)}
+      <rect y={GH_FLOOR - 1} width="960" height="4" fill={GH.deep} />
+    </g>
+  );
+}
+
+/** Tall glass entrance on the left wall with a soft, low-contrast glimpse of the mall concourse behind it. */
+function GhMallGlimpse() {
+  const x0 = 0; const x1 = 81.6; const y0 = 70; const y1 = GH_FLOOR - 2; const f = 11;
+  return (
+    <g>
+      <defs><clipPath id="gh-door"><rect x={x0} y={y0 + f} width={x1 - x0 - f} height={y1 - y0 - f} /></clipPath></defs>
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={GH.char} />
+      <g clipPath="url(#gh-door)">
+        <rect x={x0} y={y0} width={x1} height={y1 - y0} fill="#CFE3F2" />
+        {/* distant concourse: lighter floor, three muted storefronts, a hanging banner and a round plant */}
+        <rect x={x0} y={y1 - 60} width={x1} height="60" fill="#E4EEF6" />
+        <rect x="-6" y={y1 - 150} width="34" height="90" rx="4" fill="#E9A38E" opacity=".55" />
+        <rect x="30" y={y1 - 136} width="30" height="76" rx="4" fill="#A8D5C8" opacity=".6" />
+        <rect x="62" y={y1 - 146} width="30" height="86" rx="4" fill="#F3DFA0" opacity=".6" />
+        {[-6, 30, 62].map((x) => <rect key={x} x={x + 5} y={y1 - 130} width="18" height="20" rx="9" fill="#fff" opacity=".45" />)}
+        <path d={`M18 ${y0 + 30} H54 V${y0 + 62} L36 ${y0 + 52} L18 ${y0 + 62} Z`} fill="#fff" opacity=".55" />
+        <line x1="36" y1={y0 + f} x2="36" y2={y0 + 30} stroke="#9FB3C4" strokeWidth="1.5" opacity=".6" />
+        <circle cx="52" cy={y1 - 70} r="10" fill="#9CC9A8" opacity=".55" />
+        <rect x="49" y={y1 - 62} width="6" height="8" fill="#B9A08A" opacity=".55" />
+        <path d={`M8 ${y0 + 130} L40 ${y0 + 40} M24 ${y0 + 200} L60 ${y0 + 100}`} stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".45" />
+      </g>
+      <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="none" {...ln} />
+    </g>
+  );
+}
+
+/* Small gadgets drawn on a shared baseline (y = top of the shelf or case shelf), each centred on x. */
+function Headphones({ x, y }) {
+  return (
+    <g>
+      <rect x={x - 2} y={y - 22} width="4" height="22" fill={GH.char} />
+      <rect x={x - 9} y={y - 3} width="18" height="3" rx="1.5" fill={GH.char} />
+      <path d={`M${x - 13} ${y - 18} Q${x - 13} ${y - 36} ${x} ${y - 36} Q${x + 13} ${y - 36} ${x + 13} ${y - 18}`} fill="none" stroke={GH.deep} strokeWidth="3.5" strokeLinecap="round" />
+      <rect x={x - 17} y={y - 24} width="9" height="13" rx="4" fill={GH.blue} {...ln} strokeWidth="1.5" />
+      <rect x={x + 8} y={y - 24} width="9" height="13" rx="4" fill={GH.blue} {...ln} strokeWidth="1.5" />
+    </g>
+  );
+}
+function Laptop({ x, y, w = 34 }) {
+  const h = w * 0.62;
+  return (
+    <g>
+      <rect x={x - w / 2 + 3} y={y - h - 3} width={w - 6} height={h} rx="2" fill={GH.deep} />
+      <rect x={x - w / 2 + 5.5} y={y - h - 0.5} width={w - 11} height={h - 5} rx="1" fill={GH.pale} />
+      <rect x={x - w / 2 + 8} y={y - h + 2} width={w * 0.3} height="3" rx="1" fill={GH.blue} />
+      <rect x={x - w / 2 + 8} y={y - h + 7} width={w * 0.45} height="2.5" rx="1" fill={GH.soft} />
+      <path d={`M${x - w / 2} ${y} L${x - w / 2 + 3} ${y - 3} H${x + w / 2 - 3} L${x + w / 2} ${y} Z`} fill={GH.silver} stroke={GH.deep} strokeWidth="1.2" strokeLinejoin="round" />
+    </g>
+  );
+}
+function PhoneStand({ x, y }) {
+  return (
+    <g>
+      <rect x={x - 9} y={y - 4} width="18" height="4" rx="2" fill={GH.char} />
+      <rect x={x - 8} y={y - 34} width="16" height="30" rx="3" fill={GH.deep} />
+      <rect x={x - 6} y={y - 31.5} width="12" height="25" rx="1.5" fill={GH.blue} />
+    </g>
+  );
+}
+
+/** Floating wall shelf at x 25–50%, y 22–24% with six gadgets evenly spaced on top and a blue LED strip beneath. */
+function GhShelf() {
+  const top = 119; const x0 = 240; const x1 = 480;
+  const xs = [290, 360, 430]; // three items, 70 apart, centred on the shelf
+  return (
+    <g>
+      <rect x={x0} y={top + 11} width={x1 - x0} height="3" fill={GH.blue} opacity=".9" />
+      <rect x={x0 + 4} y={top + 14} width={x1 - x0 - 8} height="6" fill={GH.pale} opacity=".35" />
+      {[x0 + 30, x1 - 30].map((x) => <path key={x} d={`M${x - 3} ${top + 11} V${top + 24} H${x + 3} V${top + 11}`} fill={GH.char} />)}
+      <rect x={x0} y={top} width={x1 - x0} height="11" rx="2" fill={GH.char} {...ln} />
+      <Headphones x={xs[0]} y={top} />
+      <Laptop x={xs[1]} y={top} w={34} />
+      <PhoneStand x={xs[2]} y={top} />
     </g>
   );
 }
@@ -73,55 +184,53 @@ function SaleSticker() {
   );
 }
 
-/** Mall interior: wall with a faint story pattern, ceiling with downlights, baseboard, planked floor and
-    (optionally) the phone-shop window with its sticker. Also the backdrop of the shop and chat screens. */
-export function LavenderRoom({ shopWindow = false }) {
+/** Gadget Hub, a modern electronics store inside the mall: off-white wall over a charcoal wainscot, a polished tiled
+    floor, a ceiling band with a blue LED strip, a glimpse of the mall through the glass door, a wall shelf of gadgets,
+    then (optionally) the phone-shop window and the plant in front. */
+export function GadgetHubRoom({ shopWindow = false }) {
   return (
     <svg viewBox="0 0 960 540" className="absolute inset-0 h-full w-full" aria-hidden>
-      <defs><WallPattern /></defs>
-      <rect width="960" height={FLOOR_Y} fill="#DAD3F0" />
-      <rect width="960" height={FLOOR_Y - 9} fill="url(#ch4-wall)" opacity=".35" />
-      <rect y={FLOOR_Y} width="960" height={540 - FLOOR_Y} fill="#C8BEE4" />
-      {/* square tiles: 48px grid aligned to the floor line, every other tile a shade lighter */}
-      {Array.from({ length: 5 }, (_, r) => Array.from({ length: 20 }, (_, c) => ((r + c) % 2 ? null : (
-        <rect key={`${r}-${c}`} x={c * TILE} y={FLOOR_Y + r * TILE} width={TILE} height={TILE} fill="#CEC5E8" />
-      ))))}
-      {Array.from({ length: 21 }, (_, i) => <line key={`v${i}`} x1={i * TILE} y1={FLOOR_Y} x2={i * TILE} y2="540" stroke="#B7ACD8" strokeWidth="2" />)}
-      {Array.from({ length: 4 }, (_, i) => <line key={`h${i}`} x1="0" y1={FLOOR_Y + (i + 1) * TILE} x2="960" y2={FLOOR_Y + (i + 1) * TILE} stroke="#B7ACD8" strokeWidth="2" />)}
-      <rect y={FLOOR_Y - 9} width="960" height="10" fill="#B7ACD8" />
+      <GhWall />
+      <GhFloor />
+      <GhCeiling />
+      <GhMallGlimpse />
+      <GhShelf />
       {shopWindow && <><ShopWindow /><SaleSticker /></>}
       <Plant />
-      <Ceiling />
     </svg>
   );
 }
 
-/** Phone-shop window at x 52–96%, y 15–58%: white frame, light-blue pane, five phones on a display stand, sign on the top edge. */
+/** Phone-shop window at x 52–96%, y 15–54% (its bottom edge sits on the top of the charcoal wainscot): white frame, light-blue pane, five phones on a display stand, sign on the top edge. */
 function ShopWindow() {
   return (
     <g>
-      <rect x="499" y="81" width="423" height="232" rx="10" fill="#fff" stroke="#1F2A44" strokeWidth="3" />
-      <rect x="513" y="95" width="395" height="204" rx="5" fill="#CFE6F5" />
+      <rect x="499" y="81" width="423" height="209.1" rx="10" fill="#fff" stroke="#1F2A44" strokeWidth="3" />
+      <rect x="513" y="95" width="395" height="181.1" rx="5" fill="#CFE6F5" />
       <path d="M560 95 L520 175 M620 95 L540 255" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity=".55" />
-      {/* phone display stand: sleek top shelf, teal price strip, slim legs with a crossbar, on a floor strip */}
-      <rect x="513" y="291" width="395" height="8" fill="#E8E2F5" />
-      {[556, 864].map((x) => (
+      <g transform="translate(0 -22.9)">
+      {/* phone display stand, centred in the pane (x 710.5): one white shelf with a teal price strip on two slim legs.
+          Five identical phones stand upright in matching cradles, evenly spaced 65 apart, each resting on the shelf. */}
+      <rect x="513" y="291" width="395" height="8" fill="#DCE3EA" />
+      {[556, 865].map((x) => (
         <g key={x}>
           <rect x={x - 4} y="264" width="8" height="28" rx="2" fill="#5B6475" />
           <rect x={x - 11} y="289" width="22" height="5" rx="2.5" fill="#1F2A44" />
         </g>
       ))}
-      <rect x="556" y="279" width="308" height="5" rx="2.5" fill="#5B6475" />
-      <rect x="538" y="250" width="344" height="10" rx="4" fill="#fff" stroke="#1F2A44" strokeWidth="2.5" />
-      <rect x="544" y="259" width="332" height="6" rx="2" fill="#5CBFAE" />
-      {[580, 645, 710, 775, 840].map((x) => (
+      <rect x="556" y="279" width="309" height="5" rx="2.5" fill="#5B6475" />
+      <rect x="538.5" y="250" width="344" height="10" rx="4" fill="#fff" stroke="#1F2A44" strokeWidth="2.5" />
+      <rect x="544.5" y="259" width="332" height="6" rx="2" fill="#5CBFAE" />
+      {[580.5, 645.5, 710.5, 775.5, 840.5].map((x) => (
         <g key={x}>
-          <path d={`M${x - 12} 250 L${x - 8} 242 H${x + 8} L${x + 12} 250 Z`} fill="#DDF3EF" stroke="#1F2A44" strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x={x - 15} y="178" width="30" height="64" rx="4.5" fill="#1F2A44" />
-          <rect x={x - 12.5} y="182.5" width="25" height="55" rx="3" fill="#5CBFAE" />
-          <rect x={x - 4} y="184" width="8" height="2" rx="1" fill="#1F2A44" />
+          <ellipse cx={x} cy="249" rx="17" ry="2" fill="#1F2A44" opacity=".15" />
+          <rect x={x - 15} y="243" width="30" height="6" rx="2" fill="#DDF3EF" stroke="#1F2A44" strokeWidth="1.5" />
+          <rect x={x - 14} y="180" width="28" height="62" rx="4.5" fill="#1F2A44" />
+          <rect x={x - 11.5} y="184.5" width="23" height="53" rx="3" fill="#5CBFAE" />
+          <rect x={x - 4} y="186" width="8" height="2" rx="1" fill="#1F2A44" />
         </g>
       ))}
+      </g>
       {/* sign centred on the top edge */}
       <rect x="640" y="66" width="141" height="30" rx="15" fill="#fff" stroke="#5CBFAE" strokeWidth="3" />
       <text x="710.5" y="87" textAnchor="middle" fontFamily='"Baloo 2", sans-serif' fontWeight="800" fontSize="16" fill="#1F2A44" letterSpacing="1">PHONE SHOP</text>
@@ -267,7 +376,7 @@ export default function RoomStory({ beats, player, onDone, label }) {
 
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label={label}>
-      <LavenderRoom shopWindow={beat.window} />
+      <GadgetHubRoom shopWindow={beat.window} />
 
       {/* props beside the characters */}
       {beat.prop === 'blocked' && <BlockedPhone />}
