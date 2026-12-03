@@ -52,3 +52,10 @@ export const EXPLAIN_PAYSLIP = 'You read your payslip, kept a ledger and learned
 
 /** 3 stars with no mistakes, 2 with up to two, otherwise 1. */
 export const ratePayslip = (mistakes) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
+
+/** "Before you start" guide: the same rules as ratePayslip. */
+export const PAYSLIP_RULES = [
+  { stars: 3, label: '0 mistakes' },
+  { stars: 2, label: '1 to 2 mistakes' },
+  { stars: 1, label: '3 or more mistakes' },
+];

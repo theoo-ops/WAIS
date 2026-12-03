@@ -1,4 +1,5 @@
-import { Finger, Grip, Hand, PhoneInHand, Shoe } from './Limbs.jsx';
+import { Finger, Grip, Hand, Shoe } from './Limbs.jsx';
+import { FreeHand, PhoneHand } from './PlayerHands.jsx';
 
 const SKIN = '#F6C9A4';
 const HAIR = '#3A2A22';
@@ -31,11 +32,11 @@ const AVATAR_BROWS = {
     mood: 'smile' | 'excited' | 'sad' | 'surprised' | 'worried' | 'serious' | 'confused' (brows + mouth only). crop 'waist' shows head to waist only. */
 export function Avatar({ kind, className = 'h-[132px]', mood = 'smile', crop = 'full' }) {
   const girl = kind === 'girl';
-  // A simple, relaxed grip, phone upright and facing the viewer: palm behind it, fingers wrapped round the left side,
-  // thumb resting along the right edge. Same hand size as the relaxed hand; the girl holds hers a touch higher.
-  const phone = girl
-    ? { x: 72.5, y: 86, fingers: [-5, 1, 7, 12.5], screen: '#F06575', skin: SKIN, line: SKIN_LINE }
-    : { x: 72.5, y: 87, fingers: [-5, 1, 7, 12.5], screen: '#5CBFAE', skin: SKIN, line: SKIN_LINE };
+  // The near hand holds the phone at chest height (see PlayerHands): the forearm sleeve ends at `cuff`, pointing inward
+  // toward the hand; the girl holds hers a touch higher, as before.
+  const arm = girl ? { elbow: [89.5, 99], end: [80.2, 95] } : { elbow: [89.5, 100], end: [80.2, 96] };
+  const dir = (() => { const dx = arm.end[0] - arm.elbow[0]; const dy = arm.end[1] - arm.elbow[1]; const l = Math.hypot(dx, dy); return [dx / l, dy / l]; })();
+  const phone = { at: girl ? [66.5, 85.5] : [66.5, 86.5], screen: girl ? '#FF7A93' : '#5BD0C3', cuff: { at: arm.end, dir } };
   return (
     <svg viewBox={crop === 'waist' ? '0 0 120 110' : '0 0 120 160'} className={`w-auto ${className}`} role="img" aria-label={girl ? 'Girl with a ponytail and a teal skirt' : 'Boy with short hair and navy trousers'}>
       <ellipse cx="60" cy="153" rx="30" ry="4.5" fill={INK} opacity=".12" />
@@ -63,17 +64,16 @@ export function Avatar({ kind, className = 'h-[132px]', mood = 'smile', crop = '
       )}
       {/* left arm */}
       <rect x="31" y="70" width="11" height="33" rx="5.5" fill={TOP} />
-      <Hand x={36.5} y={101.5} size={13} thumb={1} skin={SKIN} line={SKIN_LINE} />
       {/* skirt + top */}
       {girl && <path d="M41 102 H79 L87 124 Q60 130 33 124 Z" fill="#5CBFAE" />}
       <rect x="38" y="64" width="44" height={girl ? 44 : 50} rx="15" fill={TOP} />
       <rect x="44" y="66" width="5" height="30" rx="2.5" fill={STRAP} />
       <rect x="71" y="66" width="5" height="30" rx="2.5" fill={STRAP} />
-      {/* the near hand holding the phone up at the chest: the upper arm hangs to the elbow, the forearm rises inward to
-          the wrist, and the wrist comes out from under the sleeve into the hand. Same hand size as the relaxed hand. */}
-      <PhoneInHand layer="back" {...phone} />
+      {/* the free hand hangs in front of the body, so the shirt hem and skirt never hide it */}
+      <FreeHand at={[36.5, 101]} />
+      {/* the near arm: the upper arm hangs to the elbow and the forearm rises inward; the hand and phone sit at its end */}
       <path d={girl ? 'M80 73 L89.5 99 L80.2 95' : 'M80 73 L89.5 100 L80.2 96'} fill="none" stroke={TOP} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <PhoneInHand layer="front" {...phone} />
+      <PhoneHand {...phone} />
       {/* ponytail sits behind the head */}
       {girl && <path d="M78 24 C94 22 100 38 94 54 C92 46 86 40 80 38 Z" fill={HAIR} />}
       {/* neck, ears, head */}

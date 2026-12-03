@@ -76,6 +76,14 @@ export function rateRun({ caught, wants }) {
   return { got, allNeeds, stars };
 }
 
+/** "Before you start" guide: the same rules as rateRun (under half the needs scores 0). */
+export const CATCH_RULES = [
+  { stars: 3, label: 'All needs, 0 wants' },
+  { stars: 2, label: 'All needs, 1 to 2 wants' },
+  { stars: 1, label: '3+ wants or a need missed' },
+];
+export const CATCH_NOTE = 'Needs are the items on your shopping list. Wants are everything else.';
+
 export const xpForStars = (stars) => (stars ? 10 + stars * 10 : 0);
 
 export function explainRun({ wants, allNeeds, wallet }) {

@@ -74,6 +74,14 @@ export function rateCafe({ flags, links }) {
   return { stars, right };
 }
 
+/** "Before you start" guide: the same rules as rateCafe (4 red flags in the email, 6 links to judge). */
+export const CAFE_RULES = [
+  { stars: 3, label: 'All 4 flags, 5+ links right' },
+  { stars: 2, label: '3+ flags, 4+ links right' },
+  { stars: 1, label: 'Fewer than that' },
+];
+export const CAFE_NOTE = 'Flags are the red flags you spot in the email. Links are the links you judge correctly.';
+
 export const xpForCafe = (stars) => stars * 20;
 
 export function explainCafe({ flags, links }) {

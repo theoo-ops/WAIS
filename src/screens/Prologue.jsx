@@ -3,6 +3,7 @@ import { GOALS, PROLOGUE } from '../data/game.js';
 import { AteBea, Avatar } from '../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../components/vn.jsx';
 import { Sun } from '../components/Sun.jsx';
+import { playerName } from '../data/finale.js';
 
 const INK = '#1F2A44';
 
@@ -392,7 +393,7 @@ const PROPS = { map: TownMap, money: Money, phone: Phone, goal: Goal };
 export default function Prologue({ player, onDone }) {
   const [i, setI] = useState(0);
   const beat = PROLOGUE[i];
-  const speaker = beat.speaker === 'player' ? player.name || 'You' : beat.speaker;
+  const speaker = beat.speaker === 'player' ? playerName(player) : beat.speaker;
   const typer = useTypewriter(beat.text);
   const Prop = beat.prop && PROPS[beat.prop];
 

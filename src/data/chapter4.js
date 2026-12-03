@@ -5,6 +5,12 @@ export const ROOM_TITLE = 'Chapter 4: Your Room';
 /** Banner for the Gadget Hub (mall) beats. */
 export const MALL_TITLE = 'Chapter 4: Mall';
 
+/** "Before you start" guide for the shop pick: the safe shop scores 3 stars, the fake shop 0. */
+export const SHOP_RULES = [
+  { stars: 3, label: 'Buy from the safe shop' },
+  { stars: 0, label: 'Pay the fake shop' },
+];
+
 /** 4-4 header pill. */
 export const HEADER_TEXT = 'Tap the shop you think is fake';
 

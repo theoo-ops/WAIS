@@ -6,7 +6,7 @@ import { SkyFrame } from '../../components/SkyFrame.jsx';
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** 4-4.1 / 4-4.2: chat with the chosen shop's seller; your reply appears after 1s. */
-export default function SellerChat({ shop, wallet, onPay, onExit }) {
+export default function SellerChat({ shop, wallet, name = 'Player', onPay, onExit }) {
   const { seller } = SHOPS[shop];
   const [replied, setReplied] = useState(reduceMotion);
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function SellerChat({ shop, wallet, onPay, onExit }) {
           {replied && (
             <li className="flex justify-end motion-safe:animate-pop">
               <div className="max-w-[420px] rounded-2xl rounded-tr-md border-2 border-town-teal bg-town-teal-tint px-4 py-2.5">
-                <p className="font-display text-[13px] font-bold leading-none text-[#3E9F8E]">You</p>
+                <p className="font-display text-[13px] font-bold leading-none text-[#3E9F8E]">{name}</p>
                 <p className="mt-1 font-body text-[16px] font-bold leading-snug text-town-ink">{PLAYER_REPLY}</p>
               </div>
             </li>

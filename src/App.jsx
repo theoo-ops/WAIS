@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CATCH_HOWTO, EMPTY_CAUGHT, explainRun, rateRun, xpForStars } from './data/chapter1.js';
+import { CATCH_HOWTO, CATCH_NOTE, CATCH_RULES, EMPTY_CAUGHT, explainRun, rateRun, xpForStars } from './data/chapter1.js';
+import BeforeStart from './components/BeforeStart.jsx';
 import { Scene, Stage } from './components/ui.jsx';
 import { EdgeScene } from './components/SkyFrame.jsx';
 import Start from './screens/Start.jsx';
@@ -13,12 +14,12 @@ import Result from './screens/ch1/Result.jsx';
 import HomeIntro from './screens/ch2/HomeIntro.jsx';
 import Budget from './screens/ch2/Budget.jsx';
 import Week from './screens/ch2/Week.jsx';
-import { EMPTY_ENVELOPES, WEEK_HOWTO, explainWeek, rateWeek, xpForWeek } from './data/chapter2.js';
+import { EMPTY_ENVELOPES, WEEK_HOWTO, WEEK_NOTE, WEEK_RULES, explainWeek, rateWeek, xpForWeek } from './data/chapter2.js';
 import CafeStory from './screens/ch3/CafeStory.jsx';
 import EmailInspect from './screens/ch3/EmailInspect.jsx';
 import LinkCheck from './screens/ch3/LinkCheck.jsx';
 import Trace from './screens/ch3/Trace.jsx';
-import { PHISH_HOWTO, explainCafe, rateCafe, xpForCafe } from './data/chapter3.js';
+import { CAFE_NOTE, CAFE_RULES, PHISH_HOWTO, explainCafe, rateCafe, xpForCafe } from './data/chapter3.js';
 import RoomStory from './screens/ch4/RoomStory.jsx';
 import Shops from './screens/ch4/Shops.jsx';
 import SellerChat from './screens/ch4/SellerChat.jsx';
@@ -26,14 +27,14 @@ import DealScene from './screens/ch4/DealScene.jsx';
 import BankScene from './screens/ch5/BankScene.jsx';
 import Saving from './screens/ch5/Saving.jsx';
 import Security from './screens/ch5/Security.jsx';
-import { BANK_BADGE, BANK_HOWTO, BANK_XP, EXPLAIN_BANK, RULES_LINE, WELCOME_LINE, rateBank } from './data/chapter5.js';
+import { BANK_BADGE, BANK_HOWTO, BANK_NOTE, BANK_RULES, BANK_XP, EXPLAIN_BANK, RULES_LINE, WELCOME_LINE, rateBank } from './data/chapter5.js';
 import Office from './screens/ch6/Office.jsx';
 import { Celebrate, FinaleStory } from './screens/finale/FinaleStory.jsx';
 import { Certificate, FinalStats } from './screens/finale/FinalScreens.jsx';
 import { playerName } from './data/finale.js';
 import Payslip from './screens/ch6/Payslip.jsx';
-import { EXPLAIN_PAYSLIP, OFFICE_LINE, PAYSLIP_BADGES, PAYSLIP_HOWTO, PAYSLIP_XP, ratePayslip } from './data/chapter6.js';
-import { EXPLAIN_SAFE, EXPLAIN_SCAMMED, INTRO_BEATS, MALL_BADGE, MALL_XP, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO } from './data/chapter4.js';
+import { EXPLAIN_PAYSLIP, OFFICE_LINE, PAYSLIP_BADGES, PAYSLIP_HOWTO, PAYSLIP_RULES, PAYSLIP_XP, ratePayslip } from './data/chapter6.js';
+import { EXPLAIN_SAFE, EXPLAIN_SCAMMED, INTRO_BEATS, MALL_BADGE, MALL_XP, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO, SHOP_RULES } from './data/chapter4.js';
 
 const KEY = 'wais-save-v1';
 const TOWN_SCREENS = ['start', 'howto', 'character'];
@@ -51,11 +52,18 @@ const BLANK = {
   weekBudget: null, // wallet before the first week plan; same idea for Chapter 2
   envelopes: EMPTY_ENVELOPES,
   villain: null, // set to 'Mr. Phish' after Chapter 3
+  brokeSeen: false, // the out-of-money map event (three 1-star results) has been shown and dismissed
+  lastPlayed: null, // ms timestamp, stamped on every save and when the page closes
 };
+
+/** Away this long, a returning player is greeted on the map with "Hey, where did you go? Come back and play!". */
+const AWAY_MS = 24 * 60 * 60 * 1000;
 
 const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
 const add = (list, id) => (list.includes(id) ? list : [...list, id]);
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+/** The out-of-money map event shows once the player has three mini-game results of exactly 1 star, until dismissed. */
+const isBroke = (g) => !g.brokeSeen && Object.values(g.stars || {}).filter((s) => s === 1).length >= 3;
 
 /** Older saves predate `completed` and unlocked Town Hall after Chapter 1; map them onto the new progression. */
 function migrate(saved) {
@@ -78,6 +86,8 @@ const load = () => {
 export default function App() {
   const [screen, setScreen] = useState('start');
   const [game, setGame] = useState(() => load() || BLANK);
+  // decided once, from the save as it was loaded: a player returning after a day or more gets the peek-in on the map
+  const [welcomeBack, setWelcomeBack] = useState(() => Boolean(game.player.name && game.lastPlayed && Date.now() - game.lastPlayed >= AWAY_MS));
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0); // remounts a mini-game on Retry
@@ -90,8 +100,20 @@ export default function App() {
   const [bankRun, setBankRun] = useState({ goalFirstTry: false, securityFirstTry: false }); // Chapter 5
 
   useEffect(() => {
-    try { if (game.player.name) localStorage.setItem(KEY, JSON.stringify(game)); } catch { /* storage unavailable */ }
+    try { if (game.player.name) localStorage.setItem(KEY, JSON.stringify({ ...game, lastPlayed: Date.now() })); } catch { /* storage unavailable */ }
   }, [game]);
+
+  // also stamp the time the player leaves, so a long session without saves still counts from its end
+  useEffect(() => {
+    const stamp = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (saved) localStorage.setItem(KEY, JSON.stringify({ ...saved, lastPlayed: Date.now() }));
+      } catch { /* storage unavailable */ }
+    };
+    addEventListener('pagehide', stamp);
+    return () => removeEventListener('pagehide', stamp);
+  }, []);
 
   function finishGrocery(run) {
     const { allNeeds, stars } = rateRun(run);
@@ -259,12 +281,12 @@ export default function App() {
   }
 
   const screens = {
-    start: <Start canContinue={Boolean(game.player.name)} onStart={() => { setGame(BLANK); setScreen('character'); }} onContinue={() => setScreen('map')} onHowTo={() => setScreen('howto')} />,
+    start: <Start canContinue={Boolean(game.player.name)} onStart={() => { setGame(BLANK); setWelcomeBack(false); setScreen('character'); }} onContinue={() => setScreen('map')} onHowTo={() => setScreen('howto')} />,
     howto: <HowToPlay onBack={() => setScreen('start')} />,
     character: <Character initial={game.player} onConfirm={(player) => { setGame((g) => ({ ...g, player })); setScreen('prologue'); }} />,
     prologue: <Prologue player={game.player} onDone={() => setScreen('kitchen')} />,
     kitchen: <Kitchen onDone={() => setScreen('map')} />,
-    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} onFinale={() => setScreen('finale')} />,
+    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} onFinale={() => setScreen('finale')} broke={isBroke(game)} onBrokeSeen={() => setGame((g) => ({ ...g, brokeSeen: true }))} welcome={welcomeBack} onWelcomed={() => setWelcomeBack(false)} />,
     finale: <FinaleStory player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('celebrate')} />,
     celebrate: <Celebrate player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('finalStats')} />,
     finalStats: <FinalStats game={game} onContinue={() => setScreen('certificate')} />,
@@ -274,14 +296,14 @@ export default function App() {
         <HowToPlay {...CATCH_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('catch')} />
       </EdgeScene>
     ),
-    catch: <CatchGame key={round} budget={budget} onFinish={finishGrocery} onExit={() => setScreen('map')} />,
+    catch: <BeforeStart key={round} rules={CATCH_RULES} note={CATCH_NOTE}>{(ready) => <CatchGame key={round} hold={!ready} budget={budget} onFinish={finishGrocery} onExit={() => setScreen('map')} />}</BeforeStart>,
     home: <HomeIntro wallet={allowance} onDone={() => setScreen('weekHowto')} />,
     weekHowto: (
       <EdgeScene>
         <HowToPlay {...WEEK_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('budget')} />
       </EdgeScene>
     ),
-    budget: <Budget key={round} allowance={allowance} onSubmit={(env) => { setWeekStart(env); setScreen('week'); }} onExit={() => setScreen('map')} />,
+    budget: <BeforeStart key={round} rules={WEEK_RULES} note={WEEK_NOTE}>{() => <Budget key={round} allowance={allowance} onSubmit={(env) => { setWeekStart(env); setScreen('week'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
     week: <Week start={weekStart} onFinish={finishWeek} onExit={() => setScreen('map')} />,
     cafeStory: <CafeStory onDone={() => setScreen('phishHowto')} />,
     phishHowto: (
@@ -289,18 +311,18 @@ export default function App() {
         <HowToPlay {...PHISH_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('email')} />
       </EdgeScene>
     ),
-    email: <EmailInspect key={round} wallet={game.wallet} onDone={(found) => { setFlags(found); setScreen('links'); }} onExit={() => setScreen('map')} />,
+    email: <BeforeStart key={round} rules={CAFE_RULES} note={CAFE_NOTE}>{() => <EmailInspect key={round} wallet={game.wallet} onDone={(found) => { setFlags(found); setScreen('links'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
     links: <LinkCheck key={round} wallet={game.wallet} onDone={(r) => { setLinks(r); setScreen('trace'); }} onExit={() => setScreen('map')} />,
     trace: <Trace onDone={finishCafe} />,
     mallIntro: <RoomStory beats={INTRO_BEATS} player={game.player.avatar} label="Chapter 4, too good to be true" onDone={() => setScreen('deal')} />,
-    deal: <DealScene player={game.player.avatar} onDone={() => setScreen('shopHowto')} />,
+    deal: <DealScene player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('shopHowto')} />,
     shopHowto: (
       <EdgeScene>
         <HowToPlay {...SHOP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('shops')} />
       </EdgeScene>
     ),
-    shops: <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />,
-    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
+    shops: <BeforeStart rules={SHOP_RULES}>{() => <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
+    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} name={playerName(game.player)} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
     scammed: <RoomStory beats={SCAMMED_BEATS} label="Your room, the seller vanished" onDone={finishScammed} />,
     office: <Office text={OFFICE_LINE} onDone={() => setScreen('payslipHowto')} />,
     payslipHowto: (
@@ -308,14 +330,14 @@ export default function App() {
         <HowToPlay {...PAYSLIP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('payslip')} />
       </EdgeScene>
     ),
-    payslip: <Payslip key={round} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />,
+    payslip: <BeforeStart key={round} rules={PAYSLIP_RULES}>{() => <Payslip key={round} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />}</BeforeStart>,
     bankIntro: <BankScene kind="welcome" text={WELCOME_LINE} onDone={() => setScreen('bankHowto')} />,
     bankHowto: (
       <EdgeScene plain>
         <HowToPlay {...BANK_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('saving')} />
       </EdgeScene>
     ),
-    saving: <Saving key={round} wallet={game.wallet} onDone={(r) => { setBankRun((b) => ({ ...b, ...r })); setScreen('security'); }} onExit={() => setScreen('map')} />,
+    saving: <BeforeStart key={round} rules={BANK_RULES} note={BANK_NOTE}>{() => <Saving key={round} wallet={game.wallet} onDone={(r) => { setBankRun((b) => ({ ...b, ...r })); setScreen('security'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
     security: <Security key={round} wallet={game.wallet} onDone={(r) => { setBankRun((b) => ({ ...b, ...r })); setScreen('bankRules'); }} onExit={() => setScreen('map')} />,
     bankRules: <BankScene kind="rules" text={RULES_LINE} onDone={finishBank} />,
     safe: <RoomStory beats={SAFE_BEATS} label="Your room, nice work" onDone={finishSafe} />,

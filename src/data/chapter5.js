@@ -60,3 +60,11 @@ export const EXPLAIN_BANK = 'You set a saving goal, built a strong password and 
 
 /** 3 stars: goal reached and the password passed on the first Check; 2: one of those; 1: finished. */
 export const rateBank = ({ goalFirstTry, securityFirstTry }) => 1 + Number(goalFirstTry) + Number(securityFirstTry);
+
+/** "Before you start" guide: the same rules as rateBank. */
+export const BANK_RULES = [
+  { stars: 3, label: 'Both right on the first try' },
+  { stars: 2, label: 'One right on the first try' },
+  { stars: 1, label: 'Neither on the first try' },
+];
+export const BANK_NOTE = 'The two checks: reaching your savings goal and making a strong password, each on your first Check.';

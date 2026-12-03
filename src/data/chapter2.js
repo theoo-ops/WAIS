@@ -41,7 +41,7 @@ export const WEEK = [
     options: [{ from: 'transport' }, { from: 'fun' }, { from: null, title: 'Walk to work', sub: 'Long walk, ₱0' }] },
   { day: 2, icon: 'fork', title: 'Lunch with coworkers', text: 'Your new coworkers invite you to lunch. It costs ₱40.', cost: 40,
     options: [{ from: 'food' }, { from: 'fun' }, { from: null, title: 'Bring baon', sub: 'Say no, ₱0' }] },
-  { day: 3, icon: 'gift', title: "Friend's birthday treat", text: 'Your friend is turning 12! A small treat for them costs ₱50.', cost: 50,
+  { day: 3, icon: 'gift', title: "Friend's birthday treat", text: 'Your friend is turning 21! A small treat for them costs ₱50.', cost: 50,
     options: [{ from: 'fun' }, { from: null, title: 'Make a card', sub: 'Skip, ₱0' }] },
   { day: 4, icon: 'phone', title: 'Phone load', text: 'Your phone is out of load and you need it for work. It costs ₱30.', cost: 30,
     options: [{ from: 'food' }, { from: 'fun' }] },
@@ -65,6 +65,14 @@ export function rateWeek({ start, end, log }) {
   const stars = problems === 0 ? 3 : problems === 1 ? 2 : 1;
   return { stars, savingsUsed, dry, savedNothing };
 }
+
+/** "Before you start" guide: the same rules as rateWeek. */
+export const WEEK_RULES = [
+  { stars: 3, label: '0 mistakes' },
+  { stars: 2, label: '1 mistake' },
+  { stars: 1, label: '2 or more mistakes' },
+];
+export const WEEK_NOTE = 'A mistake is using Savings, letting an envelope run dry, or saving nothing.';
 
 export const xpForWeek = (stars) => stars * 20;
 

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { MAP_TIP, PLACES, PLACE_NOTES } from '../../data/chapter1.js';
 import { mapDone, playerName } from '../../data/finale.js';
 import { Pill } from '../../components/town.jsx';
-import { AlingNena, AteBea } from '../../components/Characters.jsx';
+import { AlingNena, AteBea, Avatar } from '../../components/Characters.jsx';
+import { BrokeAvatar } from '../../components/BrokeAvatar.jsx';
 import { Icon } from '../../components/town.jsx';
 
 /*
@@ -443,6 +444,23 @@ function BuildingArt({ id }) {
 const STATUS_TEXT = { completed: 'completed', current: 'current', locked: 'locked' };
 
 /** completed > current (unlocked, not yet done) > locked */
+const BROKE_LINE = "I'm running low on money. Help me out!";
+const WELCOME_LINE = 'Hey, where did you go? Come back and play!';
+
+/** White thought cloud with a navy outline (outlines drawn first, fills on top so the inner seams vanish),
+    trailing two small puffs down-left toward the player's head. Fills its 196 x 112 box. */
+function ThoughtCloud() {
+  const puffs = [[52, 52, 30], [88, 36, 32], [128, 38, 30], [158, 58, 26], [130, 74, 28], [90, 78, 28], [52, 76, 24]];
+  return (
+    <svg viewBox="0 0 196 112" className="absolute inset-0 h-full w-full">
+      <g fill={NAVY}>{puffs.map(([x, y, r]) => <circle key={`o${x}${y}`} cx={x} cy={y} r={r + 2} />)}</g>
+      <g fill="#fff">{puffs.map(([x, y, r]) => <circle key={`f${x}${y}`} cx={x} cy={y} r={r} />)}</g>
+      <circle cx="20" cy="94" r="6" fill="#fff" stroke={NAVY} strokeWidth="2" />
+      <circle cx="8" cy="106" r="3.6" fill="#fff" stroke={NAVY} strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function statusOf(id, game) {
   if ((game.completed || []).includes(id)) return 'completed';
   if ((game.unlocked || []).includes(id)) return 'current';
@@ -572,7 +590,7 @@ function Legend() {
  * (while the Grocery is current). `celebrate` = id of a place just unlocked: its padlock pops off, it
  * saturates, and a "{Name} unlocked!" toast plays once.
  */
-export default function TownMap({ game, playable, onVisit, celebrate = null, onCelebrated, onFinale }) {
+export default function TownMap({ game, playable, onVisit, celebrate = null, onCelebrated, onFinale, broke = false, onBrokeSeen, welcome = false, onWelcomed }) {
   const [toast, setToast] = useState(null);
   const [shaking, setShaking] = useState(null);
   const [unlocking, setUnlocking] = useState(null); // { id, phase: 'start' | 'saturate' }
@@ -580,7 +598,8 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
   const statuses = Object.fromEntries(PLACES.map((p) => [p.id, statusOf(p.id, game)]));
   const current = PLACES.find((p) => statuses[p.id] === 'current');
   const allDone = PLACES.every((p) => statuses[p.id] === 'completed');
-  const showGuide = statuses.grocery === 'current' || allDone;
+  const showBroke = broke && !welcome; // the welcome-back greeting goes first, the broke event right after it
+  const showGuide = (statuses.grocery === 'current' || allDone) && !broke && !welcome;
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -661,6 +680,42 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
           {allDone && onFinale && (
             <Pill tone="orange" className="absolute left-[146px] top-[336px] h-[34px] min-w-[96px] text-[16px] font-extrabold" onClick={onFinale}>Next</Pill>
           )}
+        </>
+      )}
+
+      {/* Welcome back (away a day or more): the player leans in from the left edge, phone in hand, and calls you back. */}
+      {welcome && (
+        <>
+          <p role="status" className="sr-only">{`${playerName(game.player)}: ${WELCOME_LINE}`}</p>
+          {/* peeking in from behind the left edge of the map (pose from the reference): a large figure slanted 32° from
+              off-screen, so only the head, shoulders, arm and phone show; the legs and every cut edge stay off screen.
+              The head sits beside the Grocery label, the phone at chest height, the cloud's puffs trail to the face. */}
+          <div className="pointer-events-none absolute left-[-200px] top-[92px] motion-safe:animate-pop" aria-hidden>
+            {/* the slant lives on an inner wrapper so the pop's transform doesn't cancel it */}
+            <div className="origin-bottom rotate-[32deg]">
+              <Avatar kind={game.player.avatar === 'girl' ? 'girl' : 'boy'} mood="worried" className="h-[364px]" />
+            </div>
+          </div>
+          <div className="pointer-events-none absolute left-[176px] top-[104px] h-[150px] w-[262px] motion-safe:animate-pop motion-safe:[animation-delay:150ms]" aria-hidden>
+            <ThoughtCloud />
+            <p className="absolute inset-x-[42px] top-[46px] text-center font-body text-[14px] font-extrabold leading-snug text-town-ink">{WELCOME_LINE}</p>
+          </div>
+          <Pill tone="orange" className="absolute left-[268px] top-[262px] h-[30px] min-w-[84px] text-[14px] font-extrabold" onClick={onWelcomed}>Okay</Pill>
+        </>
+      )}
+
+      {/* Broke event (three 1-star results): the player stands on the road, out of money, and asks for help. */}
+      {showBroke && (
+        <>
+          <p role="status" className="sr-only">{`${playerName(game.player)}: ${BROKE_LINE}`}</p>
+          <div className="pointer-events-none absolute left-[212px] top-[230px] motion-safe:animate-pop" aria-hidden>
+            <BrokeAvatar kind={game.player.avatar === 'girl' ? 'girl' : 'boy'} className="h-[100px]" />
+          </div>
+          <div className="pointer-events-none absolute left-[262px] top-[146px] h-[112px] w-[196px] motion-safe:animate-pop motion-safe:[animation-delay:150ms]" aria-hidden>
+            <ThoughtCloud />
+            <p className="absolute inset-x-[30px] top-[30px] text-center font-body text-[12.5px] font-extrabold leading-snug text-town-ink">{BROKE_LINE}</p>
+          </div>
+          <Pill tone="orange" className="absolute left-[322px] top-[262px] h-[30px] min-w-[84px] text-[14px] font-extrabold" onClick={onBrokeSeen}>Okay</Pill>
         </>
       )}
 

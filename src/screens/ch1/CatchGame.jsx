@@ -30,7 +30,7 @@ function StatPill({ tone, children }) {
  * 1-4: catch the Needs on the shopping list, dodge the Wants.
  * The world lives in a ref and is stepped by requestAnimationFrame; React re-renders once per frame.
  */
-export default function CatchGame({ budget, onFinish, onExit }) {
+export default function CatchGame({ budget, onFinish, onExit, hold: held = false }) {
   const world = useRef(null);
   if (!world.current) {
     world.current = { items: [], pops: [], cartX: (W - CART_W) / 2, dir: 0, time: T.seconds, spawnIn: 1, shinyIn: 4, lastX: -999, nextId: 1, ended: false };
@@ -41,7 +41,7 @@ export default function CatchGame({ budget, onFinish, onExit }) {
   hudRef.current = hud;
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
-  pausedRef.current = paused;
+  pausedRef.current = paused || held; // `hold`: the clock waits while the "Before you start" guide is open
   const [announce, setAnnounce] = useState('');
   const areaRef = useRef(null);
   const finishRef = useRef(onFinish);

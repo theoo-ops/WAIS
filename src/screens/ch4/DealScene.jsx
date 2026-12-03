@@ -184,7 +184,7 @@ function EndCard({ onReplay, onContinue }) {
 
 /* ---------- Scene ---------- */
 
-export default function DealScene({ player, onDone }) {
+export default function DealScene({ player, name = 'Player', onDone }) {
   const kind = player === 'girl' ? 'girl' : 'boy';
   const [beat, setBeat] = useState(0);
   const [choice, setChoice] = useState(null); // 'A' | 'B'
@@ -206,12 +206,12 @@ export default function DealScene({ player, onDone }) {
 
   const allFound = found.length === FLAG_KEYS.length;
   const script = [
-    { speaker: 'You', text: DEAL_LINES.temptation, you: FACE.excited },
-    { speaker: 'You', text: DEAL_LINES.salePage, you: FACE.thinking },
+    { speaker: name, text: DEAL_LINES.temptation, you: FACE.excited },
+    { speaker: name, text: DEAL_LINES.salePage, you: FACE.thinking },
     { speaker: 'Ate Bea', text: choice === 'A' ? DEAL_LINES.stepInA : DEAL_LINES.stepInB, you: choice === 'A' ? FACE.surprised : FACE.happy, bea: choice === 'A' ? 'surprised' : 'happy', pose: 'wave' },
     { speaker: 'Ate Bea', text: msg, you: face, bea: allFound ? 'happy' : 'smile' },
     { speaker: 'Ate Bea', text: DEAL_LINES.recap, you: FACE.happy, bea: 'happy' },
-    { speaker: 'You', text: DEAL_LINES.decision, you: FACE.determined, bea: 'smile' },
+    { speaker: name, text: DEAL_LINES.decision, you: FACE.determined, bea: 'smile' },
     { speaker: 'Ate Bea', text: DEAL_LINES.handoff, you: FACE.happy, bea: 'happy', pose: 'wave' },
   ][beat];
   const typer = useTypewriter(script.text);
