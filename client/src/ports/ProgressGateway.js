@@ -36,5 +36,3 @@ export class GatewayError extends Error {
 
   get retryable() { return this.kind !== 'rejected'; }
 }
-
-export const GATEWAY_METHODS = ['createPlayer', 'importLegacySave', 'startSession', 'getProgress', 'submitResult', 'dismissBrokeEvent', 'getFinalStats', 'markSeen'];
