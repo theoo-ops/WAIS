@@ -1,157 +1,219 @@
 import { useEffect, useState } from 'react';
-import { DEDUCTIONS, GROSS, HINTS, NET, QUIZ, ZONES, peso } from '../../data/chapter6.js';
-import { Icon } from '../../components/town.jsx';
+import {
+  CONTRIBUTION_TABLE,
+  DEDUCTIONS,
+  GROSS,
+  NET,
+  PAYDAY_QUESTIONS,
+  PAYSLIP_SECONDS,
+  QUIZ,
+  peso,
+} from '../../data/chapter6.js';
 import { BankPanel } from '../ch5/Panel.jsx';
 
+const mmss = (s) => `00:${String(Math.max(0, s)).padStart(2, '0')}`;
+
 /**
- * 6-4: match each payslip deduction to what it pays for (drag it, or tap it then tap a box), then answer the
- * take-home-pay quiz. Wrong answers count as mistakes for the star rating.
+ * 6-4: Read the PH contribution table under a timer, pick the matching deduction amounts for each salary,
+ * then choose the final take-home (Net) pay. Wrong picks (or running out of time) add to mistakes.
  */
-export default function Payslip({ wallet, onDone, onExit }) {
-  const [held, setHeld] = useState(null); // deduction id being moved
-  const [placed, setPlaced] = useState({}); // zone id -> deduction id
-  const [quiz, setQuiz] = useState(null); // picked value
+export default function Payslip({ wallet, onDone, onExit, hold = false }) {
+  const [step, setStep] = useState(0); // 0..3 = table questions, 4 = final net-pay quiz
+  const [secs, setSecs] = useState(PAYSLIP_SECONDS);
+  const [timedOut, setTimedOut] = useState(false);
   const [mistakes, setMistakes] = useState(0);
+  const [picked, setPicked] = useState(null);
   const [msg, setMsg] = useState(null); // { text, good, key }
   const [shake, setShake] = useState(null);
+  const [done, setDone] = useState(false);
 
-  const done = Object.keys(placed).length === ZONES.length && quiz === NET;
-  const isPlaced = (id) => Object.values(placed).includes(id);
+  const isQuiz = step >= PAYDAY_QUESTIONS.length;
+  const q = PAYDAY_QUESTIONS[step];
 
+  // Countdown timer (pauses while "Before you start" is open or once finished)
   useEffect(() => {
-    if (!done) return undefined;
-    setMsg({ text: 'Great job! Now you know where your pay goes.', good: true, key: Date.now() });
-    const t = setTimeout(() => onDone({ mistakes }), 1100);
-    return () => clearTimeout(t);
-  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (hold || done || timedOut) return undefined;
+    const id = setInterval(() => {
+      setSecs((s) => {
+        if (s <= 1) {
+          setTimedOut(true);
+          setMistakes((m) => m + 1);
+          setMsg({ text: "Time's up! Finish the remaining questions to complete.", good: false, key: Date.now() });
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [hold, done, timedOut]);
 
-  function place(id, zoneId) {
-    setHeld(null);
-    if (!id || placed[zoneId]) return;
-    const d = DEDUCTIONS.find((x) => x.id === id);
-    if (d.zone === zoneId) {
-      setPlaced((p) => ({ ...p, [zoneId]: id }));
-      setMsg({ text: `Yes! ${HINTS[id]}`, good: true, key: Date.now() });
+  function pickAmount(val) {
+    if (done || picked === q.answer) return;
+    setPicked(val);
+    if (val === q.answer) {
+      setMsg({ text: `Correct! ${peso(val)} goes to ${q.purpose.toLowerCase()}.`, good: true, key: Date.now() });
+      setTimeout(() => {
+        setPicked(null);
+        setStep((s) => s + 1);
+      }, 650);
     } else {
       setMistakes((m) => m + 1);
-      setShake(zoneId);
-      setTimeout(() => setShake(null), 420);
-      setMsg({ text: `Not quite. ${HINTS[id]}`, good: false, key: Date.now() });
+      setShake(val);
+      setTimeout(() => setShake(null), 400);
+      setMsg({ text: `Not quite! Check the ${peso(q.salary)} row under ${q.label}.`, good: false, key: Date.now() });
     }
   }
 
-  function answer(value) {
-    if (quiz === NET) return;
-    const q = QUIZ.find((x) => x.value === value);
-    if (value === NET) {
-      setQuiz(value);
+  function pickNet(val) {
+    if (done) return;
+    setPicked(val);
+    const opt = QUIZ.find((x) => x.value === val);
+    if (val === NET) {
+      setDone(true);
       setMsg({ text: `Right! ${peso(NET)} is your take-home pay.`, good: true, key: Date.now() });
+      setTimeout(() => onDone({ mistakes }), 1000);
     } else {
       setMistakes((m) => m + 1);
-      setQuiz(value);
-      setMsg({ text: `Not quite. ${q.why}`, good: false, key: Date.now() });
+      setShake(val);
+      setTimeout(() => setShake(null), 400);
+      setMsg({ text: `Not quite. ${opt.why}`, good: false, key: Date.now() });
     }
   }
 
   return (
-    <BankPanel label="Chapter 6 · Payslip" ariaLabel="Chapter 6, payslip" wallet={wallet} onExit={onExit} sky>
+    <BankPanel label="Chapter 6 · Payslip & Taxes" ariaLabel="Chapter 6, payslip and contribution table" wallet={wallet} onExit={onExit} sky>
       {msg && (
         <p key={msg.key} role="status" className={`absolute inset-x-0 -top-[54px] z-20 mx-auto w-fit whitespace-nowrap rounded-full border-2 px-5 py-1.5 font-display text-[15px] font-bold text-town-ink shadow-card motion-safe:animate-pop ${msg.good ? 'border-town-status-green bg-[#DDF3E3]' : 'border-vn-alert bg-town-pink-tint'}`}>
           {msg.text}
         </p>
       )}
-      <div className="flex h-full gap-4">
-        {/* payslip */}
-        <div className="flex w-[410px] shrink-0 flex-col rounded-2xl border-2 border-town-teal bg-white p-2.5">
+
+      {/* Top status bar */}
+      <div className="flex items-center gap-3">
+        <span className={`rounded-full border-2 px-4 py-1 font-display text-[14px] font-extrabold ${secs <= 10 ? 'border-vn-alert bg-town-pink-tint text-[#B3262B]' : 'border-town-teal bg-town-mint text-town-ink'}`}>
+          Timer: {mmss(secs)}
+        </span>
+        <span className="rounded-full border-2 border-town-teal bg-white px-4 py-1 font-display text-[14px] font-extrabold text-town-ink">
+          Question {Math.min(step + 1, PAYDAY_QUESTIONS.length + 1)} of {PAYDAY_QUESTIONS.length + 1}
+        </span>
+        <span className="ml-auto rounded-full border-2 border-[#EBCB72] bg-town-butter px-4 py-1 font-display text-[14px] font-extrabold text-town-ink">
+          Mistakes: {mistakes}
+        </span>
+      </div>
+
+      <div className="flex flex-1 gap-4 overflow-hidden">
+        {/* Left: PH Contribution Table */}
+        <div className="flex w-[440px] shrink-0 flex-col rounded-2xl border-2 border-town-teal bg-white p-3">
           <p className="flex h-[28px] items-center justify-between rounded-lg bg-[#4E9F6B] px-3 font-body text-[11px] font-extrabold uppercase tracking-wide text-white">
-            <span>Payslip</span><span className="normal-case tracking-normal">Month 1</span>
+            <span>PH Contribution Table</span>
+            <span className="normal-case tracking-normal">Reference</span>
           </p>
-          <ul className="mt-2 space-y-1.5" aria-label="Payslip lines">
-            <li className="flex h-[30px] items-center justify-between rounded-lg border-2 border-[#E3E6EC] px-3 font-body text-[13px] font-extrabold text-town-ink">
-              <span>Gross pay</span><span>{peso(GROSS)}</span>
-            </li>
-            {DEDUCTIONS.map((d) => {
-              const used = isPlaced(d.id);
-              const active = held === d.id;
-              return (
-                <li key={d.id}>
-                  <button
-                    type="button"
-                    draggable={!used}
-                    disabled={used}
-                    onDragStart={(e) => { e.dataTransfer.setData('text/plain', d.id); setHeld(d.id); }}
-                    onDragEnd={() => setHeld(null)}
-                    onClick={() => setHeld(active ? null : d.id)}
-                    aria-pressed={active}
-                    aria-label={`${d.label}, minus ${peso(d.amount)}${used ? ', matched' : active ? ', selected: now pick a box' : ', select to match'}`}
-                    className={`flex h-[30px] w-full items-center gap-2 rounded-lg border-2 px-2 text-left font-body text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-town-ink ${
-                      used ? 'cursor-default border-[#E3E6EC] bg-[#F4F6F8] text-town-muted' : active ? 'cursor-grabbing border-town-teal bg-town-teal-tint text-town-ink' : 'cursor-grab border-[#E3E6EC] bg-white text-town-ink hover:border-town-teal'
-                    }`}
-                  >
-                    <Icon.grip className="h-4 w-4 shrink-0 text-town-muted" />
-                    <span className="flex-1">{d.label}{used && ' ✓'}</span>
-                    <span className="text-town-muted">−{peso(d.amount)}</span>
-                  </button>
-                </li>
-              );
-            })}
-            <li className="flex h-[30px] items-center justify-between rounded-lg border-2 border-town-teal bg-town-teal-tint px-3 font-body text-[13px] font-extrabold text-town-ink">
-              <span>Net pay</span><span>{peso(NET)}</span>
-            </li>
-          </ul>
-          <p className="mt-auto text-center font-body text-[11px] font-extrabold text-[#3E9F8E]">Drag each deduction to its purpose</p>
+
+          <table className="mt-2.5 w-full border-collapse text-center font-body text-[12px]">
+            <thead>
+              <tr className="border-b-2 border-town-teal/40 text-town-muted">
+                <th className="py-1.5 text-left font-extrabold">Salary</th>
+                <th className="py-1.5 font-extrabold">SSS</th>
+                <th className="py-1.5 font-extrabold">PhilHealth</th>
+                <th className="py-1.5 font-extrabold">Pag-IBIG</th>
+                <th className="py-1.5 font-extrabold">Tax</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CONTRIBUTION_TABLE.map((row) => (
+                <tr key={row.salary} className="border-b border-[#E3E6EC] font-bold text-town-ink last:border-none">
+                  <td className="py-2.5 text-left font-extrabold">{peso(row.salary)}</td>
+                  <td className="py-2.5">{peso(row.sss)}</td>
+                  <td className="py-2.5">{peso(row.philhealth)}</td>
+                  <td className="py-2.5">{peso(row.pagibig)}</td>
+                  <td className="py-2.5">{peso(row.tax)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <p className="mt-auto rounded-xl bg-town-mint px-3 py-1.5 text-center font-body text-[11px] font-extrabold text-town-ink">
+            Tip: Pag-IBIG employee share caps at ₱200!
+          </p>
         </div>
 
-        {/* purposes + quiz */}
-        <div className="flex flex-1 flex-col gap-3">
-          <ul className="grid grid-cols-2 gap-2.5" aria-label="What each deduction pays for">
-            {ZONES.map((z) => {
-              const got = placed[z.id] && DEDUCTIONS.find((d) => d.id === placed[z.id]);
-              return (
-                <li key={z.id}>
-                  <button
-                    type="button"
-                    onClick={() => place(held, z.id)}
-                    onDragOver={(e) => { if (!got) e.preventDefault(); }}
-                    onDrop={(e) => { e.preventDefault(); place(e.dataTransfer.getData('text/plain'), z.id); }}
-                    disabled={Boolean(got)}
-                    aria-label={`${z.label}${got ? `: ${got.label}` : held ? ', drop here' : ''}`}
-                    className={`flex h-[74px] w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 bg-town-mint px-2 font-body transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-1 focus-visible:outline-town-ink ${
-                      got ? 'border-town-teal' : held ? 'border-dashed border-town-teal bg-town-teal-tint' : 'border-town-teal'
-                    } ${shake === z.id ? 'motion-safe:animate-shake' : ''}`}
-                  >
-                    <span className="text-[12px] font-extrabold text-town-ink">{z.label}</span>
-                    {got
-                      ? <span className="rounded-full bg-town-teal px-3 py-0.5 text-[11px] font-extrabold text-white motion-safe:animate-pop">{got.label} ✓</span>
-                      : <span className="text-[11px] font-bold text-town-muted">Drop here</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+        {/* Right: Active question or final Net Pay quiz */}
+        <div className="flex flex-1 flex-col justify-between rounded-2xl border-2 border-[#F2D38A] bg-vn-box p-4">
+          {!isQuiz ? (
+            <>
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-town-teal px-3 py-0.5 font-body text-[11px] font-extrabold uppercase text-white">
+                    {q.label}
+                  </span>
+                  <span className="font-body text-[11.5px] font-extrabold text-town-muted">
+                    Pays for: {q.purpose}
+                  </span>
+                </div>
+                <p className="mt-3 font-display text-[20px] font-extrabold leading-snug text-town-ink">
+                  Your monthly salary is {peso(q.salary)}.
+                </p>
+                <p className="mt-1 font-body text-[14px] font-bold text-town-muted">
+                  How much is your <strong className="text-town-ink">{q.label}</strong> contribution?
+                </p>
+              </div>
 
-          <div className="mt-auto rounded-2xl border-2 border-[#F2D38A] bg-vn-box px-4 pb-3.5 pt-2.5">
-            <p className="font-body text-[12.5px] font-extrabold text-town-ink">Quiz: Which is your take-home pay?</p>
-            <div className="mt-2.5 grid grid-cols-3 gap-3">
-              {QUIZ.map((q) => {
-                const picked = quiz === q.value;
-                const right = q.value === NET;
-                return (
-                  <button
-                    key={q.value}
-                    type="button"
-                    onClick={() => answer(q.value)}
-                    aria-pressed={picked}
-                    className={`h-[38px] rounded-full border-2 font-body text-[14px] font-extrabold text-town-ink transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${
-                      picked && right ? 'border-town-status-green bg-[#DDF3E3]' : picked ? 'border-vn-alert bg-town-pink-tint' : 'border-town-teal bg-town-mint'
-                    }`}
-                  >
-                    {peso(q.value)}{picked && (right ? ' ✓' : ' ✗')}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+              <div className="grid grid-cols-2 gap-3">
+                {q.choices.map((val) => {
+                  const active = picked === val;
+                  const right = val === q.answer;
+                  return (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => pickAmount(val)}
+                      className={`h-[48px] rounded-2xl border-2 font-display text-[19px] font-extrabold text-town-ink transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${
+                        active && right ? 'border-town-status-green bg-[#DDF3E3]' : active ? 'border-vn-alert bg-town-pink-tint' : 'border-town-teal bg-white hover:bg-town-mint'
+                      } ${shake === val ? 'motion-safe:animate-shake' : ''}`}
+                    >
+                      {peso(val)}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <span className="rounded-full bg-[#4E9F6B] px-3 py-0.5 font-body text-[11px] font-extrabold uppercase text-white">
+                  Final Question · Month 1 Payslip
+                </span>
+                <div className="mt-2 rounded-xl border-2 border-town-teal bg-white px-3 py-2 font-body text-[12px] font-bold text-town-ink">
+                  <div className="flex justify-between font-extrabold"><span>Gross pay</span><span>{peso(GROSS)}</span></div>
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-town-muted">
+                    {DEDUCTIONS.map((d) => <span key={d.id}>{d.label}: −{peso(d.amount)}</span>)}
+                  </div>
+                </div>
+                <p className="mt-2.5 font-display text-[17px] font-extrabold text-town-ink">
+                  Which is your take-home (Net) pay?
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                {QUIZ.map((opt) => {
+                  const active = picked === opt.value;
+                  const right = opt.value === NET;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => pickNet(opt.value)}
+                      className={`h-[44px] rounded-full border-2 font-display text-[16px] font-extrabold text-town-ink transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${
+                        active && right ? 'border-town-status-green bg-[#DDF3E3]' : active ? 'border-vn-alert bg-town-pink-tint' : 'border-town-teal bg-town-mint'
+                      } ${shake === opt.value ? 'motion-safe:animate-shake' : ''}`}
+                    >
+                      {peso(opt.value)}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </BankPanel>

@@ -330,7 +330,7 @@ export default function App() {
         <HowToPlay {...PAYSLIP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('payslip')} />
       </EdgeScene>
     ),
-    payslip: <BeforeStart key={round} rules={PAYSLIP_RULES}>{() => <Payslip key={round} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />}</BeforeStart>,
+    payslip: <BeforeStart key={round} rules={PAYSLIP_RULES}>{(ready) => <Payslip key={round} hold={!ready} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />}</BeforeStart>,
     bankIntro: <BankScene kind="welcome" text={WELCOME_LINE} onDone={() => setScreen('bankHowto')} />,
     bankHowto: (
       <EdgeScene plain>
