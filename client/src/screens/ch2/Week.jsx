@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ENVELOPES, ENV_BY_ID, WEEK, weekOptions } from '../../data/chapter2.js';
 import { BagButton, CountTo, Icon, Pill, TownCard } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 
 /** Options for a day, with a free fallback if nothing on the list is affordable (the rule itself is weekOptions in @wais/core). */
 function optionsFor(ev, bal) {
@@ -25,6 +26,7 @@ export default function Week({ start, onFinish, onExit }) {
   const total = Object.values(bal).reduce((a, b) => a + b, 0);
   const options = optionsFor(ev, bal);
   const EventIcon = Icon[ev.icon];
+  const play = useSound();
 
   function choose(opt) {
     if (busy || !opt.ok) return;
@@ -33,6 +35,7 @@ export default function Week({ start, onFinish, onExit }) {
     if (opt.from && ev.cost) {
       next = { ...bal, [opt.from]: bal[opt.from] - ev.cost };
       setBal(next);
+      play('coin');
       setFloats((f) => [...f, { id: Date.now(), env: opt.from, text: `-₱${ev.cost}` }]);
       setAnnounce(`Paid ₱${ev.cost} from ${ENV_BY_ID[opt.from].label}. ${ENV_BY_ID[opt.from].label} has ₱${next[opt.from]} left. Total ₱${total - ev.cost}.`);
     } else if (!ev.last) {
@@ -91,6 +94,7 @@ export default function Week({ start, onFinish, onExit }) {
               <button
                 type="button"
                 disabled={!o.ok || busy}
+                data-own-sound={o.from && ev.cost ? true : undefined} // paying makes a coin sound instead of the press pop
                 onClick={() => choose(o)}
                 className="flex h-[54px] w-full flex-col items-center justify-center rounded-xl bg-town-teal text-white shadow-btn transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-btn-press focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:translate-y-0 motion-reduce:transition-none"
                 aria-describedby={o.ok ? undefined : `why-${o.from}`}

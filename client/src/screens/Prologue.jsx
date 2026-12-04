@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useBuzz } from '../audio/SoundContext.jsx';
 import { GOALS, PROLOGUE } from '../data/game.js';
 import { AteBea, Avatar } from '../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../components/vn.jsx';
@@ -350,6 +351,7 @@ function Money() {
 }
 
 function Phone() {
+  useBuzz({ periodMs: 1600, durationSec: 0.6 }); // in step with animate-buzz (1.6 s, shakes for the first 0.64 s)
   return (
     <div className="absolute left-[520px] top-[100px] h-[245px] w-[210px]">
       <span aria-hidden className="absolute left-0 top-[92px] h-[44px] w-[16px] -rotate-12 rounded-md bg-vn-alert motion-safe:animate-pulse" />

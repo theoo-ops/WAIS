@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { GOALS, WEEKLY, WEEKS } from '../../data/chapter5.js';
 import { Icon, Pill } from '../../components/town.jsx';
 import { BankPanel, CarlaTip, Chip, StatRow } from './Panel.jsx';
@@ -22,10 +23,16 @@ export default function Saving({ wallet, onDone, onExit }) {
   const target = goal?.target ?? 0;
   const planning = phase === 'plan';
 
+  const play = useSound();
   useEffect(() => {
     if (phase !== 'running') return undefined;
-    if (weeksDone === WEEKS) { setPhase(saved >= target ? 'done' : 'short'); return undefined; }
-    const t = setTimeout(() => { setWeeksDone((w) => w + 1); setSaved((s) => s + weekly); }, reduceMotion() ? 0 : 650);
+    if (weeksDone === WEEKS) {
+      const reached = saved >= target;
+      play(reached ? 'good' : 'bad');
+      setPhase(reached ? 'done' : 'short');
+      return undefined;
+    }
+    const t = setTimeout(() => { play('coin'); setWeeksDone((w) => w + 1); setSaved((s) => s + weekly); }, reduceMotion() ? 0 : 650);
     return () => clearTimeout(t);
   }, [phase, weeksDone, saved, target, weekly]);
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { MAP_TIP, PLACES, PLACE_NOTES } from '../../data/chapter1.js';
 import { mapDone, playerName } from '../../data/finale.js';
 
@@ -679,6 +680,7 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
   const [toast, setToast] = useState(null);
   const [shaking, setShaking] = useState(null);
   const [unlocking, setUnlocking] = useState(null); // { id, phase: 'start' | 'saturate' }
+  const play = useSound();
   const [still] = useState(reduceMotion);
   const statuses = Object.fromEntries(PLACES.map((p) => [p.id, statusOf(p.id, game)]));
   const current = PLACES.find((p) => statuses[p.id] === 'current');
@@ -696,6 +698,7 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
     const p = PLACES.find((x) => x.id === celebrate);
     if (!p) return undefined;
     setUnlocking({ id: p.id, phase: 'start' });
+    play('unlock');
     setToast({ text: `${p.label} unlocked!`, key: Date.now() });
     const t1 = setTimeout(() => setUnlocking({ id: p.id, phase: 'saturate' }), 350);
     const t2 = setTimeout(() => { setUnlocking(null); onCelebrated?.(); }, 1300);
