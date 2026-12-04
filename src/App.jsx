@@ -135,6 +135,7 @@ export default function App() {
     }));
     setResult({
       retry: 'catch',
+      retryOnly: stars ===0,
       unlockId: allNeeds ? 'home' : null,
       title: allNeeds ? 'Task Completed!' : "Time's Up!",
       stars, xpGain, wallet, badge, unlocked,
