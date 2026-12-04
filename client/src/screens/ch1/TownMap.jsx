@@ -758,13 +758,16 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
       {showGuide && (
         <>
           <div className="pointer-events-none absolute left-[-15px] top-[281px] motion-safe:animate-idle" aria-hidden><AteBea mood={allDone ? 'happy' : 'smile'} className="h-[260px]" /></div>
-          <p className="absolute left-[115px] top-[270px] w-[154px] rounded-2xl border-2 bg-white px-3 py-2 font-body text-[12px] font-extrabold leading-snug text-town-ink shadow-[0_6px_14px_rgba(31,42,68,.15)]" style={{ borderColor: NAVY }}>
-            {allDone ? mapDone(playerName(game.player)) : MAP_TIP}
-            <span aria-hidden className="absolute -left-[9px] bottom-3 h-4 w-4 rotate-45 border-b-2 border-l-2 bg-white" style={{ borderColor: NAVY }} />
-          </p>
-          {allDone && onFinale && (
-            <Pill tone="orange" className="absolute left-[146px] top-[336px] h-[34px] min-w-[96px] text-[16px] font-extrabold" onClick={onFinale}>Next</Pill>
-          )}
+          {/* the tip and its Next button share a column, so a longer name pushes the button down instead of under the bubble */}
+          <div className="absolute left-[115px] top-[270px] flex w-[154px] flex-col items-start">
+            <p className="relative w-full rounded-2xl border-2 bg-white px-3 py-2 font-body text-[12px] font-extrabold leading-snug text-town-ink shadow-[0_6px_14px_rgba(31,42,68,.15)] [overflow-wrap:anywhere]" style={{ borderColor: NAVY }}>
+              {allDone ? mapDone(playerName(game.player)) : MAP_TIP}
+              <span aria-hidden className="absolute -left-[9px] bottom-3 h-4 w-4 rotate-45 border-b-2 border-l-2 bg-white" style={{ borderColor: NAVY }} />
+            </p>
+            {allDone && onFinale && (
+              <Pill tone="orange" className="ml-[31px] mt-[13px] h-[34px] min-w-[96px] text-[16px] font-extrabold" onClick={onFinale}>Next</Pill>
+            )}
+          </div>
         </>
       )}
 

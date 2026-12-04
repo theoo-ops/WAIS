@@ -169,7 +169,7 @@ export default function App({ store, initialScreen = 'start' }) {
   return (
     <Stage>
       <div key={screen} className="absolute inset-0 motion-safe:animate-fade">{screens[screen]}</div>
-      <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
+      <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} placement={screen === 'map' ? 'top' : 'bottom'} />
     </Stage>
   );
 }

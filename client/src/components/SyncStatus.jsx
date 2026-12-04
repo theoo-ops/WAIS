@@ -6,11 +6,11 @@ const SAVED_FOR_MS = 1400;
 const ERROR_FOR_MS = 5000;
 
 /**
- * The small save-state pill in the stage's bottom-left corner. Hidden while everything is fine; shows
+ * The small save-state pill: bottom-left on most screens, top-center on the map (whose corners hold labels). Hidden while everything is fine; shows
  * "Saving…" only for slow saves, a brief "Saved", the offline state with a Retry button, or a refused save.
  * sync = { status: 'idle' | 'saving' | 'saved' | 'offline' | 'error', message }
  */
-export default function SyncStatus({ sync, pending = 0, onRetry }) {
+export default function SyncStatus({ sync, pending = 0, onRetry, placement = 'bottom' }) {
   const [shown, setShown] = useState(null);
 
   useEffect(() => {
@@ -38,8 +38,10 @@ export default function SyncStatus({ sync, pending = 0, onRetry }) {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-none absolute bottom-3 left-3 z-50 flex items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity ${
-        visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-1 scale-95 opacity-0 duration-150 motion-reduce:translate-y-0 motion-reduce:scale-100'
+      className={`pointer-events-none absolute z-50 flex items-center gap-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity ${
+        placement === 'top' ? 'left-1/2 top-3 -translate-x-1/2' : 'bottom-3 left-3'
+      } ${
+        visible ? 'translate-y-0 scale-100 opacity-100' : `${placement === 'top' ? '-translate-y-1' : 'translate-y-1'} scale-95 opacity-0 duration-150 motion-reduce:translate-y-0 motion-reduce:scale-100`
       }`}
     >
       <span className={`flex h-[30px] items-center gap-2 rounded-full border-2 px-3.5 pt-0.5 font-display text-[13px] font-bold leading-none text-town-ink shadow-card ${tone}`}>

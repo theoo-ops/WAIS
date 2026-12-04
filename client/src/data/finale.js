@@ -8,7 +8,9 @@ export const FINALE_TITLE = 'Finale: The Final Scam';
 export const CELEBRATE_TITLE = 'Finale: Brightville Celebrates';
 /** Lines that mention the player take their saved name (falls back to "Player" if none was entered). */
 export const playerName = (player) => player?.name?.trim() || 'Player';
-export const mapDone = (name) => `Congrats, ${name}! You're all done now`;
+/** The name isolated inside a sentence (U+2068 / U+2069), so a right-to-left name cannot reorder the words around it. */
+const isolate = (name) => `⁨${name}⁩`;
+export const mapDone = (name) => `Congrats, ${isolate(name)}! You're all done now`;
 
 export const SMS = 'Suspicious login detected. Send your OTP to secure your savings.';
 export const SENDER = '+63 912 000 1111';
@@ -40,4 +42,4 @@ export const BEATS = [
     text: 'Reported! I sent your screenshots to the bank. Mr. Phish is exposed, thanks to you.' },
 ];
 
-export const celebrateLine = (name) => `You did it, ${name}! You survived the month, built your savings, and didn't get scammed. Brightville is proud of you.`;
+export const celebrateLine = (name) => `You did it, ${isolate(name)}! You survived the month, built your savings, and didn't get scammed. Brightville is proud of you.`;
