@@ -1,7 +1,9 @@
 import { createContainer } from './config/container.js';
+import { loadDotEnv } from './config/dotenv.js';
 import { loadConfig } from './config/env.js';
 
 async function main() {
+  loadDotEnv();
   const config = loadConfig();
   const { app, close } = await createContainer(config);
   const server = app.listen(config.port, () => {
