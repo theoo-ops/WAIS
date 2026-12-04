@@ -63,6 +63,13 @@ module.exports = {
       to: { path: '^client/src/(screens|components|store|App\.jsx)' },
     },
     {
+      name: 'no-unresolvable',
+      comment: 'Every import must resolve, so the rules above see where it really points.',
+      severity: 'error',
+      from: {},
+      to: { couldNotResolve: true },
+    },
+    {
       name: 'no-circular',
       severity: 'error',
       from: {},
@@ -71,7 +78,8 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: '(node_modules|dist|\.test\.js$)' },
+    // node_modules must stay IN the graph (only not followed), or imports of npm packages are invisible to the rules
+    exclude: { path: '(^|/)dist/|[.]test[.]js$' },
     enhancedResolveOptions: { exportsFields: ['exports'], conditionNames: ['import', 'default'], extensions: ['.js', '.jsx'] },
     combinedDependencies: true,
   },

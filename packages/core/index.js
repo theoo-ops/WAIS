@@ -1,2 +1,3 @@
-/* @wais/core public API: the domain (rules, GameProgress, errors) and, from Phase 3, the application layer. */
+/* @wais/core public API: the domain (rules, GameProgress, errors) and the application layer (ports, use cases). */
 export * from './domain/index.js';
+export * from './application/index.js';
