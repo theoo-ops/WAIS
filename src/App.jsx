@@ -322,7 +322,7 @@ export default function App() {
       </EdgeScene>
     ),
     shops: <BeforeStart rules={SHOP_RULES}>{() => <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
-    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} name={playerName(game.player)} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
+    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} name={playerName(game.player)} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onWalkAway={() => setScreen('shops')} onExit={() => setScreen('map')} />,
     scammed: <RoomStory beats={SCAMMED_BEATS} label="Your room, the seller vanished" onDone={finishScammed} />,
     office: <Office text={OFFICE_LINE} onDone={() => setScreen('payslipHowto')} />,
     payslipHowto: (
