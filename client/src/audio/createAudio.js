@@ -1,6 +1,7 @@
 /*
- * Background music and its settings. Plays the original loop in song.js with the Web Audio API (no audio files),
- * and keeps { musicOn, musicVolume } in localStorage. A tiny external store, like the game store:
+ * Game audio and its settings: the background music (the original loop in song.js) and the button-press sound,
+ * both synthesized with the Web Audio API (no audio files). Keeps { musicOn, musicVolume, sfxOn, sfxVolume } in
+ * localStorage. A tiny external store, like the game store:
  * subscribe / getState for React's useSyncExternalStore.
  *
  * Browsers block sound until the player interacts, so nothing plays before unlock() (main.jsx calls it on the
@@ -9,7 +10,10 @@
 import { CHORDS, MELODY, STEPS_PER_BAR, TEMPO_BPM, TOTAL_STEPS, midiToHz, noteLength } from './song.js';
 
 export const SETTINGS_KEY = 'wais-settings-v1';
-export const DEFAULT_SETTINGS = Object.freeze({ musicOn: true, musicVolume: 0.5 });
+export const DEFAULT_SETTINGS = Object.freeze({ musicOn: true, musicVolume: 0.5, sfxOn: true, sfxVolume: 0.5 });
+const SAVED = Object.keys(DEFAULT_SETTINGS);
+/** Presses closer together than this make one sound (rapid taps, or pointerdown plus a synthetic click). */
+const PRESS_GAP_SEC = 0.04;
 
 const STEP_SEC = 60 / TEMPO_BPM / 2; // one eighth note
 const LOOKAHEAD_SEC = 0.15;
@@ -25,7 +29,7 @@ export const volumeToGain = (v) => clamp01(v) ** 2 * 0.6;
  * @param {{ storage?: Storage, createContext?: () => AudioContext | null, setTimer?: typeof setInterval,
  *           clearTimer?: typeof clearInterval }} [deps]
  */
-export function createMusic({
+export function createAudio({
   storage = globalThis.localStorage,
   createContext = () => {
     const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -37,14 +41,21 @@ export function createMusic({
   const read = () => {
     try {
       const s = JSON.parse(storage.getItem(SETTINGS_KEY));
-      return { musicOn: typeof s?.musicOn === 'boolean' ? s.musicOn : DEFAULT_SETTINGS.musicOn, musicVolume: s && 'musicVolume' in s ? clamp01(s.musicVolume) : DEFAULT_SETTINGS.musicVolume };
+      return {
+        musicOn: typeof s?.musicOn === 'boolean' ? s.musicOn : DEFAULT_SETTINGS.musicOn,
+        musicVolume: s && 'musicVolume' in s ? clamp01(s.musicVolume) : DEFAULT_SETTINGS.musicVolume,
+        sfxOn: typeof s?.sfxOn === 'boolean' ? s.sfxOn : DEFAULT_SETTINGS.sfxOn,
+        sfxVolume: s && 'sfxVolume' in s ? clamp01(s.sfxVolume) : DEFAULT_SETTINGS.sfxVolume,
+      };
     } catch { return { ...DEFAULT_SETTINGS }; }
   };
 
   let state = { ...read(), playing: false };
   const listeners = new Set();
   let ctx = null;
-  let master = null;
+  let master = null; // music output (fades with the music switch)
+  let sfx = null; // sound-effect output, separate so music off does not silence presses
+  let lastPress = -Infinity;
   let timer = null;
   let step = 0;
   let nextTime = 0;
@@ -52,7 +63,7 @@ export function createMusic({
 
   function set(patch) {
     state = { ...state, ...patch };
-    try { storage.setItem(SETTINGS_KEY, JSON.stringify({ musicOn: state.musicOn, musicVolume: state.musicVolume })); } catch { /* not saved, still works */ }
+    try { storage.setItem(SETTINGS_KEY, JSON.stringify(Object.fromEntries(SAVED.map((k) => [k, state[k]])))); } catch { /* not saved, still works */ }
     listeners.forEach((l) => l());
   }
 
@@ -139,6 +150,9 @@ export function createMusic({
         master = ctx.createGain();
         master.gain.value = 0;
         master.connect(ctx.destination);
+        sfx = ctx.createGain();
+        sfx.gain.value = 1;
+        sfx.connect(ctx.destination);
       }
       sync();
     },
@@ -151,6 +165,38 @@ export function createMusic({
     setVolume(v) {
       set({ musicVolume: clamp01(v) });
       if (timer !== null) master.gain.setTargetAtTime(volumeToGain(state.musicVolume), ctx.currentTime, 0.05);
+    },
+
+    setSfxOn(on) {
+      set({ sfxOn: Boolean(on) });
+    },
+
+    setSfxVolume(v) {
+      set({ sfxVolume: clamp01(v) });
+    },
+
+    /**
+     * The button-press sound: a soft, quick upward "pop" (about 90 ms). The pitch varies slightly each time so
+     * repeated taps do not sound mechanical. Silent until audio is unlocked, and when effects are off or at 0%.
+     */
+    press() {
+      if (!ctx || !state.sfxOn || state.sfxVolume === 0) return;
+      const t = ctx.currentTime;
+      if (t - lastPress < PRESS_GAP_SEC) return;
+      lastPress = t;
+      const pitch = 1 + (Math.random() - 0.5) * 0.06;
+      const level = volumeToGain(state.sfxVolume) * 1.2;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(540 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(820 * pitch, t + 0.05);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(level, t + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      osc.connect(env).connect(sfx);
+      osc.start(t);
+      osc.stop(t + 0.1);
     },
 
     /** The page was hidden or shown again. */

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_KEY, createMusic, volumeToGain } from '../src/audio/createMusic.js';
+import { DEFAULT_SETTINGS, SETTINGS_KEY, createAudio, volumeToGain } from '../src/audio/createAudio.js';
 import { BARS, CHORDS, MELODY, STEPS_PER_BAR, noteLength } from '../src/audio/song.js';
 import { memoryStorage } from './memoryStorage.js';
 
 /** Just enough of the Web Audio API to see what the music schedules. */
 function fakeAudio() {
-  const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() });
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() });
   const ctx = {
     currentTime: 0,
     destination: {},
@@ -26,7 +26,7 @@ function setup(seed = {}) {
   const ctx = fakeAudio();
   const timers = [];
   const createContext = vi.fn(() => ctx);
-  const music = createMusic({ storage, createContext, setTimer: (fn) => { timers.push(fn); return timers.length; }, clearTimer: vi.fn() });
+  const music = createAudio({ storage, createContext, setTimer: (fn) => { timers.push(fn); return timers.length; }, clearTimer: vi.fn() });
   return { music, ctx, storage, timers, createContext };
 }
 
@@ -44,13 +44,20 @@ describe('the song', () => {
 });
 
 describe('music settings', () => {
-  it('defaults to on at 50% and saves every change', () => {
+  it('defaults to music and press sounds on at 50%, and saves every change', () => {
     const { music, storage } = setup();
-    expect(music.getState()).toMatchObject(DEFAULT_SETTINGS);
+    expect(music.getState()).toMatchObject({ musicOn: true, musicVolume: 0.5, sfxOn: true, sfxVolume: 0.5 });
     music.setVolume(0.8);
     music.setMusicOn(false);
-    expect(JSON.parse(storage.getItem(SETTINGS_KEY))).toEqual({ musicOn: false, musicVolume: 0.8 });
-    expect(setup({ [SETTINGS_KEY]: storage.getItem(SETTINGS_KEY) }).music.getState()).toMatchObject({ musicOn: false, musicVolume: 0.8 });
+    music.setSfxVolume(0.3);
+    music.setSfxOn(false);
+    const saved = { musicOn: false, musicVolume: 0.8, sfxOn: false, sfxVolume: 0.3 };
+    expect(JSON.parse(storage.getItem(SETTINGS_KEY))).toEqual(saved);
+    expect(setup({ [SETTINGS_KEY]: storage.getItem(SETTINGS_KEY) }).music.getState()).toMatchObject(saved);
+  });
+  it('reads a save from before press sounds existed', () => {
+    const { music } = setup({ [SETTINGS_KEY]: JSON.stringify({ musicOn: false, musicVolume: 0.8 }) });
+    expect(music.getState()).toMatchObject({ musicOn: false, musicVolume: 0.8, sfxOn: true, sfxVolume: 0.5 });
   });
   it('clamps the volume and survives a corrupt save', () => {
     const { music } = setup({ [SETTINGS_KEY]: '{oops' });
@@ -104,9 +111,51 @@ describe('playback', () => {
     expect(music.getState().playing).toBe(true);
   });
   it('without Web Audio, settings still work and nothing throws', () => {
-    const music = createMusic({ storage: memoryStorage(), createContext: () => null });
+    const music = createAudio({ storage: memoryStorage(), createContext: () => null });
     music.unlock();
     music.setVolume(0.3);
     expect(music.getState()).toMatchObject({ playing: false, musicVolume: 0.3 });
+  });
+});
+
+describe('press sounds', () => {
+  const pressSetup = (settings) => {
+    const t = setup(settings ? { [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false, ...settings }) } : { [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
+    return t;
+  };
+  it('is silent before audio is unlocked', () => {
+    const { music, ctx } = pressSetup();
+    music.press();
+    expect(ctx.oscillators).toHaveLength(0);
+  });
+  it('plays one short pop per press, even with the music off', () => {
+    const { music, ctx } = pressSetup();
+    music.unlock();
+    music.press();
+    expect(ctx.oscillators).toHaveLength(1);
+    const [pop] = ctx.oscillators;
+    expect(pop.type).toBe('triangle');
+    expect(pop.stop).toHaveBeenCalledWith(expect.closeTo(0.1, 5));
+  });
+  it('merges presses closer than 40 ms (a tap and its synthetic click)', () => {
+    const { music, ctx } = pressSetup();
+    music.unlock();
+    music.press();
+    ctx.currentTime = 0.02;
+    music.press();
+    expect(ctx.oscillators).toHaveLength(1);
+    ctx.currentTime = 0.1;
+    music.press();
+    expect(ctx.oscillators).toHaveLength(2);
+  });
+  it('is silent when press sounds are off or at 0%', () => {
+    const off = pressSetup({ sfxOn: false });
+    off.music.unlock();
+    off.music.press();
+    expect(off.ctx.oscillators).toHaveLength(0);
+    const zero = pressSetup({ sfxVolume: 0 });
+    zero.music.unlock();
+    zero.music.press();
+    expect(zero.ctx.oscillators).toHaveLength(0);
   });
 });

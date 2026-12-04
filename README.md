@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 230 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 235 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -249,14 +249,19 @@ check runs client-side, and nothing typed is sent, logged or stored.
     `GET /final-stats`), so the screen is unchanged.
 19. The API runs migrations on start (`MIGRATE_ON_START=true`). Turn it off if you migrate separately.
 
-## Music and settings
+## Music, press sounds and settings
 
-The title screen and the map have a round music button that opens **Settings**: background music on/off and a
-volume slider. Choices are saved on the device (`localStorage` key `wais-settings-v1`). The music is an original
-16-bar loop (`client/src/audio/song.js`) played with the Web Audio API, so there are no audio files to license or
-download. Browsers allow sound only after the player interacts, so it starts on the first click or key press,
-and it pauses while the tab is hidden. To use a recorded track instead, replace the voices in
-`client/src/audio/createMusic.js`; the settings and UI stay the same.
+The title screen and the map have a round music button that opens **Settings**, with two rows: **Background
+music** and **Press sounds**, each with an on/off switch and a volume slider. Choices are saved on the device
+(`localStorage` key `wais-settings-v1`).
+
+Everything is synthesized with the Web Audio API (`client/src/audio/`), so there are no audio files to license or
+download. The music is an original 16-bar loop (`song.js`). Press sounds are a soft, short "pop" with a slight random
+pitch, played on pointer-down for every enabled button, switch and link from one delegated listener in
+`client/src/main.jsx`, and for Enter/Space on a focused button. Game keys (arrows, S/U, Escape) stay silent.
+Browsers allow sound only after the player interacts, so audio unlocks on the first click or key press (that press
+is heard too); the music pauses while the tab is hidden. To use recorded audio instead, replace the voices in
+`createAudio.js`; the settings and UI stay the same.
 
 ## /break-ui (dev only)
 

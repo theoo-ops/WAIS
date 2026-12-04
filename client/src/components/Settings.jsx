@@ -29,11 +29,49 @@ export function SettingsButton({ musicOn, onOpen, placement = 'corner' }) {
   );
 }
 
-/** Settings: background music on/off and its volume. Changes apply (and are saved) at once. */
-export function SettingsDialog({ musicOn, musicVolume, onMusicOn, onVolume, onClose }) {
+/** One sound channel: an on/off switch and its volume slider (greyed out while off). */
+function SoundRow({ label, on, volume, onToggle, onVolume, switchRef }) {
+  const id = useId();
+  const percent = Math.round(volume * 100);
+  return (
+    <section aria-labelledby={`${id}-label`} className="mt-4">
+      <div className="flex items-center justify-between">
+        <span id={`${id}-label`} className="font-display text-[17px] font-bold text-town-ink">{label}</span>
+        <button
+          ref={switchRef}
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby={`${id}-label`}
+          onClick={() => onToggle(!on)}
+          className={`relative h-[30px] w-[56px] shrink-0 rounded-full border-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink ${on ? 'border-town-teal bg-town-teal' : 'border-town-sidewalk bg-town-cream'}`}
+        >
+          <span aria-hidden className={`absolute left-0 top-[3px] h-[20px] w-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(31,42,68,.3)] transition-transform duration-150 ease-out motion-reduce:transition-none ${on ? 'translate-x-[28px]' : 'translate-x-[3px]'}`} />
+        </button>
+      </div>
+      <div className={`mt-1.5 flex items-center gap-3 transition-opacity duration-150 ${on ? '' : 'opacity-50'}`}>
+        <label htmlFor={`${id}-volume`} className="w-[58px] font-body text-[13px] font-extrabold text-town-muted">Volume</label>
+        <input
+          id={`${id}-volume`}
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={percent}
+          disabled={!on}
+          aria-valuetext={`${percent}%`}
+          onChange={(e) => onVolume(Number(e.target.value) / 100)}
+          className="h-2 flex-1 cursor-pointer accent-town-teal disabled:cursor-not-allowed"
+        />
+        <span className="w-[38px] text-right font-body text-[13px] font-extrabold tabular-nums text-town-muted" aria-hidden>{percent}%</span>
+      </div>
+    </section>
+  );
+}
+
+/** Settings: background music and button-press sounds, each with on/off and volume. Changes apply (and save) at once. */
+export function SettingsDialog({ musicOn, musicVolume, sfxOn, sfxVolume, onMusicOn, onVolume, onSfxOn, onSfxVolume, onClose }) {
   const first = useRef(null);
-  const volumeId = useId();
-  const percent = Math.round(musicVolume * 100);
 
   useEffect(() => { first.current?.focus(); }, []);
   useEffect(() => {
@@ -52,41 +90,8 @@ export function SettingsDialog({ musicOn, musicVolume, onMusicOn, onVolume, onCl
     >
       <TownCard className="flex w-[360px] flex-col px-7 pb-6 pt-5 motion-safe:animate-pop">
         <h2 id="settings-title" className="text-center font-display text-[26px] font-extrabold leading-tight text-town-ink">Settings</h2>
-
-        <div className="mt-4 flex items-center justify-between">
-          <span id="music-label" className="font-display text-[17px] font-bold text-town-ink">Background music</span>
-          <button
-            ref={first}
-            type="button"
-            role="switch"
-            aria-checked={musicOn}
-            aria-labelledby="music-label"
-            onClick={() => onMusicOn(!musicOn)}
-            className={`relative h-[30px] w-[56px] shrink-0 rounded-full border-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink ${musicOn ? 'border-town-teal bg-town-teal' : 'border-town-sidewalk bg-town-cream'}`}
-          >
-            <span aria-hidden className={`absolute left-0 top-[3px] h-[20px] w-[20px] rounded-full bg-white shadow-[0_1px_3px_rgba(31,42,68,.3)] transition-transform duration-150 ease-out motion-reduce:transition-none ${musicOn ? 'translate-x-[28px]' : 'translate-x-[3px]'}`} />
-          </button>
-        </div>
-
-        <div className={`mt-4 transition-opacity duration-150 ${musicOn ? '' : 'opacity-50'}`}>
-          <div className="flex items-center justify-between">
-            <label htmlFor={volumeId} className="font-display text-[17px] font-bold text-town-ink">Volume</label>
-            <span className="font-body text-[14px] font-extrabold tabular-nums text-town-muted" aria-hidden>{percent}%</span>
-          </div>
-          <input
-            id={volumeId}
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={percent}
-            disabled={!musicOn}
-            aria-valuetext={`${percent}%`}
-            onChange={(e) => onVolume(Number(e.target.value) / 100)}
-            className="mt-2 h-2 w-full cursor-pointer accent-town-teal disabled:cursor-not-allowed"
-          />
-        </div>
-
+        <SoundRow label="Background music" on={musicOn} volume={musicVolume} onToggle={onMusicOn} onVolume={onVolume} switchRef={first} />
+        <SoundRow label="Press sounds" on={sfxOn} volume={sfxVolume} onToggle={onSfxOn} onVolume={onSfxVolume} />
         <Pill tone="orange" className="mx-auto mt-6 h-[38px] min-w-[130px] text-[16px] font-extrabold active:scale-[0.97]" onClick={onClose}>Done</Pill>
       </TownCard>
     </div>

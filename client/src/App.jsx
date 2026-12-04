@@ -5,7 +5,7 @@ import { useGameStore } from './store/useGameStore.js';
 import SyncStatus from './components/SyncStatus.jsx';
 import ImportSavePrompt from './components/ImportSavePrompt.jsx';
 import { SettingsButton, SettingsDialog } from './components/Settings.jsx';
-import { useMusic } from './audio/useMusic.js';
+import { useAudio } from './audio/useAudio.js';
 import BeforeStart from './components/BeforeStart.jsx';
 import { Scene, Stage } from './components/ui.jsx';
 import { EdgeScene } from './components/SkyFrame.jsx';
@@ -50,9 +50,9 @@ const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
  * The screen flow. Progress lives in the game store (created in main.jsx with a ProgressGateway); this component
  * keeps only UI state (screen, round, result, allowance, flags, shop...) and stays as presentational as before.
  */
-export default function App({ store, music, initialScreen = 'start' }) {
+export default function App({ store, audio, initialScreen = 'start' }) {
   const { game, welcomeBack, sync, pending, legacy } = useGameStore(store);
-  const { musicOn, musicVolume } = useMusic(music);
+  const { musicOn, musicVolume, sfxOn, sfxVolume } = useAudio(audio);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [screen, setScreen] = useState(initialScreen);
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
@@ -159,7 +159,13 @@ export default function App({ store, music, initialScreen = 'start' }) {
   };
 
   const settings = settingsOpen && (
-    <SettingsDialog musicOn={musicOn} musicVolume={musicVolume} onMusicOn={(on) => music.setMusicOn(on)} onVolume={(v) => music.setVolume(v)} onClose={() => setSettingsOpen(false)} />
+    <SettingsDialog
+      musicOn={musicOn} musicVolume={musicVolume} sfxOn={sfxOn} sfxVolume={sfxVolume}
+      onMusicOn={(on) => audio.setMusicOn(on)} onVolume={(v) => audio.setVolume(v)}
+      onSfxOn={(on) => { audio.setSfxOn(on); if (on) audio.press(); }}
+      onSfxVolume={(v) => { audio.setSfxVolume(v); audio.press(); }} // a preview, so the player hears the new level
+      onClose={() => setSettingsOpen(false)}
+    />
   );
   const settingsButton = (screen === 'start' || screen === 'map') && (
     <SettingsButton musicOn={musicOn} placement={screen === 'map' ? 'hud' : 'corner'} onOpen={() => setSettingsOpen(true)} />
