@@ -83,10 +83,11 @@ export function applyLocally(game, place, input) {
   return { game: changed ? toProgressDTO(game.player, progress) : game, facts, changed };
 }
 
-/** One place's outcome: the next game state and the Result screen. */
+/** One place's outcome: the next game state, the raw input to send, and the Result screen. */
 export function finish(place, game, run) {
-  const { game: next, facts } = applyLocally(game, place, toInput[place](run));
-  return { game: next, facts, result: buildResult(place, facts, next, run) };
+  const input = toInput[place](run);
+  const { game: next, facts, changed } = applyLocally(game, place, input);
+  return { game: next, facts, changed, input, result: buildResult(place, facts, next, run) };
 }
 
 export const finishGrocery = (g, run) => finish('grocery', g, run);

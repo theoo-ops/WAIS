@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CATCH_HOWTO, CATCH_NOTE, CATCH_RULES } from './data/chapter1.js';
-import * as outcomes from './game/outcomes.js';
-import { BLANK, isBroke, migrate } from './game/outcomes.js';
+import { isBroke } from './game/outcomes.js';
+import { useGameStore } from './store/useGameStore.js';
+import SyncStatus from './components/SyncStatus.jsx';
+import ImportSavePrompt from './components/ImportSavePrompt.jsx';
 import BeforeStart from './components/BeforeStart.jsx';
 import { Scene, Stage } from './components/ui.jsx';
 import { EdgeScene } from './components/SkyFrame.jsx';
@@ -38,26 +40,17 @@ import Payslip from './screens/ch6/Payslip.jsx';
 import { OFFICE_LINE, PAYSLIP_HOWTO, PAYSLIP_RULES } from './data/chapter6.js';
 import { INTRO_BEATS, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO, SHOP_RULES } from './data/chapter4.js';
 
-const KEY = 'wais-save-v1';
 const TOWN_SCREENS = ['start', 'howto', 'character'];
-
-/** Away this long, a returning player is greeted on the map with "Hey, where did you go? Come back and play!". */
-const AWAY_MS = 24 * 60 * 60 * 1000;
 
 const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
 
-const load = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    return saved ? migrate(saved) : null;
-  } catch { return null; }
-};
-
-export default function App() {
+/**
+ * The screen flow. Progress lives in the game store (created in main.jsx with a ProgressGateway); this component
+ * keeps only UI state (screen, round, result, allowance, flags, shop...) and stays as presentational as before.
+ */
+export default function App({ store }) {
+  const { game, welcomeBack, sync, pending, legacy } = useGameStore(store);
   const [screen, setScreen] = useState('start');
-  const [game, setGame] = useState(() => load() || BLANK);
-  // decided once, from the save as it was loaded: a player returning after a day or more gets the peek-in on the map
-  const [welcomeBack, setWelcomeBack] = useState(() => Boolean(game.player.name && game.lastPlayed && Date.now() - game.lastPlayed >= AWAY_MS));
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0); // remounts a mini-game on Retry
@@ -69,39 +62,24 @@ export default function App() {
   const [shop, setShop] = useState(null); // Chapter 4: 'A' (scam) or 'B' (safe)
   const [bankRun, setBankRun] = useState({ goalFirstTry: false, securityFirstTry: false }); // Chapter 5
 
-  useEffect(() => {
-    try { if (game.player.name) localStorage.setItem(KEY, JSON.stringify({ ...game, lastPlayed: Date.now() })); } catch { /* storage unavailable */ }
-  }, [game]);
-
-  // also stamp the time the player leaves, so a long session without saves still counts from its end
-  useEffect(() => {
-    const stamp = () => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(KEY));
-        if (saved) localStorage.setItem(KEY, JSON.stringify({ ...saved, lastPlayed: Date.now() }));
-      } catch { /* storage unavailable */ }
-    };
-    addEventListener('pagehide', stamp);
-    return () => removeEventListener('pagehide', stamp);
-  }, []);
-
-  /** Applies a finish* outcome: save the next game state and show the Result screen. */
-  function show({ game: next, result: r }) {
-    setGame(next);
+  /** A mini-game ended: the store scores it (same rules as the server) and saves it; show the Result screen. */
+  function show(place, run) {
+    const r = store.submit(place, run);
+    if (!r) { setScreen('map'); return; } // could not be scored at all: back to the map rather than a broken screen
     setResult(r);
     setScreen('result');
   }
-  const finishGrocery = (run) => show(outcomes.finishGrocery(game, run));
-  const finishWeek = (run) => show(outcomes.finishWeek(game, run));
-  const finishCafe = () => show(outcomes.finishCafe(game, { flags, links }));
+  const finishGrocery = (run) => show('grocery', run);
+  const finishWeek = (run) => show('home', run);
+  const finishCafe = () => show('cafe', { flags, links });
   /** Chapter 4, Shop A: the seller vanished. No rewards; Retry goes back to the shops. */
-  const finishScammed = () => show(outcomes.finishScammed(game));
+  const finishScammed = () => show('mall', { shop: 'A' });
   /** Chapter 4, Shop B: paid safely. Completes the Mall and unlocks the Bank. */
-  const finishSafe = () => show(outcomes.finishSafe(game));
+  const finishSafe = () => show('mall', { shop: 'B' });
   /** Chapter 5: after Saving, Security and the Bank Rules reminder. Completes the Bank and unlocks Town Hall. */
-  const finishBank = () => show(outcomes.finishBank(game, bankRun));
+  const finishBank = () => show('bank', bankRun);
   /** Chapter 6: payslip matched and the take-home quiz answered. Completes Town Hall (the last stop). */
-  const finishPayslip = (run) => show(outcomes.finishPayslip(game, run));
+  const finishPayslip = (run) => show('townhall', run);
 
   function visit(id) {
     if (id === 'grocery') { setBudget(game.tripBudget ?? game.wallet); setScreen('catchHowto'); }
@@ -113,16 +91,16 @@ export default function App() {
   }
 
   const screens = {
-    start: <Start canContinue={Boolean(game.player.name)} onStart={() => { setGame(BLANK); setWelcomeBack(false); setScreen('character'); }} onContinue={() => setScreen('map')} onHowTo={() => setScreen('howto')} />,
+    start: <Start canContinue={Boolean(game.player.name)} onStart={() => { store.newGame(); setScreen('character'); }} onContinue={() => setScreen('map')} onHowTo={() => setScreen('howto')} />,
     howto: <HowToPlay onBack={() => setScreen('start')} />,
-    character: <Character initial={game.player} onConfirm={(player) => { setGame((g) => ({ ...g, player })); setScreen('prologue'); }} />,
+    character: <Character initial={game.player} onConfirm={(player) => { store.confirmCharacter(player); setScreen('prologue'); }} />,
     prologue: <Prologue player={game.player} onDone={() => setScreen('kitchen')} />,
     kitchen: <Kitchen onDone={() => setScreen('map')} />,
-    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} onFinale={() => setScreen('finale')} broke={isBroke(game)} onBrokeSeen={() => setGame((g) => ({ ...g, brokeSeen: true }))} welcome={welcomeBack} onWelcomed={() => setWelcomeBack(false)} />,
+    map: <TownMap game={game} playable={PLAYABLE} onVisit={visit} celebrate={celebrate} onCelebrated={() => setCelebrate(null)} onFinale={() => setScreen('finale')} broke={game.brokeEvent ?? isBroke(game)} onBrokeSeen={() => store.dismissBroke()} welcome={welcomeBack} onWelcomed={() => store.clearWelcome()} />,
     finale: <FinaleStory player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('celebrate')} />,
     celebrate: <Celebrate player={game.player.avatar} name={playerName(game.player)} onDone={() => setScreen('finalStats')} />,
     finalStats: <FinalStats game={game} onContinue={() => setScreen('certificate')} />,
-    certificate: <Certificate game={game} onPlayAgain={() => { setGame(BLANK); setScreen('character'); }} onMenu={() => setScreen('start')} />,
+    certificate: <Certificate game={game} onPlayAgain={() => { store.newGame(); setScreen('character'); }} onMenu={() => setScreen('start')} />,
     catchHowto: (
       <EdgeScene>
         <HowToPlay {...CATCH_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('catch')} />
@@ -183,12 +161,15 @@ export default function App() {
         <Scene>
           <div key={screen} className="absolute inset-0 motion-safe:animate-screen">{screens[screen]}</div>
         </Scene>
+        {screen === 'start' && legacy && <ImportSavePrompt name={legacy.name} avatar={legacy.avatar} onImport={() => store.importLegacy()} onDismiss={() => store.dismissLegacy()} />}
+        <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
       </Stage>
     );
   }
   return (
     <Stage>
       <div key={screen} className="absolute inset-0 motion-safe:animate-fade">{screens[screen]}</div>
+      <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
     </Stage>
   );
 }
