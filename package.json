@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:arch": "depcruise packages server/src client/src --config .dependency-cruiser.cjs",
-    "db:migrate": "npm run db:migrate -w @wais/server"
+    "db:migrate": "npm run db:migrate -w @wais/server",
+    "db:lite": "npm run db:lite -w @wais/server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
