@@ -18,8 +18,8 @@ export function FinalStats({ game, onContinue }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Your final stats">
       <Plaza variant="stats" />
-      <TownCard className="absolute left-[259px] top-[108px] flex h-[296px] w-[442px] flex-col items-center px-5 pt-4 motion-safe:animate-card">
-        <h2 ref={heading} tabIndex={-1} className="font-display text-[24px] font-extrabold leading-tight text-town-ink outline-none">{playerName(game.player)}&apos;s Final Stats</h2>
+      <TownCard className="absolute left-[259px] top-[108px] flex min-h-[296px] w-[442px] flex-col items-center px-5 pb-8 pt-4 motion-safe:animate-card">
+        <h2 ref={heading} tabIndex={-1} className="font-display text-[24px] font-extrabold leading-tight text-town-ink outline-none [overflow-wrap:anywhere]"><bdi>{playerName(game.player)}</bdi>&apos;s Final Stats</h2>
         <ul className="mt-3 grid w-full grid-cols-4 gap-2.5">
           {tiles.map(({ icon: I, value, label }) => (
             <li key={label} className="flex h-[86px] flex-col items-center justify-center rounded-xl border-2 border-town-teal bg-town-mint text-center">
@@ -67,7 +67,7 @@ export function Certificate({ game, onPlayAgain, onMenu }) {
           <h2 ref={heading} tabIndex={-1} className="mt-2 font-display text-[21px] font-extrabold leading-tight tracking-wide text-town-ink outline-none">CERTIFICATE OF COMPLETION</h2>
           <p className="font-body text-[13px] font-bold text-town-muted">Brightville Graduate</p>
           <p className="mt-3 font-body text-[12px] font-bold text-town-ink">Awarded to</p>
-          <p className="mt-0.5 w-[260px] border-b-2 border-town-ink pb-1 font-display text-[24px] font-extrabold leading-tight text-[#3E9F8E]">{playerName(game.player)}</p>
+          <p className="mt-0.5 w-[260px] border-b-2 border-town-ink pb-1 font-display text-[24px] font-extrabold leading-tight text-[#3E9F8E] [overflow-wrap:anywhere]"><bdi>{playerName(game.player)}</bdi></p>
           <p className="mt-3 max-w-[340px] font-body text-[13.5px] font-bold leading-snug text-town-ink">for surviving the month, building savings, and not getting scammed.</p>
           <svg viewBox="0 0 60 60" className="absolute bottom-3 right-4 h-[58px] w-[58px]" aria-hidden>
             <circle cx="30" cy="30" r="27" fill="#F9C846" stroke="#1F2A44" strokeWidth="2.5" />

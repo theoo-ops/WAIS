@@ -256,3 +256,9 @@ check runs client-side, and nothing typed is sent, logged or stored.
 (one letter, 14 W's, 14 letters with no space, 7 emoji, Vietnamese, CJK, Arabic, Cyrillic), screens, map scenes
 (done, welcome back, broke), sync states (offline, refused) and the legacy prompt. It is loaded only in
 development and never touches the real save.
+
+Its first report found five breaks, all fixed: the map's "Congrats" tip overlapped the Next button for names of
+about 7+ characters (the button now follows the bubble); unbroken wide names ran out of the tip and wrapped the
+Final Stats heading over the badges (`overflow-wrap: anywhere`, and the card grows instead of a fixed height);
+the save pill covered the map's Town Hall label (top-center on the map now); and names are isolated from the
+surrounding text direction (`<bdi>` / U+2068 U+2069).
