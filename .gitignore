@@ -22,3 +22,6 @@ Thumbs.db
 .idea/
 
 .claude/
+
+# Local PGlite data (npm run db:lite)
+.pglite/
