@@ -30,7 +30,7 @@ flowchart LR
     UC --> Ports
   end
 
-  subgraph server["server/ (Node 20+)"]
+  subgraph server["server/ (Node 20.19+)"]
     Express["inbound/http<br/>Express 5, zod, helmet, CORS"]
     PG["outbound/postgres<br/>pg, SQL migrations"]
     Sys["outbound/system<br/>clock, uuid"]
@@ -91,7 +91,7 @@ client/src/
 
 ## Setup
 
-Requires Node 20.12+ and Docker (for PostgreSQL).
+Requires Node 20.19+ (or 22.12+) and Docker (for PostgreSQL).
 
 ```powershell
 npm install
