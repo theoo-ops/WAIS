@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:local": "vite --mode local",
+    "dev:local": "vite --mode offline",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:local": "vite build --mode offline"
   },
   "dependencies": {
     "@wais/core": "*",
