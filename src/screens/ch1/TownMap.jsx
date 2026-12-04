@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { MAP_TIP, PLACES, PLACE_NOTES } from '../../data/chapter1.js';
 import { mapDone, playerName } from '../../data/finale.js';
-import { Pill } from '../../components/town.jsx';
+
 import { AlingNena, AteBea, Avatar } from '../../components/Characters.jsx';
 import { BrokeAvatar } from '../../components/BrokeAvatar.jsx';
-import { Icon } from '../../components/town.jsx';
 
+import { Icon, Pill, TownCard } from '../../components/town.jsx';
+import { EdgeScene } from '../../components/SkyFrame.jsx';
 /*
  * Brightville town map — the shared hub used by every map scene (1-2, 2-1, 3-1 and every return after
  * "Continue"). Drawn as one SVG in a 1200 x 675 viewBox (the 960 x 540 stage at 0.8 scale).
@@ -547,10 +548,33 @@ function Building({ place, status, shaking, unlocking, onTap }) {
 
 /* ---------- HUD + legend ---------- */
 
-function Hud({ xp, onLockInfo }) {
+function BackpackIcon() {
+  return (
+    <g transform="translate(1146 48)" strokeLinejoin="round" strokeLinecap="round">
+      {/* transparent hit target so it's easy to click */}
+      <rect x="-28" y="-32" width="56" height="64" fill="transparent" />
+      {/* top handle */}
+      <path d="M-8 -18 V-24 A8 8 0 0 1 8 -24 V-18" fill="none" stroke={NAVY} strokeWidth="4" />
+      <path d="M-8 -18 V-24 A8 8 0 0 1 8 -24 V-18" fill="none" stroke="#E07A2E" strokeWidth="1.8" />
+      {/* side pockets */}
+      <rect x="-23" y="-2" width="8" height="20" rx="4" fill="#E07A2E" stroke={NAVY} strokeWidth="3" />
+      <rect x="15" y="-2" width="8" height="20" rx="4" fill="#E07A2E" stroke={NAVY} strokeWidth="3" />
+      {/* main body */}
+      <rect x="-18" y="-17" width="36" height="41" rx="11" fill="#F9A844" stroke={NAVY} strokeWidth="3.2" />
+      {/* top flap */}
+      <path d="M-18 -6 Q-18 -17 0 -17 Q18 -17 18 -6 V1 Q18 9 0 9 Q-18 9 -18 1 Z" fill="#FFC55A" stroke={NAVY} strokeWidth="3.2" />
+      {/* buckle & clasp */}
+      <rect x="-4.5" y="2" width="9" height="10" rx="2.5" fill="#FFC55A" stroke={NAVY} strokeWidth="2.8" />
+      <rect x="-2" y="5" width="4" height="4" rx="1" fill={NAVY} />
+      <circle cx="0" cy="17" r="2.2" fill={NAVY} />
+    </g>
+  );
+}
+
+function Hud({ xp, onBag }) {
   const lvl = Math.floor(xp / 100) + 1;
   const into = xp - (lvl - 1) * 100;
-  const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLockInfo(); } };
+  const onKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBag(); } };
   return (
     <>
       <g aria-label={`Level ${lvl}, ${into} of 100 XP`} role="img">
@@ -561,9 +585,8 @@ function Hud({ xp, onLockInfo }) {
         <rect x="62" y="40" width="156" height="6" rx="3" fill="#fff" fillOpacity=".25" />
         <rect x="62" y="40" width={(156 * into) / 100} height="6" rx="3" fill="#F6C65B" />
       </g>
-      <g role="button" tabIndex={0} aria-label="Locked places open as you earn XP" onClick={onLockInfo} onKeyDown={onKey} className="map-bldg">
-        <circle className="map-patch" cx="1146" cy="46" r="30" fill="#F6C65B" stroke={NAVY} strokeWidth="4" />
-        <g style={{ color: NAVY }}><Icon.lock x="1133" y="33" width="26" height="26" strokeWidth={2.6} /></g>
+      <g role="button" tabIndex={0} aria-label="Open inventory" onClick={onBag} onKeyDown={onKey} className="map-bldg">
+        <BackpackIcon />
       </g>
     </>
   );
@@ -583,6 +606,67 @@ function Legend() {
   );
 }
 
+function InventoryModal({ wallet, phoneFixed, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div className="absolute inset-0 z-40" role="dialog" aria-modal="true" aria-label="Inventory">
+      <EdgeScene>
+        <div className="absolute inset-0 grid place-items-center">
+          <TownCard className="flex w-[660px] flex-col items-center px-8 pb-6 pt-5 text-center motion-safe:animate-pop">
+            <h2 className="font-display text-[32px] font-extrabold leading-tight text-town-ink">Inventory</h2>
+
+            <div className="mt-4 grid w-full grid-cols-2 gap-6">
+              {/* Money card */}
+              <div className="flex flex-col items-center rounded-2xl border-2 border-town-teal bg-town-mint px-5 pb-6 pt-3.5">
+                <h3 className="font-display text-[17px] font-bold text-town-ink">Money</h3>
+                <div className="mt-4 flex items-center gap-4">
+                  <span aria-hidden className="grid h-16 w-16 place-items-center rounded-full bg-[#00B89E] font-display text-[34px] font-extrabold leading-none text-white">
+                    ₱
+                  </span>
+                  <span className="font-display text-[38px] font-extrabold leading-none text-town-ink">
+                    ₱{wallet}
+                  </span>
+                </div>
+              </div>
+
+              {/* Phone card */}
+              <div className="flex flex-col items-center rounded-2xl border-2 border-town-orange bg-town-cream px-5 pb-4 pt-3.5">
+                <h3 className="font-display text-[17px] font-bold text-town-ink">Phone</h3>
+                <svg viewBox="0 0 80 120" className="mt-1.5 h-[112px] w-auto" aria-label={phoneFixed ? 'Phone' : 'Cracked phone'}>
+                  <rect x="12" y="4" width="56" height="112" rx="11" fill="#13213D" />
+                  <rect x="30" y="9" width="20" height="3" rx="1.5" fill="#465775" />
+                  <rect x="17" y="16" width="46" height="88" rx="4" fill="#CBE6F2" />
+                  {!phoneFixed && (
+                    <g fill="none" stroke="#13213D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M32 16 L28 28 L40 42 L35 60 L24 94" />
+                      <path d="M58 24 L51 34 L40 42 L48 56 L45 72 L56 88" />
+                      <path d="M40 42 L29 52 L17 55" />
+                      <path d="M29 52 L34 68" />
+                      <path d="M45 72 L58 76" />
+                    </g>
+                  )}
+                </svg>
+              </div>
+            </div>
+
+            <Pill tone="orange" onClick={onClose} className="mt-5 h-[40px] min-w-[160px] text-[17px] font-extrabold">
+              Back to game
+            </Pill>
+          </TownCard>
+        </div>
+      </EdgeScene>
+    </div>
+  );
+}
+
+
+
+
 /* ---------- Map ---------- */
 
 /**
@@ -591,6 +675,7 @@ function Legend() {
  * saturates, and a "{Name} unlocked!" toast plays once.
  */
 export default function TownMap({ game, playable, onVisit, celebrate = null, onCelebrated, onFinale, broke = false, onBrokeSeen, welcome = false, onWelcomed }) {
+  const [bagOpen, setBagOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [shaking, setShaking] = useState(null);
   const [unlocking, setUnlocking] = useState(null); // { id, phase: 'start' | 'saturate' }
@@ -657,7 +742,7 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
         <Garden />
         <SwingSet />
         <Fountain />
-        <Hud xp={game.xp} onLockInfo={() => setToast({ text: 'Locked places open as you earn XP', key: Date.now() })} />
+        <Hud xp={game.xp} onBag={() => setBagOpen(true)} />
         <Legend />
         {/* the current place's bouncing arrow is drawn last so the HUD never hides it */}
         {current && (
@@ -727,6 +812,12 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
             {toast.text}
           </span>
         </span>
+      )}
+        {bagOpen && (
+        <InventoryModal
+          wallet={game.wallet}
+          phoneFixed={Boolean(game.completed?.includes('mall'))}
+          onClose={() => setBagOpen(false)} />
       )}
     </section>
   );

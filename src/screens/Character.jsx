@@ -3,11 +3,6 @@ import { AVATARS } from '../data/game.js';
 import { Avatar } from '../components/Characters.jsx';
 import { Badge, Icon, Pill, TownCard, useScreenFocus } from '../components/town.jsx';
 
-const CARD_TINT = {
-  boy: 'bg-town-cream border-[#F1D3A2]',
-  girl: 'bg-town-mint border-town-teal',
-};
-
 /** Screen 3 — Create Your Character. Rendered inside the shared <Scene> by App. */
 export default function Character({ initial, onConfirm }) {
   const [avatar, setAvatar] = useState(initial.avatar || null);
@@ -38,7 +33,11 @@ export default function Character({ initial, onConfirm }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setAvatar(a.id)}
-                  className={`relative flex touch-manipulation flex-col items-center gap-1.5 rounded-2xl border-2 px-3 pb-2.5 pt-3.5 transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-[3px] hover:shadow-[0_8px_18px_rgba(31,42,68,.10)] active:translate-y-px focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-town-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${CARD_TINT[a.id]} ${on ? '!border-town-orange scale-[1.03] shadow-[0_0_0_1.5px_#F2B15A,0_8px_18px_rgba(242,177,90,.28)] motion-reduce:scale-100' : ''}`}
+                  className={`relative flex touch-manipulation flex-col items-center gap-1.5 rounded-2xl border-2 px-3 pb-2.5 pt-3.5 transition-[transform,box-shadow,border-color,background-color] duration-150 ease-out hover:-translate-y-[3px] hover:shadow-[0_8px_18px_rgba(31,42,68,.10)] active:translate-y-px focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-town-ink motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+                    on
+                      ? 'border-town-orange bg-town-orange/25 scale-[1.03] shadow-[0_0_0_1.5px_#F2B15A,0_8px_18px_rgba(242,177,90,.28)] motion-reduce:scale-100'
+                      : 'border-town-teal bg-town-mint'
+                  }`}
                 >
                   <span
                     aria-hidden

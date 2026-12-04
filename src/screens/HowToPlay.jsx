@@ -15,7 +15,7 @@ const MENU_STEPS = [
 export default function HowToPlay({
   onBack,
   title = 'How to Play',
-  subtitle = 'Three steps to become a Savvy Town pro',
+  subtitle = 'Three steps to become a Bright Ville pro',
   steps = MENU_STEPS,
   actionLabel = 'Back',
   size = 'h-[70%] w-[78%]',
