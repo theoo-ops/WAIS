@@ -135,6 +135,7 @@ export default function App() {
     }));
     setResult({
       retry: 'catch',
+      retryOnly: stars ===0,
       unlockId: allNeeds ? 'home' : null,
       title: allNeeds ? 'Task Completed!' : "Time's Up!",
       stars, xpGain, wallet, badge, unlocked,
@@ -322,7 +323,7 @@ export default function App() {
       </EdgeScene>
     ),
     shops: <BeforeStart rules={SHOP_RULES}>{() => <Shops wallet={game.wallet} onPick={(id) => { setShop(id); setScreen('chat'); }} onExit={() => setScreen('map')} />}</BeforeStart>,
-    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} name={playerName(game.player)} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onExit={() => setScreen('map')} />,
+    chat: shop && <SellerChat key={shop} shop={shop} wallet={game.wallet} name={playerName(game.player)} onPay={() => setScreen(shop === 'A' ? 'scammed' : 'safe')} onWalkAway={() => setScreen('shops')} onExit={() => setScreen('map')} />,
     scammed: <RoomStory beats={SCAMMED_BEATS} label="Your room, the seller vanished" onDone={finishScammed} />,
     office: <Office text={OFFICE_LINE} onDone={() => setScreen('payslipHowto')} />,
     payslipHowto: (
@@ -330,7 +331,7 @@ export default function App() {
         <HowToPlay {...PAYSLIP_HOWTO} actionLabel="Play" size="h-[432px] w-[800px] -translate-y-4" large onBack={() => setScreen('payslip')} />
       </EdgeScene>
     ),
-    payslip: <BeforeStart key={round} rules={PAYSLIP_RULES}>{() => <Payslip key={round} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />}</BeforeStart>,
+    payslip: <BeforeStart key={round} rules={PAYSLIP_RULES}>{(ready) => <Payslip key={round} hold={!ready} wallet={game.wallet} onDone={finishPayslip} onExit={() => setScreen('map')} />}</BeforeStart>,
     bankIntro: <BankScene kind="welcome" text={WELCOME_LINE} onDone={() => setScreen('bankHowto')} />,
     bankHowto: (
       <EdgeScene plain>

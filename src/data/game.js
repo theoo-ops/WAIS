@@ -10,7 +10,7 @@ export const PROLOGUE = [
   { place: 'room', banner: 'Scene 2: Your New Room', speaker: 'Ate Bea', prop: 'map', mood: 'smile',
     text: "Welcome to Brightville! I'm Ate Bea, your neighbor. This is the Town Map. Most buildings are padlocked for now." },
   { place: 'room', banner: 'Scene 2: Your New Room', speaker: 'Ate Bea', prop: 'money', mood: 'happy',
-    text: "Here's ₱500, an advance from your new job. Make it last until payday." },
+    text: " Sir Ben at the Town Office hired you, and he asked me to give you this ₱500, an advance on your first salary. Your room's rent is already settled, so this is for food and fare. Make it last until payday." },
   { place: 'room', banner: 'Scene 2: Your New Room', speaker: 'Ate Bea', prop: 'phone', mood: 'worried',
     text: "Your phone just buzzed! It's from an unknown number. Ignore that for now, we'll talk about it later." },
   { place: 'room', banner: 'Scene 2: Your New Room', speaker: 'Ate Bea', prop: 'goal', mood: 'serious',

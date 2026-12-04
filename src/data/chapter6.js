@@ -8,11 +8,11 @@ export const HR_PANEL = { small: 'Today at HR', rows: [{ icon: 'doc', text: 'You
 
 export const PAYSLIP_HOWTO = {
   title: 'How to Play',
-  subtitle: 'Payslip day',
+  subtitle: 'Payslip & Tax Rush',
   steps: [
-    { icon: 'doc', title: 'Read the payslip', text: 'Open it. See gross pay, deductions and net pay.' },
-    { icon: 'goRight', title: 'Match deductions', text: 'Drag each deduction to what it pays for.' },
-    { icon: 'checkCircle', title: 'Pick take-home pay', text: 'Which number do you actually keep?' },
+    { icon: 'doc', title: 'Read the table', text: 'Check the PH contribution table for SSS, PhilHealth, Pag-IBIG and Tax.' },
+    { icon: 'peso', title: 'Beat the timer', text: 'Pick the right deduction amount for each salary before time runs out.' },
+    { icon: 'checkCircle', title: 'Pick take-home pay', text: 'Check the payslip and choose your final net pay.' },
   ],
 };
 
@@ -30,6 +30,51 @@ export const ZONES = [
   { id: 'housing', label: 'Housing fund' },
   { id: 'public', label: 'Public services' },
 ];
+/** Simplified 3-tier PH contribution table for Chapter 6. */
+export const CONTRIBUTION_TABLE = [
+  { salary: 10000, sss: 500, philhealth: 250, pagibig: 200, tax: 350 },
+  { salary: 15000, sss: 750, philhealth: 375, pagibig: 200, tax: 500 },
+  { salary: 20000, sss: 1000, philhealth: 500, pagibig: 200, tax: 850 },
+];
+
+export const PAYSLIP_SECONDS = 45;
+
+/** Four table-lookup rounds covering SSS, PhilHealth, Pag-IBIG, and Withholding tax. */
+export const PAYDAY_QUESTIONS = [
+  {
+    salary: 15000,
+    field: 'philhealth',
+    label: 'PhilHealth',
+    purpose: 'Health insurance',
+    answer: 375,
+    choices: [250, 375, 500, 750],
+  },
+  {
+    salary: 20000,
+    field: 'sss',
+    label: 'SSS',
+    purpose: 'Pension & benefits',
+    answer: 1000,
+    choices: [500, 750, 850, 1000],
+  },
+  {
+    salary: 20000,
+    field: 'pagibig',
+    label: 'Pag-IBIG',
+    purpose: 'Housing fund',
+    answer: 200,
+    choices: [200, 350, 400, 500],
+  },
+  {
+    salary: 15000,
+    field: 'tax',
+    label: 'Withholding tax',
+    purpose: 'Public services',
+    answer: 500,
+    choices: [350, 500, 750, 850],
+  },
+];
+
 export const NET = GROSS - DEDUCTIONS.reduce((a, d) => a + d.amount, 0); // 8,700
 
 export const HINTS = {
