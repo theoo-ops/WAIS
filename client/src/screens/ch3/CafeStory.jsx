@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useBuzz } from '../../audio/SoundContext.jsx';
 import { CHECKLIST_DISPLAY, EVIDENCE, STORY } from '../../data/chapter3.js';
 import { AteBea, KuyaJun } from '../../components/Characters.jsx';
 import { Icon } from '../../components/town.jsx';
@@ -226,6 +227,7 @@ function BuzzBars({ side }) {
 
 function SuspiciousPhone() {
   const [tip, setTip] = useState(false);
+  useBuzz({ periodMs: 1900, durationSec: 0.42 }); // in step with animate-vibrate (1.9 s, shakes for the first 0.42 s)
   useEffect(() => {
     try { if ('vibrate' in navigator) navigator.vibrate(150); } catch { /* not allowed */ }
   }, []);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { START_PASSWORD, checkPassword, securityHint } from '../../data/chapter5.js';
 import { Icon } from '../../components/town.jsx';
 import { BankPanel, CarlaTip, Chip, StatRow } from './Panel.jsx';
@@ -23,8 +24,10 @@ export default function Security({ wallet, onDone, onExit }) {
   const account = !hint ? 'Safe' : result.met >= 2 || twoStep ? 'Safe-ish' : 'At risk';
   const tip = passed ? 'Your account is safe! Great job.' : hint ?? 'All set! Press Check.';
 
+  const play = useSound();
   function check() {
     setChecks((c) => c + 1);
+    play(hint ? 'bad' : 'good');
     if (hint) return;
     setPassed(true);
     setTimeout(() => onDone({ securityFirstTry: checks === 0 }), 900);
@@ -72,7 +75,7 @@ export default function Security({ wallet, onDone, onExit }) {
         <Chip aria-pressed={otp} disabled={passed} onClick={() => setOtp((v) => !v)} className={otp ? 'border-[#8E7CC9] bg-[#C9BFEF] text-town-ink' : 'border-[#A99BD6] bg-[#E6E1F8] text-town-ink'}>
           {otp && '✓ '}Never share OTP
         </Chip>
-        <Chip disabled={passed} onClick={check} className="border-[#D9505F] bg-town-coral text-white">
+        <Chip data-own-sound disabled={passed} onClick={check} className="border-[#D9505F] bg-town-coral text-white">
           Check
         </Chip>
       </div>

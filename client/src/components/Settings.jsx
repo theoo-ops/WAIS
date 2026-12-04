@@ -69,7 +69,7 @@ function SoundRow({ label, on, volume, onToggle, onVolume, switchRef }) {
   );
 }
 
-/** Settings: background music and button-press sounds, each with on/off and volume. Changes apply (and save) at once. */
+/** Settings: background music and sound effects (presses and mini-game sounds), each with on/off and volume. Changes apply (and save) at once. */
 export function SettingsDialog({ musicOn, musicVolume, sfxOn, sfxVolume, onMusicOn, onVolume, onSfxOn, onSfxVolume, onClose }) {
   const first = useRef(null);
 
@@ -91,7 +91,7 @@ export function SettingsDialog({ musicOn, musicVolume, sfxOn, sfxVolume, onMusic
       <TownCard className="flex w-[360px] flex-col px-7 pb-6 pt-5 motion-safe:animate-pop">
         <h2 id="settings-title" className="text-center font-display text-[26px] font-extrabold leading-tight text-town-ink">Settings</h2>
         <SoundRow label="Background music" on={musicOn} volume={musicVolume} onToggle={onMusicOn} onVolume={onVolume} switchRef={first} />
-        <SoundRow label="Press sounds" on={sfxOn} volume={sfxVolume} onToggle={onSfxOn} onVolume={onSfxVolume} />
+        <SoundRow label="Sound effects" on={sfxOn} volume={sfxVolume} onToggle={onSfxOn} onVolume={onSfxVolume} />
         <Pill tone="orange" className="mx-auto mt-6 h-[38px] min-w-[130px] text-[16px] font-extrabold active:scale-[0.97]" onClick={onClose}>Done</Pill>
       </TownCard>
     </div>

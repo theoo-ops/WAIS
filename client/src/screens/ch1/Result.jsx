@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { EdgeScene } from '../../components/SkyFrame.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { CountTo, Icon, Pill, TownCard, useScreenFocus } from '../../components/town.jsx';
 
 const DELAYS = ['[animation-delay:150ms]', '[animation-delay:300ms]', '[animation-delay:450ms]'];
@@ -44,6 +46,11 @@ function Star({ on, delay, sparkle }) {
 export default function Result({ result, onRetry, onContinue }) {
   const heading = useScreenFocus();
   const { title, stars, xpGain, wallet, badge, badge2, unlocked, explanation } = result;
+  const play = useSound();
+  useEffect(() => { // in step with the stars popping in
+    const t = setTimeout(() => play(stars > 0 ? 'win' : 'lose', { stars }), 150);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <EdgeScene variant="result">
       {result.stars > 0 && <Confetti />}

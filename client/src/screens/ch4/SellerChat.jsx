@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { PLAYER_REPLY, SHOPS } from '../../data/chapter4.js';
 import { BagButton, Pill } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
@@ -19,6 +20,10 @@ export default function SellerChat({ shop, wallet, name = 'Player', onPay, onWal
   const [asked, setAsked] = useState(false);
   const [sellerReplied, setSellerReplied] = useState(false);
   const listRef = useRef(null);
+  const play = useSound();
+
+  useEffect(() => { play('message'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the seller's first message
+  useEffect(() => { if (sellerReplied) play('message'); }, [sellerReplied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!asked || sellerReplied) return undefined;

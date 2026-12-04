@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import {
   CONTRIBUTION_TABLE,
   DEDUCTIONS,
@@ -27,6 +28,11 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
   const [shake, setShake] = useState(null);
   const [done, setDone] = useState(false);
 
+  const play = useSound();
+  // a tick for each of the last five seconds, then "time's up"
+  useEffect(() => { if (!hold && !done && !timedOut && secs > 0 && secs <= 5) play('tick'); }, [secs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (timedOut) play('timeUp'); }, [timedOut]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const isQuiz = step >= PAYDAY_QUESTIONS.length;
   const q = PAYDAY_QUESTIONS[step];
 
@@ -50,6 +56,7 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
   function pickAmount(val) {
     if (done || picked === q.answer) return;
     setPicked(val);
+    play(val === q.answer ? 'good' : 'bad');
     if (val === q.answer) {
       setMsg({ text: `Correct! ${peso(val)} goes to ${q.purpose.toLowerCase()}.`, good: true, key: Date.now() });
       setTimeout(() => {
@@ -68,6 +75,7 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
     if (done) return;
     setPicked(val);
     const opt = QUIZ.find((x) => x.value === val);
+    play(val === NET ? 'good' : 'bad');
     if (val === NET) {
       setDone(true);
       setMsg({ text: `Right! ${peso(NET)} is your take-home pay.`, good: true, key: Date.now() });
@@ -166,6 +174,7 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
                     <button
                       key={val}
                       type="button"
+                      data-own-sound
                       onClick={() => pickAmount(val)}
                       className={`h-[48px] rounded-2xl border-2 font-display text-[19px] font-extrabold text-town-ink transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${
                         active && right ? 'border-town-status-green bg-[#DDF3E3]' : active ? 'border-vn-alert bg-town-pink-tint' : 'border-town-teal bg-white hover:bg-town-mint'
@@ -202,6 +211,7 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
                     <button
                       key={opt.value}
                       type="button"
+                      data-own-sound
                       onClick={() => pickNet(opt.value)}
                       className={`h-[44px] rounded-full border-2 font-display text-[16px] font-extrabold text-town-ink transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${
                         active && right ? 'border-town-status-green bg-[#DDF3E3]' : active ? 'border-vn-alert bg-town-pink-tint' : 'border-town-teal bg-town-mint'

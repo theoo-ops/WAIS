@@ -6,6 +6,7 @@ import SyncStatus from './components/SyncStatus.jsx';
 import ImportSavePrompt from './components/ImportSavePrompt.jsx';
 import { SettingsButton, SettingsDialog } from './components/Settings.jsx';
 import { useAudio } from './audio/useAudio.js';
+import { SoundProvider } from './audio/SoundContext.jsx';
 import BeforeStart from './components/BeforeStart.jsx';
 import { Scene, Stage } from './components/ui.jsx';
 import { EdgeScene } from './components/SkyFrame.jsx';
@@ -174,6 +175,7 @@ export default function App({ store, audio, initialScreen = 'start' }) {
   // Title, How to Play and Character share one Scene, so the sky and clouds stay put while the foreground fades between screens.
   if (TOWN_SCREENS.includes(screen)) {
     return (
+      <SoundProvider value={audio.play}>
       <Stage>
         <Scene>
           <div key={screen} className="absolute inset-0 motion-safe:animate-screen">{screens[screen]}</div>
@@ -183,14 +185,17 @@ export default function App({ store, audio, initialScreen = 'start' }) {
         <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
         {settings}
       </Stage>
+      </SoundProvider>
     );
   }
   return (
+    <SoundProvider value={audio.play}>
     <Stage>
       <div key={screen} className="absolute inset-0 motion-safe:animate-fade">{screens[screen]}</div>
       {settingsButton}
       <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} placement={screen === 'map' ? 'top' : 'bottom'} />
       {settings}
     </Stage>
+    </SoundProvider>
   );
 }

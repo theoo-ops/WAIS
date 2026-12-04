@@ -42,14 +42,15 @@ addEventListener('keydown', unlockAudio, true);
 document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden));
 
 // Press sounds for every button in the game, from one delegated listener: no screen needs to know.
+// Buttons marked data-own-sound (answers, red flags, paying) skip it: their result plays its own sound.
 // Pointer presses sound on pointerdown (immediate); keyboard presses only for Enter/Space on a focused control,
 // so game keys (arrows, S/U, Escape) stay silent.
 const PRESSABLE = 'button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="switch"], a[href]';
 addEventListener('pointerdown', (e) => {
-  if (e.button === 0 && e.target instanceof Element && e.target.closest(PRESSABLE)) audio.press();
+  if (e.button === 0 && e.target instanceof Element && e.target.closest(PRESSABLE) && !e.target.closest('[data-own-sound]')) audio.press();
 }, true);
 addEventListener('keydown', (e) => {
-  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && e.target instanceof Element && e.target.matches(PRESSABLE)) audio.press();
+  if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && e.target instanceof Element && e.target.matches(PRESSABLE) && !e.target.closest('[data-own-sound]')) audio.press();
 }, true);
 
 // Stamp the time the player leaves (sendBeacon to /seen), so a long session counts from its end.

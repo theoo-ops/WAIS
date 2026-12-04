@@ -1,5 +1,6 @@
 /*
- * Game audio and its settings: the background music (the original loop in song.js) and the button-press sound,
+ * Game audio and its settings: the background music (the original loop in song.js), the button-press sound and
+ * the mini-game sound effects (play(name)),
  * both synthesized with the Web Audio API (no audio files). Keeps { musicOn, musicVolume, sfxOn, sfxVolume } in
  * localStorage. A tiny external store, like the game store:
  * subscribe / getState for React's useSyncExternalStore.
@@ -135,6 +136,71 @@ export function createAudio({
 
   const sync = () => (shouldPlay() ? start() : stop());
 
+  /* ---------- game sound effects (all on the sfx output) ---------- */
+
+  /** One short note with a quick attack and exponential decay, optionally gliding to another pitch. */
+  function blip({ freq, to = null, at = 0, dur = 0.12, type = 'triangle', level = 1 }) {
+    const t = ctx.currentTime + at;
+    const peak = volumeToGain(state.sfxVolume) * level;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur * 0.8);
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(env).connect(sfx);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  /** A phone on vibrate: a low motor hum with a fast rattle (amplitude modulation), `dur` seconds long. */
+  function buzz(dur) {
+    const t = ctx.currentTime;
+    const peak = volumeToGain(state.sfxVolume) * 1.1;
+    const motor = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter ? ctx.createBiquadFilter() : null;
+    const rattle = ctx.createOscillator();
+    const depth = ctx.createGain();
+    const env = ctx.createGain();
+    motor.type = 'sawtooth';
+    motor.frequency.setValueAtTime(150, t);
+    rattle.type = 'square';
+    rattle.frequency.setValueAtTime(32, t);
+    depth.gain.setValueAtTime(peak * 0.45, t);
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(peak * 0.55, t + 0.02);
+    env.gain.setValueAtTime(peak * 0.55, t + dur - 0.05);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    rattle.connect(depth).connect(env.gain); // the rattle wobbles the loudness
+    if (filter) {
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, t);
+      motor.connect(filter).connect(env);
+    } else {
+      motor.connect(env);
+    }
+    env.connect(sfx);
+    for (const o of [motor, rattle]) { o.start(t); o.stop(t + dur + 0.02); }
+  }
+
+  /** The game's sound effects, by name. Notes are in Hz (C6 = 1047). */
+  const RECIPES = {
+    good: () => { blip({ freq: 1047, dur: 0.1 }); blip({ freq: 1568, at: 0.07, dur: 0.16 }); }, // ding: C6 then G6
+    bad: () => blip({ freq: 220, to: 150, dur: 0.22, type: 'square', level: 0.45 }), // soft low "bonk"
+    coin: () => { blip({ freq: 988, dur: 0.06, type: 'square', level: 0.4 }); blip({ freq: 1319, at: 0.05, dur: 0.18, type: 'square', level: 0.4 }); },
+    tick: () => blip({ freq: 1400, dur: 0.035, type: 'square', level: 0.3 }),
+    timeUp: () => [784, 659, 523].forEach((f, k) => blip({ freq: f, at: k * 0.14, dur: 0.18 })), // G5 E5 C5
+    // one rising note per star (they pop in 150 ms apart on the Result screen), ending on a held note
+    win: ({ stars = 3 } = {}) => [523, 659, 784, 1047].slice(0, stars + 1).forEach((f, k) => blip({ freq: f, at: k * 0.15, dur: k === stars ? 0.4 : 0.16 })),
+    lose: () => { blip({ freq: 392, dur: 0.22 }); blip({ freq: 330, at: 0.2, dur: 0.38 }); }, // G4 then E4
+    message: () => { blip({ freq: 1175, dur: 0.07, level: 0.7 }); blip({ freq: 1568, at: 0.08, dur: 0.1, level: 0.7 }); },
+    unlock: () => [1047, 1319, 1568, 2093].forEach((f, k) => blip({ freq: f, at: k * 0.06, dur: 0.14, level: 0.6 })),
+    buzz: ({ duration = 0.5 } = {}) => buzz(duration),
+  };
+  const SOUND_NAMES = Object.freeze(Object.keys(RECIPES));
+
   return {
     subscribe(listener) {
       listeners.add(listener);
@@ -197,6 +263,19 @@ export function createAudio({
       osc.connect(env).connect(sfx);
       osc.start(t);
       osc.stop(t + 0.1);
+    },
+
+    /** Every sound effect play() knows. */
+    sounds: SOUND_NAMES,
+
+    /**
+     * A game sound effect by name ('good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock',
+     * 'buzz'), with optional settings ({ stars } for 'win', { duration } for 'buzz'). Silent until audio is
+     * unlocked, and when effects are off or at 0%. Unknown names are ignored.
+     */
+    play(name, options) {
+      if (!ctx || !state.sfxOn || state.sfxVolume === 0 || !Object.hasOwn(RECIPES, name)) return;
+      try { RECIPES[name](options); } catch { /* a sound must never break the game */ }
     },
 
     /** The page was hidden or shown again. */

@@ -3,6 +3,7 @@ import { LINKS } from '../../data/chapter3.js';
 import { KuyaJun } from '../../components/Characters.jsx';
 import { BagButton, Icon, Pill, TownCard } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 
 /** 3-7: read each address and answer Safe or Unsafe (S / U keys work too). */
 export default function LinkCheck({ wallet, onDone, onExit }) {
@@ -11,6 +12,7 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
   const [phase, setPhase] = useState('ask'); // ask | right | wrong | done
   const [announce, setAnnounce] = useState(`Link 1 of ${LINKS.length}.`);
   const continueRef = useRef(null);
+  const play = useSound();
   const link = LINKS[i];
 
   const advance = useCallback((nextResults) => {
@@ -29,6 +31,7 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
     const correct = saysSafe === link.safe;
     const next = [...results, { i, correct, saysSafe }]; // the answer itself, so the server can recheck it
     setResults(next);
+    play(correct ? 'good' : 'bad');
     if (correct) {
       setPhase('right');
       setAnnounce(`Correct! That link is ${link.safe ? 'safe' : 'unsafe'}. Plus 10 points.`);
@@ -37,7 +40,7 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
       setPhase('wrong');
       setAnnounce(`Not quite. ${link.why}`);
     }
-  }, [phase, link, results, i, advance]);
+  }, [phase, link, results, i, advance, play]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -95,8 +98,8 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-2 gap-5">
-            <button type="button" disabled={phase !== 'ask'} onClick={() => answer(true)} className={`${big} bg-town-teal`} aria-keyshortcuts="S">Safe</button>
-            <button type="button" disabled={phase !== 'ask'} onClick={() => answer(false)} className={`${big} bg-town-coral`} aria-keyshortcuts="U">Unsafe</button>
+            <button type="button" data-own-sound disabled={phase !== 'ask'} onClick={() => answer(true)} className={`${big} bg-town-teal`} aria-keyshortcuts="S">Safe</button>
+            <button type="button" data-own-sound disabled={phase !== 'ask'} onClick={() => answer(false)} className={`${big} bg-town-coral`} aria-keyshortcuts="U">Unsafe</button>
           </div>
         )}
 

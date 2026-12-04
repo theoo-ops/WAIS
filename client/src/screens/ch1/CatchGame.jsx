@@ -3,6 +3,7 @@ import { CATCH_TUNING as T, EMPTY_CAUGHT, ITEM_BY_ID, NEEDS, NEED_TOTAL, WANTS }
 import { BagButton, Icon, Pill, TownCard } from '../../components/town.jsx';
 import { Cart, ItemArt } from '../../components/Items.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 
 /* Play-area size inside the panel (the stage is a fixed 960x540, so these are real layout px). */
 const W = 866;
@@ -46,11 +47,15 @@ export default function CatchGame({ budget, onFinish, onExit, hold: held = false
   const areaRef = useRef(null);
   const finishRef = useRef(onFinish);
   finishRef.current = onFinish;
+  const play = useSound();
+  const playRef = useRef(play); // the game loop reads it from a ref, like onFinish
+  playRef.current = play;
 
   const end = useCallback(() => {
     const w = world.current;
     if (w.ended) return;
     w.ended = true;
+    if (w.time <= 0) playRef.current('timeUp');
     const { caught, wants, spent, score } = hudRef.current;
     setTimeout(() => finishRef.current({ caught, wants, spent, score }), 650);
   }, []);
@@ -62,6 +67,7 @@ export default function CatchGame({ budget, onFinish, onExit, hold: held = false
     const isNeed = !def.shiny && h.caught[item.kind] !== undefined;
     if (budget - h.spent < def.price) {
       w.pops.push({ id: w.nextId++, x: w.cartX + CART_W / 2, good: false, text: 'No money!', ttl: 0.7 });
+      playRef.current('bad');
       setAnnounce(`Not enough money for ${def.name}.`);
       return;
     }
@@ -69,6 +75,7 @@ export default function CatchGame({ budget, onFinish, onExit, hold: held = false
       ? { ...h, caught: { ...h.caught, [item.kind]: h.caught[item.kind] + 1 }, spent: h.spent + def.price, score: h.score + T.pointsNeed, last: def.name }
       : { ...h, wants: [...h.wants, item.kind], spent: h.spent + def.price, score: h.score + T.pointsWant, last: def.name };
     hudRef.current = next; // so a second catch in the same frame builds on this one
+    playRef.current(isNeed ? 'good' : 'bad');
     setHud(next);
     w.pops.push({ id: w.nextId++, x: w.cartX + CART_W / 2, good: isNeed, text: isNeed ? `+${T.pointsNeed}` : `-₱${def.price}`, ttl: 0.7 });
     setAnnounce(`${isNeed ? 'Caught' : 'Oops, a want:'} ${def.name}. Score ${next.score}. Budget ₱${budget - next.spent}.`);
@@ -86,6 +93,8 @@ export default function CatchGame({ budget, onFinish, onExit, hold: held = false
       if (!pausedRef.current && !w.ended) {
         w.time -= dt;
         if (w.time <= 0) { w.time = 0; end(); }
+        const sec = Math.ceil(w.time); // a tick for each of the last five seconds
+        if (sec !== w.lastSec) { w.lastSec = sec; if (sec > 0 && sec <= 5) playRef.current('tick'); }
         w.cartX = Math.max(0, Math.min(W - CART_W, w.cartX + w.dir * T.cartSpeed * dt));
 
         // spawn
