@@ -1,4 +1,7 @@
-/* Chapter 1: Payday Basics — content and tuning in one place. */
+/* Chapter 1: Payday Basics — UI copy. Rule data and scoring live in @wais/core (packages/core/domain/rules/grocery.js). */
+import { CATCH_TUNING, EMPTY_CAUGHT, NEEDS as CORE_NEEDS, NEED_TOTAL, WANTS as CORE_WANTS, rateRun, xpForStars } from '@wais/core';
+
+export { CATCH_TUNING, EMPTY_CAUGHT, NEED_TOTAL, rateRun, xpForStars };
 
 export const CHAPTER_TITLE = 'Chapter 1: Payday Basics';
 
@@ -35,46 +38,20 @@ export const CATCH_HOWTO = {
   ],
 };
 
-/** Shopping list: catch `need` of each. Price comes out of the budget when caught. */
-export const NEEDS = [
-  { id: 'rice', name: 'Rice', need: 1, price: 50 },
-  { id: 'eggs', name: 'Eggs', need: 2, price: 12 },
-  { id: 'soap', name: 'Soap', need: 3, price: 20 },
-  { id: 'busfare', name: 'Bus Fare', need: 2, price: 15 },
-];
-
-export const WANTS = [
-  { id: 'soda', name: 'Soda', price: 25, why: 'Soda is a treat. Water keeps you going just as well, so it is a want.' },
-  { id: 'chips', name: 'Chips', price: 20, why: 'Chips are a snack. Nice to have, but they were not on your list.' },
-  { id: 'candy', name: 'Candy', price: 10, why: 'Candy is a sweet treat, so it is a want.' },
-  { id: 'sneakers', name: 'Sneakers', price: 120, shiny: true, why: '' },
-];
-
-export const ITEM_BY_ID = Object.fromEntries([...NEEDS, ...WANTS].map((it) => [it.id, it]));
-export const NEED_TOTAL = NEEDS.reduce((n, it) => n + it.need, 0);
-export const EMPTY_CAUGHT = Object.fromEntries(NEEDS.map((it) => [it.id, 0]));
-
-export const CATCH_TUNING = {
-  seconds: 45,
-  spawnEvery: 0.85,     // s between drops
-  wantChance: 0.4,      // chance a drop is a Want
-  fallSpeed: 115,       // px/s for normal items
-  shinySpeed: 250,      // px/s for the 70% OFF sneakers
-  shinyCooldown: 7,     // s between sneaker drops
-  cartSpeed: 540,       // px/s with keys or arrow buttons
-  pointsNeed: 10,
-  pointsWant: -5,
+/** Display names and the Want explanations; quantities and prices are rule data in @wais/core. */
+const NEED_NAMES = { rice: 'Rice', eggs: 'Eggs', soap: 'Soap', busfare: 'Bus Fare' };
+const WANT_COPY = {
+  soda: { name: 'Soda', why: 'Soda is a treat. Water keeps you going just as well, so it is a want.' },
+  chips: { name: 'Chips', why: 'Chips are a snack. Nice to have, but they were not on your list.' },
+  candy: { name: 'Candy', why: 'Candy is a sweet treat, so it is a want.' },
+  sneakers: { name: 'Sneakers', why: '' },
 };
 
-/** Stars: all Needs and no Wants = 3, all Needs and up to 2 Wants = 2, otherwise 1 (0 if under half the list). */
-export function rateRun({ caught, wants }) {
-  const got = NEEDS.reduce((n, it) => n + Math.min(caught[it.id] || 0, it.need), 0);
-  const allNeeds = got === NEED_TOTAL;
-  let stars;
-  if (allNeeds) stars = wants.length === 0 ? 3 : wants.length <= 2 ? 2 : 1;
-  else stars = got >= NEED_TOTAL / 2 ? 1 : 0;
-  return { got, allNeeds, stars };
-}
+/** Shopping list: catch `need` of each. Price comes out of the budget when caught. */
+export const NEEDS = CORE_NEEDS.map((it) => ({ ...it, name: NEED_NAMES[it.id] }));
+export const WANTS = CORE_WANTS.map((it) => ({ ...it, ...WANT_COPY[it.id] }));
+
+export const ITEM_BY_ID = Object.fromEntries([...NEEDS, ...WANTS].map((it) => [it.id, it]));
 
 /** "Before you start" guide: the same rules as rateRun (under half the needs scores 0). */
 export const CATCH_RULES = [
@@ -83,8 +60,6 @@ export const CATCH_RULES = [
   { stars: 1, label: '3+ wants or a need missed' },
 ];
 export const CATCH_NOTE = 'Needs are the items on your shopping list. Wants are everything else.';
-
-export const xpForStars = (stars) => (stars ? 10 + stars * 10 : 0);
 
 export function explainRun({ wants, allNeeds, wallet }) {
   if (wants.includes('sneakers')) {

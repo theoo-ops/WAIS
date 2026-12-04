@@ -1,6 +1,12 @@
 /*
  * Characterization tests for every finish* outcome at every star level, plus isBroke and migrate.
  * They describe today's behaviour, quirks included (see README, "Decisions I made").
+ *
+ * Written against App.jsx's logic (commit 87ce13a); since the rules moved into @wais/core three things changed
+ * in the INPUTS only, never in the expected stars, XP, badges, wallet or text:
+ *   - a place must be unlocked to accept a result (new domain invariant), so states unlock it first;
+ *   - the week is replayed from its daily choices, so week runs are real, playable weeks;
+ *   - link answers carry `saysSafe`, so the core can recompute `correct`.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -16,6 +22,10 @@ const run = (caught, wants = []) => {
   return { caught, wants, spent };
 };
 const game = (over = {}) => ({ ...BLANK, player: { name: 'Ana', avatar: 'girl' }, ...over });
+const ORDER = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
+/** A game where every place up to `place` is unlocked (but nothing completed). */
+const at = (place, over = {}) => game({ unlocked: ORDER.slice(0, ORDER.indexOf(place) + 1), ...over });
+const SAFE = [true, false, false, true, false, true];
 
 describe('finishGrocery', () => {
   it('3 stars: all needs, no wants: Smart Shopper, completes grocery and unlocks home', () => {
@@ -72,31 +82,38 @@ describe('finishGrocery', () => {
 
 describe('finishWeek', () => {
   const start = { food: 150, transport: 100, savings: 100, fun: 150 };
+  /** The Week screen's log: one entry per day, `from` = the paying envelope or null. */
   const log = (froms) => froms.map((from, k) => ({ day: k + 1, title: '', from, cost: 0 }));
+  const UNLOCKED = ['grocery', 'home', 'cafe'];
 
   it('3 stars: Budget Master, wallet is the envelope total, unlocks cafe', () => {
     const end = { food: 80, transport: 70, savings: 100, fun: 40 };
-    const { game: g, result } = finishWeek(game({ wallet: 336 }), { start, end, log: log(['transport', 'food', 'fun', 'food', 'fun', null, null]) }, 500);
-    expect(g).toMatchObject({ wallet: 290, weekBudget: 500, envelopes: end, xp: 60, stars: { home: 3 }, badges: ['Budget Master'], completed: ['home'], unlocked: ['grocery', 'cafe'] });
+    const { game: g, result } = finishWeek(at('home', { wallet: 500 }), { start, end, log: log(['transport', 'food', 'fun', 'food', 'fun', null, null]) });
+    expect(g).toMatchObject({ wallet: 290, weekBudget: 500, envelopes: end, xp: 60, stars: { home: 3 }, badges: ['Budget Master'], completed: ['home'], unlocked: UNLOCKED });
     expect(result).toMatchObject({ retry: 'budget', unlockId: 'cafe', title: 'Task Completed!', stars: 3, xpGain: 60, wallet: 290, badge: 'Budget Master', unlocked: 'Internet Cafe' });
     expect(result.explanation).toMatch(/^Your Savings stayed safe/);
   });
 
   it('2 stars: savings used', () => {
-    const { game: g, result } = finishWeek(game(), { start, end: { food: 80, transport: 70, savings: 40, fun: 100 }, log: log(['savings']) }, 500);
-    expect(g).toMatchObject({ xp: 40, stars: { home: 2 } });
+    const end = { food: 80, transport: 70, savings: 40, fun: 100 };
+    const { game: g, result } = finishWeek(at('home'), { start, end, log: log(['transport', 'food', 'fun', 'food', 'savings', null, null]) });
+    expect(g).toMatchObject({ xp: 40, stars: { home: 2 }, envelopes: end });
     expect(result.explanation).toMatch(/^You dipped into Savings/);
   });
 
   it('quirk (b): 1 star still gives Budget Master, completion and the unlock', () => {
-    const { game: g, result } = finishWeek(game(), { start: { ...start, savings: 0 }, end: { food: 10, transport: 0, savings: 0, fun: 0 }, log: log([]) }, 500);
-    expect(g).toMatchObject({ xp: 20, stars: { home: 1 }, badges: ['Budget Master'], completed: ['home'], unlocked: ['grocery', 'cafe'] });
+    const lean = { food: 435, transport: 30, savings: 0, fun: 35 };
+    const end = { food: 345, transport: 0, savings: 0, fun: 0 };
+    const { game: g, result } = finishWeek(at('home'), { start: lean, end, log: log(['transport', null, null, 'food', 'food', 'fun', null]) });
+    expect(g).toMatchObject({ xp: 20, wallet: 345, envelopes: end, stars: { home: 1 }, badges: ['Budget Master'], completed: ['home'], unlocked: UNLOCKED });
     expect(result.explanation).toBe('Your Transport and Fun envelopes ran dry. Next week, put a little more there. You did not put anything in Savings. Even ₱20 a week adds up!');
   });
 
   it('replays: XP only for improvement, weekBudget stays the allowance', () => {
-    const first = finishWeek(game(), { start, end: { food: 10, transport: 0, savings: 0, fun: 0 }, log: log(['savings']) }, 500).game;
-    const again = finishWeek(first, { start, end: { food: 80, transport: 70, savings: 100, fun: 40 }, log: log([]) }, first.weekBudget);
+    const rough = { food: 70, transport: 30, savings: 250, fun: 150 };
+    const first = finishWeek(at('home'), { start: rough, log: log(['transport', 'food', 'fun', 'food', 'savings', null, null]) });
+    expect(first.result.stars).toBe(1);
+    const again = finishWeek(first.game, { start, log: log(['transport', 'food', 'fun', 'food', 'fun', null, null]) });
     expect(again.result.xpGain).toBe(40);
     expect(again.game).toMatchObject({ xp: 60, weekBudget: 500, stars: { home: 3 }, badges: ['Budget Master'] });
   });
@@ -104,23 +121,23 @@ describe('finishWeek', () => {
 
 describe('finishCafe', () => {
   const FLAGS = ['sender', 'deadline', 'grammar', 'link'];
-  const links = (wrong = []) => [0, 1, 2, 3, 4, 5].map((i) => ({ i, correct: !wrong.includes(i) }));
+  const links = (wrong = []) => [0, 1, 2, 3, 4, 5].map((i) => ({ i, correct: !wrong.includes(i), saysSafe: wrong.includes(i) ? !SAFE[i] : SAFE[i] }));
 
   it('3 stars: Phish Spotter, villain revealed, unlocks the mall; wallet untouched', () => {
-    const { game: g, result } = finishCafe(game({ wallet: 290 }), { flags: FLAGS, links: links() });
-    expect(g).toMatchObject({ wallet: 290, xp: 60, stars: { cafe: 3 }, badges: ['Phish Spotter'], villain: 'Mr. Phish', completed: ['cafe'], unlocked: ['grocery', 'mall'] });
+    const { game: g, result } = finishCafe(at('cafe', { wallet: 290 }), { flags: FLAGS, links: links() });
+    expect(g).toMatchObject({ wallet: 290, xp: 60, stars: { cafe: 3 }, badges: ['Phish Spotter'], villain: 'Mr. Phish', completed: ['cafe'], unlocked: ['grocery', 'home', 'cafe', 'mall'] });
     expect(result).toMatchObject({ retry: 'email', unlockId: 'mall', stars: 3, xpGain: 60, wallet: 290, badge: 'Phish Spotter', unlocked: 'Mall' });
     expect(result.explanation).toBe('You spotted every red flag. Remember: pause, read slowly, and verify through the official channel.');
   });
 
   it('2 stars: explanation names the missed flag', () => {
-    const { result } = finishCafe(game(), { flags: ['sender', 'deadline', 'link'], links: links() });
+    const { result } = finishCafe(at('cafe'), { flags: ['sender', 'deadline', 'link'], links: links() });
     expect(result.stars).toBe(2);
     expect(result.explanation).toMatch(/^You missed the bad grammar in the email\./);
   });
 
   it('1 star: explanation is the lesson of the last wrong link', () => {
-    const { game: g, result } = finishCafe(game(), { flags: [], links: links([1, 2]) });
+    const { game: g, result } = finishCafe(at('cafe'), { flags: [], links: links([1, 2]) });
     expect(g).toMatchObject({ xp: 20, stars: { cafe: 1 }, completed: ['cafe'] });
     expect(result.explanation).toMatch(/^The link said 'paypa1\.com'/);
   });
@@ -128,14 +145,14 @@ describe('finishCafe', () => {
 
 describe('finishScammed / finishSafe (Chapter 4)', () => {
   it('Shop A changes nothing and offers retry only', () => {
-    const g = game({ wallet: 290, xp: 100 });
+    const g = at('mall', { wallet: 290, xp: 100 });
     const out = finishScammed(g);
     expect(out.game).toBe(g);
     expect(out.result).toMatchObject({ retry: 'shops', retryOnly: true, title: 'Try Again!', stars: 0, xpGain: 0, wallet: 290, badge: null, unlocked: null });
   });
 
   it('Shop B: 3 stars, 60 XP the first time only, Scam Buster, unlocks the bank', () => {
-    const first = finishSafe(game({ unlocked: ['grocery', 'home', 'cafe', 'mall'] }));
+    const first = finishSafe(at('mall'));
     expect(first.game).toMatchObject({ xp: 60, stars: { mall: 3 }, badges: ['Scam Buster'], completed: ['mall'], unlocked: ['grocery', 'home', 'cafe', 'mall', 'bank'] });
     expect(first.result).toMatchObject({ unlockId: 'bank', stars: 3, xpGain: 60, badge: 'Scam Buster', unlocked: 'Bank' });
     const again = finishSafe(first.game);
@@ -148,13 +165,13 @@ describe('finishBank (Chapter 5)', () => {
   it.each([
     [false, false, 1], [true, false, 2], [false, true, 2], [true, true, 3],
   ])('goal %s, security %s: %i stars', (goalFirstTry, securityFirstTry, stars) => {
-    const { game: g, result } = finishBank(game(), { goalFirstTry, securityFirstTry });
-    expect(g).toMatchObject({ xp: 60, stars: { bank: stars }, badges: ['Smart Saver', 'Secure Account'], completed: ['bank'], unlocked: ['grocery', 'townhall'] });
+    const { game: g, result } = finishBank(at('bank'), { goalFirstTry, securityFirstTry });
+    expect(g).toMatchObject({ xp: 60, stars: { bank: stars }, badges: ['Smart Saver', 'Secure Account'], completed: ['bank'], unlocked: [...ORDER] });
     expect(result).toMatchObject({ retry: 'saving', unlockId: 'townhall', stars, xpGain: 60, badge: 'Smart Saver', unlocked: 'Town Hall' });
   });
 
   it('flat XP once; stars keep the best', () => {
-    const first = finishBank(game(), { goalFirstTry: true, securityFirstTry: true }).game;
+    const first = finishBank(at('bank'), { goalFirstTry: true, securityFirstTry: true }).game;
     const again = finishBank(first, { goalFirstTry: false, securityFirstTry: false });
     expect(again.result).toMatchObject({ xpGain: 0, stars: 1 });
     expect(again.game).toMatchObject({ xp: 60, stars: { bank: 3 } });
@@ -163,13 +180,13 @@ describe('finishBank (Chapter 5)', () => {
 
 describe('finishPayslip (Chapter 6)', () => {
   it.each([[0, 3], [1, 2], [2, 2], [3, 1], [12, 1]])('%i mistakes: %i stars', (mistakes, stars) => {
-    const { game: g, result } = finishPayslip(game(), { mistakes });
-    expect(g).toMatchObject({ xp: 60, stars: { townhall: stars }, badges: ['Tax Aware', 'Bookkeeper'], completed: ['townhall'], unlocked: ['grocery'] });
+    const { game: g, result } = finishPayslip(at('townhall'), { mistakes });
+    expect(g).toMatchObject({ xp: 60, stars: { townhall: stars }, badges: ['Tax Aware', 'Bookkeeper'], completed: ['townhall'], unlocked: [...ORDER] });
     expect(result).toMatchObject({ retry: 'payslip', unlockId: null, stars, xpGain: 60, badge: 'Tax Aware', badge2: 'Bookkeeper', unlocked: null });
   });
 
   it('flat XP once', () => {
-    const first = finishPayslip(game(), { mistakes: 4 }).game;
+    const first = finishPayslip(at('townhall'), { mistakes: 4 }).game;
     const again = finishPayslip(first, { mistakes: 0 });
     expect(again.result.xpGain).toBe(0);
     expect(again.game).toMatchObject({ xp: 60, stars: { townhall: 3 } });

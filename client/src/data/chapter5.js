@@ -1,4 +1,8 @@
-/* Chapter 5: Bank — saving goals and account security. Content and tuning in one place. */
+/* Chapter 5: Bank — saving goals and account security. UI copy and the instant password check; XP, badges and
+   scoring live in @wais/core (packages/core/domain/rules/bank.js). */
+import { BANK_BADGE, BANK_XP, rateBank } from '@wais/core';
+
+export { BANK_BADGE, BANK_XP, rateBank };
 
 export const CHAPTER5_TITLE = 'Chapter 5: Bank';
 
@@ -54,12 +58,7 @@ export function securityHint({ rules }, twoStep, otp) {
   return null;
 }
 
-export const BANK_XP = 60;
-export const BANK_BADGE = 'Smart Saver';
 export const EXPLAIN_BANK = 'You set a saving goal, built a strong password and kept your OTP private. That keeps your money safe.';
-
-/** 3 stars: goal reached and the password passed on the first Check; 2: one of those; 1: finished. */
-export const rateBank = ({ goalFirstTry, securityFirstTry }) => 1 + Number(goalFirstTry) + Number(securityFirstTry);
 
 /** "Before you start" guide: the same rules as rateBank. */
 export const BANK_RULES = [

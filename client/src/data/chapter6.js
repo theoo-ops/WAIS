@@ -1,4 +1,8 @@
-/* Chapter 6: Payslip — reading a payslip at the Town Hall office. Content and tuning in one place. */
+/* Chapter 6: Payslip — reading a payslip at the Town Hall office. UI copy; XP, badges and scoring live in
+   @wais/core (packages/core/domain/rules/townhall.js). */
+import { MAX_PAYSLIP_MISTAKES, PAYSLIP_BADGES, PAYSLIP_XP, ratePayslip } from '@wais/core';
+
+export { MAX_PAYSLIP_MISTAKES, PAYSLIP_BADGES, PAYSLIP_XP, ratePayslip };
 
 export const CHAPTER6_TITLE = 'Chapter 6: Office';
 
@@ -91,12 +95,7 @@ export const QUIZ = [
 
 export const peso = (n) => `₱${n.toLocaleString('en-US')}`;
 
-export const PAYSLIP_XP = 60;
-export const PAYSLIP_BADGES = ['Tax Aware', 'Bookkeeper'];
 export const EXPLAIN_PAYSLIP = 'You read your payslip, kept a ledger and learned why filing matters. Now you know where your pay goes.';
-
-/** 3 stars with no mistakes, 2 with up to two, otherwise 1. */
-export const ratePayslip = (mistakes) => (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1);
 
 /** "Before you start" guide: the same rules as ratePayslip. */
 export const PAYSLIP_RULES = [

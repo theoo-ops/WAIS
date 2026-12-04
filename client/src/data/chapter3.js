@@ -1,4 +1,7 @@
-/* Chapter 3: Unknown Number — phishing awareness. Content and tuning in one place. */
+/* Chapter 3: Unknown Number — phishing awareness. UI copy; which links are safe and the scoring live in @wais/core (packages/core/domain/rules/cafe.js). */
+import { LINKS_SAFE, rateCafe, xpForCafe } from '@wais/core';
+
+export { rateCafe, xpForCafe };
 
 /** 3-2 to 3-4: one story sequence across your home and the Internet Cafe. */
 export const STORY = [
@@ -45,34 +48,27 @@ export const PHISH_HOWTO = {
  * 3-7 link set. `mark` = [start, end) of the characters to underline when the player gets it wrong.
  * `why` is the caption after a wrong answer; `lesson` feeds the results explanation.
  */
-export const LINKS = [
-  { url: 'https://www.safebank.com/login', safe: true, mark: [12, 24],
+const LINK_COPY = [
+  { url: 'https://www.safebank.com/login', mark: [12, 24],
     why: 'This is the real safebank.com address. Every letter checks out.',
     lesson: "'safebank.com' was the real site. Read carefully, but real addresses are safe to trust." },
-  { url: 'http://safebank-verify.xyz/login', safe: false, mark: [7, 26],
+  { url: 'http://safebank-verify.xyz/login', mark: [7, 26],
     why: 'That is safebank-verify.xyz, not safebank.com!',
     lesson: "The link said 'safebank-verify.xyz', which is not safebank.com. Scammers add extra words to look official. Don't click, report it, and verify through the official channel." },
-  { url: 'https://www.paypa1.com/login', safe: false, mark: [17, 18],
+  { url: 'https://www.paypa1.com/login', mark: [17, 18],
     why: "That's a number 1, not an l!",
     lesson: "The link said 'paypa1.com' with a number 1 instead of an L. Scammers rely on you reading fast. Don't click, report it, and verify through the official channel." },
-  { url: 'https://www.paypal.com/help', safe: true, mark: [12, 22],
+  { url: 'https://www.paypal.com/help', mark: [12, 22],
     why: 'This one is the real paypal.com. Every letter checks out.',
     lesson: "'paypal.com' was the real site. Read carefully, but real addresses are safe to trust." },
-  { url: 'https://www.safeb4nk.com/free-gift', safe: false, mark: [17, 18],
+  { url: 'https://www.safeb4nk.com/free-gift', mark: [17, 18],
     why: "That's a number 4, not an a! And a free gift is too good to be true.",
     lesson: "The link said 'safeb4nk.com' with a 4 instead of an A, and promised a free gift. Don't click, report it, and verify through the official channel." },
-  { url: 'https://shop.safebank.com/orders', safe: true, mark: [8, 25],
+  { url: 'https://shop.safebank.com/orders', mark: [8, 25],
     why: '"shop." is part of safebank.com, so this one is real.',
     lesson: "'shop.safebank.com' was real: 'shop.' sits in front of the true safebank.com name. Read the part just before .com." },
 ];
-
-/** Stars: 3 = all four flags and 5+ links right; 2 = 3+ flags and 4+ links; otherwise 1. */
-export function rateCafe({ flags, links }) {
-  const right = links.filter((l) => l.correct).length;
-  const n = flags.length;
-  const stars = n === 4 && right >= 5 ? 3 : n >= 3 && right >= 4 ? 2 : 1;
-  return { stars, right };
-}
+export const LINKS = LINK_COPY.map((l, i) => ({ ...l, safe: LINKS_SAFE[i] }));
 
 /** "Before you start" guide: the same rules as rateCafe (4 red flags in the email, 6 links to judge). */
 export const CAFE_RULES = [
@@ -81,8 +77,6 @@ export const CAFE_RULES = [
   { stars: 1, label: 'Fewer than that' },
 ];
 export const CAFE_NOTE = 'Flags are the red flags you spot in the email. Links are the links you judge correctly.';
-
-export const xpForCafe = (stars) => stars * 20;
 
 export function explainCafe({ flags, links }) {
   const lastWrong = [...links].reverse().find((l) => !l.correct);

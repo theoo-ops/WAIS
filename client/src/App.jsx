@@ -91,8 +91,8 @@ export default function App() {
     setResult(r);
     setScreen('result');
   }
-  const finishGrocery = (run) => show(outcomes.finishGrocery(game, run, budget));
-  const finishWeek = (run) => show(outcomes.finishWeek(game, run, allowance));
+  const finishGrocery = (run) => show(outcomes.finishGrocery(game, run));
+  const finishWeek = (run) => show(outcomes.finishWeek(game, run));
   const finishCafe = () => show(outcomes.finishCafe(game, { flags, links }));
   /** Chapter 4, Shop A: the seller vanished. No rewards; Retry goes back to the shops. */
   const finishScammed = () => show(outcomes.finishScammed(game));
