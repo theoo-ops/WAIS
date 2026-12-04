@@ -139,7 +139,11 @@ const pillBase = 'h-[40px] touch-manipulation select-none rounded-full px-5 pt-0
 
 function Choice({ children, onClick }) {
   return (
-    <button type="button" onClick={onClick} className={`${pillBase} px-4 text-[15px] bg-[#8ED9BC] shadow-[0_4px_0_#5CAE90] hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-[0_1px_0_#5CAE90]`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${pillBase} px-4 text-[15px] bg-vn-btn shadow-[0_4px_0_#C9822B] hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-[0_1px_0_#C9822B]`}
+    >
       {children}
     </button>
   );
