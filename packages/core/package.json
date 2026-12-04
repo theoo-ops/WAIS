@@ -1,0 +1,12 @@
+{
+  "name": "@wais/core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "WAIS domain and application core. Pure JavaScript: no Node, browser, Express, pg or React imports.",
+  "exports": {
+    ".": "./index.js",
+    "./testing": "./testing/index.js"
+  },
+  "sideEffects": false
+}

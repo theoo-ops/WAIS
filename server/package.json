@@ -1,0 +1,14 @@
+{
+  "name": "@wais/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../.env src/main.js",
+    "start": "node --env-file-if-exists=../.env src/main.js",
+    "db:migrate": "node --env-file-if-exists=../.env src/adapters/outbound/postgres/migrate.js"
+  },
+  "dependencies": {
+    "@wais/core": "*"
+  }
+}
