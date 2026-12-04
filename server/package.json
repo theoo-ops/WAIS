@@ -9,6 +9,12 @@
     "db:migrate": "node --env-file-if-exists=../.env src/adapters/outbound/postgres/migrate.js"
   },
   "dependencies": {
-    "@wais/core": "*"
+    "@wais/core": "*",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1"
   }
 }
