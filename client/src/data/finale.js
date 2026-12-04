@@ -1,4 +1,8 @@
-/* Finale: The Final Scam — one last phishing text, then Brightville celebrates. Content in one place. */
+/* Finale: The Final Scam — one last phishing text, then Brightville celebrates. UI copy; the badge list and
+   finalStats live in @wais/core (packages/core/domain/finalStats.js). */
+import { ALL_BADGES, finalStats } from '@wais/core';
+
+export { ALL_BADGES, finalStats };
 
 export const FINALE_TITLE = 'Finale: The Final Scam';
 export const CELEBRATE_TITLE = 'Finale: Brightville Celebrates';
@@ -37,17 +41,3 @@ export const BEATS = [
 ];
 
 export const celebrateLine = (name) => `You did it, ${name}! You survived the month, built your savings, and didn't get scammed. Brightville is proud of you.`;
-
-/** All eight badges across the game, in chapter order. */
-export const ALL_BADGES = ['Smart Shopper', 'Budget Master', 'Phish Spotter', 'Scam Buster', 'Smart Saver', 'Secure Account', 'Tax Aware', 'Bookkeeper'];
-const CHAPTERS = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
-
-export function finalStats(game) {
-  const stars = CHAPTERS.reduce((a, id) => a + (game.stars?.[id] || 0), 0);
-  return {
-    saved: 1500,
-    scams: 4,
-    accuracy: Math.round((stars / (CHAPTERS.length * 3)) * 100),
-    badges: ALL_BADGES.filter((b) => game.badges?.includes(b)),
-  };
-}

@@ -27,7 +27,7 @@ export default function LinkCheck({ wallet, onDone, onExit }) {
   const answer = useCallback((saysSafe) => {
     if (phase !== 'ask') return;
     const correct = saysSafe === link.safe;
-    const next = [...results, { i, correct }];
+    const next = [...results, { i, correct, saysSafe }]; // the answer itself, so the server can recheck it
     setResults(next);
     if (correct) {
       setPhase('right');

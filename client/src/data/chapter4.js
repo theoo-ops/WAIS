@@ -1,4 +1,7 @@
-/* Chapter 4: Too Good to Be True — spotting scam online shops. Content and tuning in one place. */
+/* Chapter 4: Too Good to Be True — spotting scam online shops. UI copy; XP and the badge live in @wais/core (packages/core/domain/rules/mall.js). */
+import { MALL_BADGE, MALL_XP } from '@wais/core';
+
+export { MALL_BADGE, MALL_XP };
 
 export const CHAPTER4_TITLE = 'Chapter 4: Too Good to Be True';
 export const ROOM_TITLE = 'Chapter 4: Your Room';
@@ -74,8 +77,6 @@ export const SAFE_BEATS = [
 
 export const SCAM_STEPS = ['Save the screenshots', 'Report the seller', 'Contact your bank or e‑wallet'];
 
-export const MALL_XP = 60;
-export const MALL_BADGE = 'Scam Buster';
 export const EXPLAIN_SCAMMED = 'The seller refused cash on delivery.';
 export const EXPLAIN_SAFE = 'Shop B had a fair price, real reviews and safe payment options.';
 

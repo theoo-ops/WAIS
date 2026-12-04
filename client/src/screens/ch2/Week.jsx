@@ -1,17 +1,16 @@
 import { useState } from 'react';
-import { ENVELOPES, ENV_BY_ID, WEEK } from '../../data/chapter2.js';
+import { ENVELOPES, ENV_BY_ID, WEEK, weekOptions } from '../../data/chapter2.js';
 import { BagButton, CountTo, Icon, Pill, TownCard } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
 
-/** Options for a day, with a free fallback if nothing on the list is affordable. */
+/** Options for a day, with a free fallback if nothing on the list is affordable (the rule itself is weekOptions in @wais/core). */
 function optionsFor(ev, bal) {
-  const opts = ev.options.map((o) => {
-    if (!o.from) return { ...o, ok: true };
+  return weekOptions(ev, bal).map((o) => {
+    if (o.skip) return { ...o, title: 'Skip it', sub: 'Not enough money, ₱0' };
+    if (!o.from) return o;
     const env = ENV_BY_ID[o.from];
-    return { ...o, title: `Pay from ${env.label}`, sub: `₱${ev.cost} from ${env.label}`, ok: bal[o.from] >= ev.cost, why: `Not enough in ${env.label}!` };
+    return { ...o, title: `Pay from ${env.label}`, sub: `₱${ev.cost} from ${env.label}`, why: `Not enough in ${env.label}!` };
   });
-  if (!opts.some((o) => o.ok)) opts.push({ from: null, title: 'Skip it', sub: 'Not enough money, ₱0', ok: true });
-  return opts;
 }
 
 /** 2-5: one event per day; pick which envelope pays. */

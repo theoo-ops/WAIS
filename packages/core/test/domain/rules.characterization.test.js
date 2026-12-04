@@ -1,14 +1,14 @@
 /*
  * Characterization tests: they pin down what the scoring rules do TODAY, quirks included,
- * so moving them into packages/core cannot change a single star or XP point.
+ * so moving them into packages/core cannot change a single star or XP point. Written against client/src/data
+ * before the move (commit 87ce13a) and kept unchanged apart from the import.
  */
 import { describe, expect, it } from 'vitest';
-import { NEEDS, NEED_TOTAL, rateRun, xpForStars } from './chapter1.js';
-import { WEEK, rateWeek, xpForWeek } from './chapter2.js';
-import { LINKS, rateCafe, xpForCafe } from './chapter3.js';
-import { rateBank } from './chapter5.js';
-import { ratePayslip } from './chapter6.js';
-import { ALL_BADGES, finalStats } from './finale.js';
+import {
+  ALL_BADGES, LINKS_SAFE, NEEDS, NEED_TOTAL, WEEK, finalStats, rateBank, rateCafe, ratePayslip, rateRun, rateWeek, xpForCafe, xpForStars, xpForWeek,
+} from '../../index.js';
+
+const LINKS = LINKS_SAFE.map((safe) => ({ safe }));
 
 const ALL_NEEDS = { rice: 1, eggs: 2, soap: 3, busfare: 2 };
 
