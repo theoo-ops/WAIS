@@ -48,9 +48,9 @@ const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
  * The screen flow. Progress lives in the game store (created in main.jsx with a ProgressGateway); this component
  * keeps only UI state (screen, round, result, allowance, flags, shop...) and stays as presentational as before.
  */
-export default function App({ store }) {
+export default function App({ store, initialScreen = 'start' }) {
   const { game, welcomeBack, sync, pending, legacy } = useGameStore(store);
-  const [screen, setScreen] = useState('start');
+  const [screen, setScreen] = useState(initialScreen);
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0); // remounts a mini-game on Retry
@@ -59,7 +59,7 @@ export default function App({ store }) {
   const [flags, setFlags] = useState([]);
   const [links, setLinks] = useState([]);
   const [celebrate, setCelebrate] = useState(null); // place id just unlocked, for the map's unlock moment
-  const [shop, setShop] = useState(null); // Chapter 4: 'A' (scam) or 'B' (safe)
+  const [shop, setShop] = useState(initialScreen === 'chat' ? 'A' : null); // Chapter 4: 'A' (scam) or 'B' (safe)
   const [bankRun, setBankRun] = useState({ goalFirstTry: false, securityFirstTry: false }); // Chapter 5
 
   /** A mini-game ended: the store scores it (same rules as the server) and saves it; show the Result screen. */
