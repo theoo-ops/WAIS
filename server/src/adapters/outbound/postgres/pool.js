@@ -5,7 +5,8 @@ import pg from 'pg';
  * @param {{ connectionString: string, max?: number }} options
  */
 export function createPool({ connectionString, max = 10 }) {
-  const pool = new pg.Pool({ connectionString, max });
+  // idle connections close after 10 s, so short-lived serverless instances do not hold them open
+  const pool = new pg.Pool({ connectionString, max, idleTimeoutMillis: 10_000 });
   // An idle client erroring (e.g. the database restarted) must not crash the process; the next query reconnects.
   pool.on('error', () => {});
   return pool;

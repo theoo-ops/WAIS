@@ -1,6 +1,6 @@
 /*
  * The client's composition root: the only file that picks a ProgressGateway adapter and wires it into the store.
- *   VITE_GATEWAY=http  (default) -> the Express API at VITE_API_URL
+ *   VITE_GATEWAY=http  (default) -> the Express API at VITE_API_URL (same origin /api when deployed)
  *   VITE_GATEWAY=local           -> @wais/core in this browser, on localStorage (`npm run dev:local`)
  */
 import React from 'react';
@@ -12,9 +12,18 @@ import { createGameStore } from './store/createGameStore.js';
 import { createAudio } from './audio/createAudio.js';
 import './index.css';
 
-let gateway = import.meta.env.VITE_GATEWAY === 'local'
+// Where the API is: VITE_API_URL if set; otherwise the dev API locally, and the same origin (/api) when deployed
+// (on Vercel the API is a function on the game's own domain).
+const apiUrl = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:3001' : '');
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/;
+// Safety net: a deployed page can never reach an API on "localhost" (that is the visitor's own computer), so
+// rather than a permanent offline notice it falls back to playing in this browser.
+const unreachableApi = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])([:/]|$)/i.test(apiUrl) && !LOCAL_HOST.test(location.hostname);
+if (unreachableApi) console.warn(`[wais] ${apiUrl} cannot be reached from ${location.host}; saving in this browser instead. Set VITE_API_URL or leave it unset to use /api.`);
+
+let gateway = import.meta.env.VITE_GATEWAY === 'local' || unreachableApi
   ? createLocalProgressGateway()
-  : createHttpProgressGateway({ baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:3001' });
+  : createHttpProgressGateway({ baseUrl: apiUrl });
 let storage = globalThis.localStorage;
 let devScreen = null;
 let DevToggle = null;

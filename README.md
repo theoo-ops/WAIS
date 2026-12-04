@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 240 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 242 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -145,6 +145,27 @@ results, a lost player, legacy import).
 Integration tests use `TEST_DATABASE_URL` when it is set (for example the compose `wais_test` database; its
 tables are TRUNCATEd), otherwise an in-process PGlite behind its wire-protocol socket, so the real `pg` driver,
 migrations and SQL run without Docker.
+
+## Deploying to Vercel (game + API + Postgres)
+
+One Vercel project serves everything on one domain: the built game from `client/dist`, and the API as a Vercel
+Function at `/api` (`api/index.js` → `server/src/serverless.js`). Same origin means no CORS setup and no
+mixed-content problems. `vercel.json` holds the build settings, and each deploy runs the SQL migrations once
+(`npm run vercel-build` = `db:migrate` then `build`).
+
+1. **Add a database.** In the Vercel project, open **Storage** → create or connect **Neon** (Postgres) and connect
+   it to the project for Production and Preview. That sets `DATABASE_URL` (pooled, used by the API) and
+   `DATABASE_URL_UNPOOLED` (direct, used by migrations).
+2. **Project settings.** **Root Directory**: the repository root (leave it empty, not `client`). **Framework
+   Preset**: Other (`vercel.json` overrides the build and output settings anyway).
+3. **Environment variables.** Do **not** set `VITE_API_URL` (unset means "same origin, `/api`"), and leave
+   `VITE_GATEWAY` unset or set to `http`. Optional: `DATABASE_POOL_MAX` (default 3 per function instance).
+4. **Deploy** (push the branch, or redeploy). Check `https://<your-app>.vercel.app/api/health`: it should answer
+   `{"status":"ok","database":"ok"}`.
+
+If the database is not connected yet, the build stops at the migration step with a clear message, and
+`/api/health` answers 503. As a safety net, a deployed page that still points at an API on `localhost` (which a
+visitor's browser can never reach) plays in browser-only mode instead of showing a permanent offline notice.
 
 ## HTTP API
 
