@@ -159,3 +159,47 @@ describe('press sounds', () => {
     expect(zero.ctx.oscillators).toHaveLength(0);
   });
 });
+
+describe('mini-game sound effects', () => {
+  const quiet = () => setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
+
+  it('knows every sound the screens use', () => {
+    expect(quiet().music.sounds).toEqual(['good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock', 'buzz']);
+  });
+  it('plays each one once unlocked, and stays silent before', () => {
+    const { music, ctx } = quiet();
+    music.play('good');
+    expect(ctx.oscillators).toHaveLength(0);
+    music.unlock();
+    for (const name of music.sounds) {
+      const before = ctx.oscillators.length;
+      music.play(name);
+      expect(ctx.oscillators.length, name).toBeGreaterThan(before);
+    }
+  });
+  it('the win fanfare has one note per star plus the last', () => {
+    const { music, ctx } = quiet();
+    music.unlock();
+    music.play('win', { stars: 1 });
+    expect(ctx.oscillators).toHaveLength(2);
+    music.play('win', { stars: 3 });
+    expect(ctx.oscillators).toHaveLength(6);
+  });
+  it('the buzzer is a motor and a rattle that last as long as asked', () => {
+    const { music, ctx } = quiet();
+    music.unlock();
+    music.play('buzz', { duration: 0.42 });
+    expect(ctx.oscillators.map((o) => o.type)).toEqual(['sawtooth', 'square']);
+    expect(ctx.oscillators[0].stop).toHaveBeenCalledWith(expect.closeTo(0.44, 5));
+  });
+  it('respects the sound-effects switch and ignores unknown names', () => {
+    const { music, ctx } = setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false, sfxOn: false }) });
+    music.unlock();
+    music.play('good');
+    music.play('buzz');
+    expect(ctx.oscillators).toHaveLength(0);
+    music.setSfxOn(true);
+    expect(() => music.play('kazoo')).not.toThrow();
+    expect(ctx.oscillators).toHaveLength(0);
+  });
+});

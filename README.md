@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 235 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 240 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -249,19 +249,29 @@ check runs client-side, and nothing typed is sent, logged or stored.
     `GET /final-stats`), so the screen is unchanged.
 19. The API runs migrations on start (`MIGRATE_ON_START=true`). Turn it off if you migrate separately.
 
-## Music, press sounds and settings
+## Music, sound effects and settings
 
 The title screen and the map have a round music button that opens **Settings**, with two rows: **Background
-music** and **Press sounds**, each with an on/off switch and a volume slider. Choices are saved on the device
+music** and **Sound effects**, each with an on/off switch and a volume slider. Choices are saved on the device
 (`localStorage` key `wais-settings-v1`).
 
 Everything is synthesized with the Web Audio API (`client/src/audio/`), so there are no audio files to license or
-download. The music is an original 16-bar loop (`song.js`). Press sounds are a soft, short "pop" with a slight random
-pitch, played on pointer-down for every enabled button, switch and link from one delegated listener in
-`client/src/main.jsx`, and for Enter/Space on a focused button. Game keys (arrows, S/U, Escape) stay silent.
-Browsers allow sound only after the player interacts, so audio unlocks on the first click or key press (that press
-is heard too); the music pauses while the tab is hidden. To use recorded audio instead, replace the voices in
-`createAudio.js`; the settings and UI stay the same.
+download. Browsers allow sound only after the player interacts, so audio unlocks on the first click or key press
+(that press is heard too); the music pauses while the tab is hidden.
+
+- **Music:** an original 16-bar loop (`song.js`).
+- **Press sounds:** a soft "pop" with a slight random pitch on pointer-down for every enabled button, switch and
+  link, from one delegated listener in `client/src/main.jsx` (and Enter/Space on a focused button). Game keys stay
+  silent. Buttons marked `data-own-sound` skip it because their result plays its own sound.
+- **Mini-game sounds** (`audio.play(name)`, reached by screens through `useSound()` in `SoundContext.jsx`):
+  `good` (a Need caught, a red flag found, a right answer), `bad` (a Want, a decoy, a wrong answer, falling short),
+  `coin` (an envelope pays, a weekly deposit), `tick` (the last five seconds of a timer), `timeUp`, `message` (the
+  seller writes), `win` (one note per star on the Result screen) and `lose` (0 stars), and `unlock` (a new place
+  on the map).
+- **Phone buzzer:** the Prologue phone and the Chapter 3 suspicious text buzz in step with their shake animation
+  (`useBuzz`), up to four times, and stop when the scene moves on.
+
+To use recorded audio instead, replace the recipes in `createAudio.js`; the settings, hooks and UI stay the same.
 
 ## /break-ui (dev only)
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FLAGS } from '../../data/chapter3.js';
 import { KuyaJun } from '../../components/Characters.jsx';
 import { BagButton, Icon, Pill } from '../../components/town.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
 
 /**
@@ -13,6 +14,7 @@ function Hot({ flag, found, hint, pulse, label, onFind, className = '', children
     <button
       type="button"
       data-hot
+      data-own-sound
       aria-label={`${label}${isFound ? ', flagged' : ', tap to flag'}`}
       aria-pressed={isFound}
       onClick={() => onFind(flag)}
@@ -31,6 +33,7 @@ function Hot({ flag, found, hint, pulse, label, onFind, className = '', children
 /** 3-6: tap the suspicious parts of the email; they tick off the Red-Flag Checklist. */
 export default function EmailInspect({ wallet, onDone, onExit }) {
   const [found, setFound] = useState([]);
+  const play = useSound();
   const [message, setMessage] = useState(null); // { text, good }
   const [pulse, setPulse] = useState(false);
   const [triedOnce, setTriedOnce] = useState(false);
@@ -50,6 +53,7 @@ export default function EmailInspect({ wallet, onDone, onExit }) {
   }, [message]);
 
   function find(flag) {
+    if (!found.includes(flag)) play('good');
     setFound((prev) => {
       if (prev.includes(flag)) return prev;
       const next = [...prev, flag];
@@ -67,6 +71,7 @@ export default function EmailInspect({ wallet, onDone, onExit }) {
   }
 
   function submit() {
+    play(found.length === FLAGS.length ? 'good' : 'bad');
     if (found.length === FLAGS.length) {
       setMessage({ text: 'Great eye, detective!', good: true });
       setAnnounce('Great eye, detective! All four red flags found.');
@@ -147,7 +152,7 @@ export default function EmailInspect({ wallet, onDone, onExit }) {
       <p className="absolute left-[662px] top-[324px] grid h-[38px] w-[255px] place-items-center rounded-full border-2 border-[#E8C27A] bg-town-butter font-display text-[15px] font-bold leading-none text-town-ink" aria-hidden>
         <span className="pt-0.5">Found {found.length} of 4</span>
       </p>
-      <Pill tone="orange" disabled={!found.length} onClick={submit} className="absolute left-[662px] top-[376px] h-[52px] w-[255px] text-[21px] font-extrabold">
+      <Pill tone="orange" data-own-sound disabled={!found.length} onClick={submit} className="absolute left-[662px] top-[376px] h-[52px] w-[255px] text-[21px] font-extrabold">
         {triedOnce && found.length < FLAGS.length ? 'Continue anyway' : 'Submit'}
       </Pill>
 

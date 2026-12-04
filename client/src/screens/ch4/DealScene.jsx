@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { DEAL_AD, DEAL_DECOYS, DEAL_END, DEAL_FLAGS, DEAL_LINES, DEAL_PAGE, DEAL_TIMER, FACE, ROOM_TITLE } from '../../data/chapter4.js';
 import { AteBea, Avatar } from '../../components/Characters.jsx';
 import { Icon, Pill, useScreenFocus } from '../../components/town.jsx';
@@ -64,6 +65,7 @@ function Hot({ id, label, play, found, hint, shake, onTap, className = '', child
     <button
       key={shake?.id === id ? `${id}-${shake.n}` : id}
       type="button"
+      data-own-sound
       onClick={() => onTap(id)}
       aria-label={`${label}${n ? ', red flag found' : ''}`}
       className={`relative block w-full touch-manipulation rounded-lg text-left transition-colors hover:bg-town-mint/60 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-town-ink ${ring} ${shake?.id === id ? 'motion-safe:animate-shake' : ''} ${className}`}
@@ -193,6 +195,7 @@ export default function DealScene({ player, name = 'Player', onDone }) {
   const [beat, setBeat] = useState(0);
   const [choice, setChoice] = useState(null); // 'A' | 'B'
   const [found, setFound] = useState([]);
+  const playSound = useSound(); // (`play` already means "the page is live" here)
   const [msg, setMsg] = useState(DEAL_LINES.spotIntro);
   const [hint, setHint] = useState(null);
   const [shake, setShake] = useState(null);
@@ -239,11 +242,13 @@ export default function DealScene({ player, name = 'Player', onDone }) {
     if (DEAL_DECOYS[id]) {
       setShake((s) => ({ id, n: (s?.n || 0) + 1 }));
       setMsg(DEAL_DECOYS[id].text);
+      playSound('bad');
       return;
     }
     if (found.includes(id)) { setMsg(DEAL_FLAGS[id].text); return; }
     const nextFound = [...found, id];
     setFound(nextFound);
+    playSound('good');
     if (hint === id) setHint(null);
     setFace(nextFound.length % 2 ? FACE.surprised : FACE.worried);
     setMsg(nextFound.length === FLAG_KEYS.length ? `${DEAL_FLAGS[id].text} ${DEAL_LINES.allFound}` : DEAL_FLAGS[id].text);
