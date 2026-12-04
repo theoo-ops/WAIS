@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { GOALS, WEEKLY, WEEKS } from '../../data/chapter5.js';
-import { Icon } from '../../components/town.jsx';
+import { Icon, Pill } from '../../components/town.jsx';
 import { BankPanel, CarlaTip, Chip, StatRow } from './Panel.jsx';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * 5-4: pick a goal and a weekly amount, then watch four weeks of saving play out.
- * "What if you skip a week?" previews the result of missing one week.
+ * "Skip 1 week?" previews the result of missing one week.
  */
 export default function Saving({ wallet, onDone, onExit }) {
   const [goalId, setGoalId] = useState(null);
@@ -37,15 +37,25 @@ export default function Saving({ wallet, onDone, onExit }) {
     setPhase('running');
   }
 
+  const nudgeWeekly = (delta) => {
+    setWeekly((w) => Math.max(WEEKLY.min, Math.min(WEEKLY.max, w + delta)));
+    setSkip(false);
+  };
+
   const week = Math.min(weeksDone + (phase === 'running' ? 1 : 0), WEEKS) || 1;
   const projected = skip ? weekly * (WEEKS - 1) : weekly * WEEKS;
   const shown = planning ? projected : saved;
   const fill = target ? Math.min(1, shown / target) : 0;
+  const enough = goal && projected >= target;
 
-  let tip = 'Pick a goal. Then pick a weekly amount.';
-  if (goal && planning) tip = skip
-    ? `Skip one week and you'd only have ₱${weekly * (WEEKS - 1)}. Steady saving wins.`
-    : `₱${weekly} a week makes ₱${weekly * WEEKS} in ${WEEKS} weeks. Your goal is ₱${target}.`;
+  let tip = 'Step 1: Pick a goal below. Step 2: Set your weekly savings.';
+  if (goal && planning) {
+    tip = skip
+      ? `If you skip 1 week, you'll only save ₱${projected} instead of ₱${weekly * WEEKS}. Steady saving wins!`
+      : enough
+        ? `₱${weekly}/week × ${WEEKS} weeks = ₱${projected}. That hits your ₱${target} goal!`
+        : `₱${weekly}/week × ${WEEKS} weeks = ₱${projected}. You need ₱${target - projected} more to reach ₱${target}.`;
+  }
   if (phase === 'running') tip = `Week ${week}: you put ₱${weekly} into savings.`;
   if (phase === 'done') tip = "You reached your goal! Now let's keep your account safe.";
   if (phase === 'short') tip = `Almost! You're ₱${target - saved} short. Try a bigger weekly amount.`;
@@ -62,8 +72,9 @@ export default function Saving({ wallet, onDone, onExit }) {
       <StatRow stats={[`Goal: ${goal?.label ?? '—'}`, `Week ${week} of ${WEEKS}`, `Saved: ₱${saved}`, `Target: ₱${target || '—'}`]} />
       <CarlaTip text={tip} />
 
+      {/* Step 1: Pick a goal (with target prices shown) */}
       <div className="flex items-center gap-3">
-        <span className="font-body text-[11px] font-extrabold uppercase tracking-wide text-town-muted">Pick a goal</span>
+        <span className="w-[96px] shrink-0 font-body text-[11px] font-extrabold uppercase tracking-wide text-town-muted">1. Pick a goal</span>
         {GOALS.map((g) => {
           const on = g.id === goalId;
           return (
@@ -72,17 +83,29 @@ export default function Saving({ wallet, onDone, onExit }) {
               aria-pressed={on}
               disabled={!planning}
               onClick={() => setGoalId(g.id)}
-              className={`min-w-[150px] ${on ? 'border-town-teal bg-town-teal text-white' : 'border-town-teal bg-white text-town-ink'}`}
+              className={`min-w-[175px] ${on ? 'border-town-teal bg-town-teal text-white' : 'border-town-teal bg-white text-town-ink'}`}
             >
-              {on && '✓ '}{g.label}
+              {on && '✓ '}{g.label} · ₱{g.target}
             </Chip>
           );
         })}
       </div>
 
+      {/* Step 2: Set weekly amount + live math + skip-a-week preview */}
       <div className="rounded-2xl border-2 border-[#CFE3F2] bg-town-field px-5 pb-3 pt-2.5">
-        <div className="flex items-center gap-4">
-          <p className="w-[120px] shrink-0 font-display text-[22px] font-extrabold leading-none text-town-ink">₱{weekly} <span className="font-body text-[12px] font-bold text-town-muted">/ week</span></p>
+        <div className="flex items-center gap-3">
+          <p className="w-[122px] shrink-0 font-display text-[22px] font-extrabold leading-none text-town-ink">
+            ₱{weekly} <span className="font-body text-[12px] font-bold text-town-muted">/ week</span>
+          </p>
+          <button
+            type="button"
+            aria-label="Decrease weekly amount"
+            disabled={!planning || weekly <= WEEKLY.min}
+            onClick={() => nudgeWeekly(-WEEKLY.step)}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-town-teal bg-white font-display text-[18px] font-extrabold leading-none text-town-ink disabled:opacity-40"
+          >
+            −
+          </button>
           <input
             type="range"
             min={WEEKLY.min}
@@ -96,24 +119,52 @@ export default function Saving({ wallet, onDone, onExit }) {
             className="bank-range flex-1"
             style={{ '--fill': `${((weekly - WEEKLY.min) / (WEEKLY.max - WEEKLY.min)) * 100}%` }}
           />
-          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#E0A23A] bg-town-gold text-town-ink"><Icon.peso className="h-4 w-4" /></span>
+          <button
+            type="button"
+            aria-label="Increase weekly amount"
+            disabled={!planning || weekly >= WEEKLY.max}
+            onClick={() => nudgeWeekly(WEEKLY.step)}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-town-teal bg-white font-display text-[18px] font-extrabold leading-none text-town-ink disabled:opacity-40"
+          >
+            +
+          </button>
+          <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-[#E0A23A] bg-town-gold text-town-ink"><Icon.peso className="h-4 w-4" /></span>
         </div>
-        <div className="relative mt-3 h-[26px] overflow-hidden rounded-full border-2 border-town-ink bg-[#E3E6EC]" role="progressbar" aria-valuemin={0} aria-valuemax={target || 1} aria-valuenow={shown} aria-label="Savings progress">
+
+        <div className="relative mt-2.5 h-[26px] overflow-hidden rounded-full border-2 border-town-ink bg-[#E3E6EC]" role="progressbar" aria-valuemin={0} aria-valuemax={target || 1} aria-valuenow={shown} aria-label="Savings progress">
           <div className={`absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none ${skip ? 'bg-[#F4A6B4]' : 'bg-town-teal'}`} style={{ width: `${fill * 100}%` }} />
           <p className="relative grid h-full place-items-center font-body text-[12px] font-extrabold text-town-ink">
-            {goal ? (planning ? `${skip ? 'Skip a week' : 'Plan'}: ₱${shown} of ₱${target} in ${WEEKS} weeks` : `₱${saved} of ₱${target} · Week ${week} of ${WEEKS}`) : 'Pick a goal to see your plan'}
+            {goal
+              ? (planning
+                ? `${skip ? `${WEEKS - 1} weeks (1 skipped)` : `${WEEKS} weeks`}: ₱${shown} / ₱${target} ${enough && !skip ? '✓' : ''}`
+                : `₱${saved} of ₱${target} · Week ${week} of ${WEEKS}`)
+              : 'Pick a goal above to see your 4-week total'}
           </p>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between">
+          <span className="font-body text-[11.5px] font-bold text-town-muted">
+            2. Slide or tap − / + to set how much you save each week
+          </span>
+          <button
+            type="button"
+            disabled={!goal || !planning}
+            aria-pressed={skip}
+            onClick={() => setSkip((s) => !s)}
+            className={`rounded-full border-2 px-3 py-0.5 font-body text-[11.5px] font-extrabold transition-colors disabled:opacity-40 ${
+              skip ? 'border-[#C0394E] bg-[#F4A6B4] text-town-ink' : 'border-[#F4A6B4] bg-town-pink-tint text-[#C0394E]'
+            }`}
+          >
+            {skip ? '✓ Previewing 1 skipped week' : `What if you skip 1 week? (₱${weekly * (WEEKS - 1)})`}
+          </button>
         </div>
       </div>
 
-      <div className="mt-auto grid grid-cols-3 gap-4">
-        <Chip disabled={!goal || !planning} aria-pressed={skip} onClick={() => setSkip((s) => !s)} className="border-[#F4A6B4] bg-town-pink-tint text-[#C0394E]">
-          What if you skip a week? ₱{weekly * (WEEKS - 1)} only
-        </Chip>
-        <p className="grid h-[36px] place-items-center rounded-full border-2 border-town-teal bg-white font-body text-[13px] font-extrabold text-town-ink">Slide to set amount</p>
-        <Chip disabled={action.disabled} onClick={action.onClick} className="border-town-teal bg-town-teal-tint text-town-ink">
+      {/* Single clear primary action */}
+      <div className="mt-auto flex justify-end">
+        <Pill tone="orange" disabled={action.disabled} onClick={action.onClick} className="h-[40px] min-w-[190px] text-[17px] font-extrabold">
           {action.label}
-        </Chip>
+        </Pill>
       </div>
     </BankPanel>
   );
