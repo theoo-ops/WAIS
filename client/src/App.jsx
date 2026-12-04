@@ -4,6 +4,8 @@ import { isBroke } from './game/outcomes.js';
 import { useGameStore } from './store/useGameStore.js';
 import SyncStatus from './components/SyncStatus.jsx';
 import ImportSavePrompt from './components/ImportSavePrompt.jsx';
+import { SettingsButton, SettingsDialog } from './components/Settings.jsx';
+import { useAudio } from './audio/useAudio.js';
 import BeforeStart from './components/BeforeStart.jsx';
 import { Scene, Stage } from './components/ui.jsx';
 import { EdgeScene } from './components/SkyFrame.jsx';
@@ -48,8 +50,10 @@ const PLAYABLE = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];
  * The screen flow. Progress lives in the game store (created in main.jsx with a ProgressGateway); this component
  * keeps only UI state (screen, round, result, allowance, flags, shop...) and stays as presentational as before.
  */
-export default function App({ store, initialScreen = 'start' }) {
+export default function App({ store, audio, initialScreen = 'start' }) {
   const { game, welcomeBack, sync, pending, legacy } = useGameStore(store);
+  const { musicOn, musicVolume, sfxOn, sfxVolume } = useAudio(audio);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [screen, setScreen] = useState(initialScreen);
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
   const [result, setResult] = useState(null);
@@ -154,6 +158,19 @@ export default function App({ store, initialScreen = 'start' }) {
     result: result && <Result result={result} onRetry={() => { setRound((r) => r + 1); setScreen(result.retry); }} onContinue={() => { setCelebrate(result.unlockId); setScreen('map'); }} />,
   };
 
+  const settings = settingsOpen && (
+    <SettingsDialog
+      musicOn={musicOn} musicVolume={musicVolume} sfxOn={sfxOn} sfxVolume={sfxVolume}
+      onMusicOn={(on) => audio.setMusicOn(on)} onVolume={(v) => audio.setVolume(v)}
+      onSfxOn={(on) => { audio.setSfxOn(on); if (on) audio.press(); }}
+      onSfxVolume={(v) => { audio.setSfxVolume(v); audio.press(); }} // a preview, so the player hears the new level
+      onClose={() => setSettingsOpen(false)}
+    />
+  );
+  const settingsButton = (screen === 'start' || screen === 'map') && (
+    <SettingsButton musicOn={musicOn} placement={screen === 'map' ? 'hud' : 'corner'} onOpen={() => setSettingsOpen(true)} />
+  );
+
   // Title, How to Play and Character share one Scene, so the sky and clouds stay put while the foreground fades between screens.
   if (TOWN_SCREENS.includes(screen)) {
     return (
@@ -161,15 +178,19 @@ export default function App({ store, initialScreen = 'start' }) {
         <Scene>
           <div key={screen} className="absolute inset-0 motion-safe:animate-screen">{screens[screen]}</div>
         </Scene>
+        {settingsButton}
         {screen === 'start' && legacy && <ImportSavePrompt name={legacy.name} avatar={legacy.avatar} onImport={() => store.importLegacy()} onDismiss={() => store.dismissLegacy()} />}
         <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
+        {settings}
       </Stage>
     );
   }
   return (
     <Stage>
       <div key={screen} className="absolute inset-0 motion-safe:animate-fade">{screens[screen]}</div>
+      {settingsButton}
       <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} placement={screen === 'map' ? 'top' : 'bottom'} />
+      {settings}
     </Stage>
   );
 }
