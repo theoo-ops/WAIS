@@ -156,10 +156,13 @@ export default function EmailInspect({ wallet, onDone, onExit }) {
         {triedOnce && found.length < FLAGS.length ? 'Continue anyway' : 'Submit'}
       </Pill>
 
+      {/* Feedback pill, centred in the email card's empty space between the email and the hint (not over the sky). */}
       {message && !message.soft && (
-        <p role="status" className={`absolute left-1/2 top-[18px] z-20 -translate-x-1/2 rounded-full border-2 px-5 py-1.5 font-display text-[16px] font-bold text-town-ink shadow-card motion-safe:animate-pop ${message.good ? 'border-town-status-green bg-[#DDF3E3]' : 'border-vn-alert bg-town-pink-tint'}`}>
-          {message.text}
-        </p>
+        <div className="pointer-events-none absolute left-[29px] top-[332px] z-20 flex w-[619px] justify-center">
+          <p role="status" className={`rounded-full border-2 px-5 py-1.5 font-display text-[16px] font-bold text-town-ink shadow-card motion-safe:animate-pop ${message.good ? 'border-town-status-green bg-[#DDF3E3]' : 'border-vn-alert bg-town-pink-tint'}`}>
+            {message.text}
+          </p>
+        </div>
       )}
       {message?.soft && (
         <p key={message.id} className="absolute left-[270px] top-[440px] z-20 rounded-lg border-2 border-town-ink bg-white px-3 py-0.5 font-body text-[12px] font-bold text-town-ink motion-safe:animate-fade">{message.text}</p>
