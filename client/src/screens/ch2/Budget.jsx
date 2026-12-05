@@ -3,6 +3,7 @@ import { BUDGET_STEP, EMPTY_ENVELOPES, ENVELOPES, NUDGE_AFTER_MS } from '../../d
 import { BagButton, Pill, TownCard } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
 import { EnvelopeGlyph } from './HomeIntro.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 
 const TRACK_W = 590;
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0);
@@ -77,6 +78,13 @@ export default function Budget({ allowance, initial, onSubmit, onExit }) {
   const used = Object.values(env).reduce((a, b) => a + b, 0);
   const left = allowance - used;
   const complete = left === 0;
+  const play = useSound();
+  const wasComplete = useRef(complete);
+  // a chime the moment every peso is in an envelope
+  useEffect(() => {
+    if (complete && !wasComplete.current) play('good');
+    wasComplete.current = complete;
+  }, [complete]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gentle nudge after 10s without a change, until everything is allocated
   useEffect(() => {
@@ -90,6 +98,8 @@ export default function Budget({ allowance, initial, onSubmit, onExit }) {
     if (value === env[id]) return;
     const next = { ...env, [id]: value };
     setEnv(next);
+    // a soft tick per step, rising in pitch as the allowance fills up
+    play('allocate', { fill: allowance ? Object.values(next).reduce((a, b) => a + b, 0) / allowance : 0 });
     const nextLeft = allowance - Object.values(next).reduce((a, b) => a + b, 0);
     setAnnounce(`₱${value} for ${ENVELOPES.find((e) => e.id === id).label}. ₱${nextLeft} left.`);
   }
