@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 247 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 251 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -285,8 +285,9 @@ The title screen and the map have a round music button that opens **Settings**, 
 music** and **Sound effects**, each with an on/off switch and a volume slider. Choices are saved on the device
 (`localStorage` key `wais-settings-v1`).
 
-Everything is synthesized with the Web Audio API (`client/src/audio/`), so there are no audio files to license or
-download. Browsers allow sound only after the player interacts, so audio unlocks on the first click or key press
+Almost everything is synthesized with the Web Audio API (`client/src/audio/`). Two sounds are short CC0 recordings in
+`client/public/audio/` (credits in `CREDITS.md` there): the dog's bark and the Certificate's applause. They load in
+the background once audio is unlocked, and each falls back to a synthesized version if it cannot load. Browsers allow sound only after the player interacts, so audio unlocks on the first click or key press
 (that press is heard too); the music pauses while the tab is hidden.
 
 - **Music:** an original 16-bar loop (`song.js`).
@@ -298,7 +299,8 @@ download. Browsers allow sound only after the player interacts, so audio unlocks
   answer, falling short), `coin` (an envelope pays, a weekly deposit), `allocate` (a soft tick per ₱10 step on the
   budget sliders, rising in pitch as the allowance fills), `tick` (the last five seconds of a timer), `timeUp`,
   `message` (the seller writes), `win` (one note per star on the Result screen) and `lose` (0 stars), `unlock` (a
-  new place on the map), and `bark` (the Finale's dog, once each time it runs into view, and when tapped).
+  new place on the map), `bark` (the Finale's dog, once each time it runs into view, and when tapped) and `cheer` (applause when the
+  Certificate appears).
 - **Phone buzzer:** a phone ringing on vibrate on a table (a buzzy motor with a wobble plus the clatter against the
   surface). The Prologue phone and the Chapter 3 suspicious text buzz in step with their shake animation
   (`useBuzz`), up to four times, and stop when the scene moves on.
