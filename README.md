@@ -305,7 +305,7 @@ the background once audio is unlocked, and each falls back to a synthesized vers
   surface). The Prologue phone and the Chapter 3 suspicious text buzz in step with their shake animation
   (`useBuzz`), up to four times, and stop when the scene moves on.
 - **Story music:** Ate Bea's "GOOD JOB!" placard (Chapter 4, after paying the safe shop) plays a short fanfare
-  (`play('goodJob')`). It counts as music: it follows the Background music switch and volume, and the background
+  (`play('goodJob')`), and the same fanfare plays with the applause when the Certificate appears. It counts as music: it follows the Background music switch and volume, and the background
   loop dips while it plays.
 
 To use recorded audio instead, replace the recipes in `createAudio.js`; the settings, hooks and UI stay the same.
