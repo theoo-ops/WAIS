@@ -73,7 +73,8 @@ export function parseBankInput(input) {
 
 export function parseTownhallInput(input) {
   check(isPlainObject(input) && isInt(input.mistakes, 0, MAX_PAYSLIP_MISTAKES), 'mistakes', `mistakes must be an integer from 0 to ${MAX_PAYSLIP_MISTAKES}`);
-  return { mistakes: input.mistakes };
+  check(input.timedOut === undefined || typeof input.timedOut === 'boolean', 'timedOut', 'timedOut must be a boolean');
+  return { mistakes: input.mistakes, timedOut: input.timedOut === true };
 }
 
 /* ---------- the rules per place ---------- */
@@ -181,9 +182,11 @@ function bank(p, raw) {
   return { progress, facts: { stars, xpGain, badge: BANK_BADGE } };
 }
 
-/** Chapter 6 (client-reported). The last stop: unlocks nothing. */
+/** Chapter 6 (client-reported). The last stop: unlocks nothing. Running out of time is a fail: 0 stars, nothing saved. */
 function townhall(p, raw) {
-  const { mistakes } = parseTownhallInput(raw);
+  const { mistakes, timedOut } = parseTownhallInput(raw);
+  // Ran out of time: no stars, nothing saved (no XP, badges or completion); the player can only retry.
+  if (timedOut) return { progress: p, facts: { stars: 0, xpGain: 0, badge: null, badge2: null, timedOut: true }, changed: false };
   const stars = ratePayslip(mistakes);
   const xpGain = p.completed.includes('townhall') ? 0 : PAYSLIP_XP;
   const [badge, badge2] = PAYSLIP_BADGES;

@@ -136,4 +136,5 @@ export const PAYSLIP_RULES = [
   { stars: 3, label: '0 mistakes' },
   { stars: 2, label: '1 to 2 mistakes' },
   { stars: 1, label: '3 or more mistakes' },
+  { stars: 0, label: 'Time runs out' },
 ];
