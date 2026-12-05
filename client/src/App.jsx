@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CATCH_HOWTO, CATCH_NOTE, CATCH_RULES } from './data/chapter1.js';
 import { isBroke } from './game/outcomes.js';
 import { useGameStore } from './store/useGameStore.js';
@@ -13,33 +13,19 @@ import { EdgeScene } from './components/SkyFrame.jsx';
 import Start from './screens/Start.jsx';
 import HowToPlay from './screens/HowToPlay.jsx';
 import Character from './screens/Character.jsx';
-import Prologue from './screens/Prologue.jsx';
-import Kitchen from './screens/ch1/Kitchen.jsx';
 import TownMap from './screens/ch1/TownMap.jsx';
-import CatchGame from './screens/ch1/CatchGame.jsx';
 import Result from './screens/ch1/Result.jsx';
-import HomeIntro from './screens/ch2/HomeIntro.jsx';
-import Budget from './screens/ch2/Budget.jsx';
-import Week from './screens/ch2/Week.jsx';
+// Each chapter's screens load on demand (code splitting); see screens/lazyScreens.js.
+import {
+  BankScene, Budget, CafeStory, CatchGame, Celebrate, Certificate, DealScene, EmailInspect, FinalStats, FinaleStory,
+  HomeIntro, Kitchen, LinkCheck, Office, PLACE_CHAPTER, Payslip, Prologue, RoomStory, Saving, Security, SellerChat, Shops,
+  Trace, Week, prefetch,
+} from './screens/lazyScreens.js';
+import ScreenBoundary from './components/ScreenBoundary.jsx';
 import { EMPTY_ENVELOPES, WEEK_HOWTO, WEEK_NOTE, WEEK_RULES } from './data/chapter2.js';
-import CafeStory from './screens/ch3/CafeStory.jsx';
-import EmailInspect from './screens/ch3/EmailInspect.jsx';
-import LinkCheck from './screens/ch3/LinkCheck.jsx';
-import Trace from './screens/ch3/Trace.jsx';
 import { CAFE_NOTE, CAFE_RULES, PHISH_HOWTO } from './data/chapter3.js';
-import RoomStory from './screens/ch4/RoomStory.jsx';
-import Shops from './screens/ch4/Shops.jsx';
-import SellerChat from './screens/ch4/SellerChat.jsx';
-import DealScene from './screens/ch4/DealScene.jsx';
-import BankScene from './screens/ch5/BankScene.jsx';
-import Saving from './screens/ch5/Saving.jsx';
-import Security from './screens/ch5/Security.jsx';
 import { BANK_HOWTO, BANK_NOTE, BANK_RULES, RULES_LINE, WELCOME_LINE } from './data/chapter5.js';
-import Office from './screens/ch6/Office.jsx';
-import { Celebrate, FinaleStory } from './screens/finale/FinaleStory.jsx';
-import { Certificate, FinalStats } from './screens/finale/FinalScreens.jsx';
 import { playerName } from './data/finale.js';
-import Payslip from './screens/ch6/Payslip.jsx';
 import { OFFICE_LINE, PAYSLIP_HOWTO, PAYSLIP_RULES } from './data/chapter6.js';
 import { INTRO_BEATS, SAFE_BEATS, SCAMMED_BEATS, SHOP_HOWTO, SHOP_RULES } from './data/chapter4.js';
 
@@ -172,13 +158,22 @@ export default function App({ store, audio, initialScreen = 'start' }) {
     <SettingsButton musicOn={musicOn} placement={screen === 'map' ? 'hud' : 'corner'} onOpen={() => setSettingsOpen(true)} />
   );
 
+  // Prefetch what the player will need next while the browser is idle: the opening story from the title screens,
+  // and every unlocked place (plus the Finale once all are done) from the map.
+  const unlockedKey = game.unlocked.join();
+  const allDone = PLAYABLE.every((id) => game.completed.includes(id));
+  useEffect(() => {
+    if (TOWN_SCREENS.includes(screen)) prefetch(['intro']);
+    if (screen === 'map') prefetch([...game.unlocked.map((id) => PLACE_CHAPTER[id]).filter(Boolean), ...(allDone ? ['finale'] : [])]);
+  }, [screen, unlockedKey, allDone]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Title, How to Play and Character share one Scene, so the sky and clouds stay put while the foreground fades between screens.
   if (TOWN_SCREENS.includes(screen)) {
     return (
       <SoundProvider value={audio.play}>
       <Stage>
         <Scene>
-          <div key={screen} className="absolute inset-0 motion-safe:animate-screen">{screens[screen]}</div>
+          <div key={screen} className="absolute inset-0 motion-safe:animate-screen"><ScreenBoundary>{screens[screen]}</ScreenBoundary></div>
         </Scene>
         {settingsButton}
         {screen === 'start' && legacy && <ImportSavePrompt name={legacy.name} avatar={legacy.avatar} onImport={() => store.importLegacy()} onDismiss={() => store.dismissLegacy()} />}
@@ -191,7 +186,7 @@ export default function App({ store, audio, initialScreen = 'start' }) {
   return (
     <SoundProvider value={audio.play}>
     <Stage>
-      <div key={screen} className="absolute inset-0 motion-safe:animate-fade">{screens[screen]}</div>
+      <div key={screen} className="absolute inset-0 motion-safe:animate-fade"><ScreenBoundary>{screens[screen]}</ScreenBoundary></div>
       {settingsButton}
       <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} placement={screen === 'map' ? 'top' : 'bottom'} />
       {settings}

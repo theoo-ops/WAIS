@@ -146,6 +146,15 @@ Integration tests use `TEST_DATABASE_URL` when it is set (for example the compos
 tables are TRUNCATEd), otherwise an in-process PGlite behind its wire-protocol socket, so the real `pg` driver,
 migrations and SQL run without Docker.
 
+## Loading: code splitting by chapter
+
+The main bundle holds the title, How to Play, Character, the town map and the Result screen (about 102 kB as
+downloaded). Each chapter's screens are a separate file of 4 to 12 kB (`client/src/screens/chapters/*.js`, wired in
+`screens/lazyScreens.js`), fetched the first time they are needed. To keep that instant, the game prefetches while
+the browser is idle: the opening story from the title screens, and every unlocked place (plus the Finale) from the
+map. A loading card appears only if a chapter takes over 300 ms. If a file cannot load (offline, or a new deploy
+replaced it while a tab was open), a "This part didn't load" card offers a reload; progress is safe in the browser.
+
 ## Deploying to Vercel (game + API + Postgres)
 
 One Vercel project serves everything on one domain: the built game from `client/dist`, and the API as a Vercel
