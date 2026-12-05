@@ -19,6 +19,9 @@ import { MALL_BADGE, MALL_XP, SHOPS } from './rules/mall.js';
 import { BANK_BADGE, BANK_XP, SECURITY_BADGE, rateBank } from './rules/bank.js';
 import { MAX_PAYSLIP_MISTAKES, PAYSLIP_BADGES, PAYSLIP_XP, ratePayslip } from './rules/townhall.js';
 
+/** Chapter 2's week has been planned at least once: from then on the wallet is the envelopes' money. */
+const weekPlanned = (p) => p.weekBudget !== null || p.completed.includes('home');
+
 const unlock = (p, place) => {
   const next = nextPlace(place);
   return next ? addTo(p.unlocked, next) : p.unlocked;
@@ -75,7 +78,11 @@ export function parseTownhallInput(input) {
 
 /* ---------- the rules per place ---------- */
 
-/** Chapter 1. Spent is derived from prices; the trip budget is fixed by the first trip. */
+/**
+ * Chapter 1. Spent is derived from prices; the trip budget is fixed by the first trip. Before Chapter 2 a replay
+ * re-runs the trip from that budget, so the wallet shows the latest trip. Once the week is planned (Chapter 2), the
+ * wallet belongs to the envelopes and a grocery replay leaves it alone.
+ */
 function grocery(p, raw) {
   const run = parseGroceryInput(raw);
   const budget = p.tripBudget ?? p.wallet;
@@ -86,7 +93,7 @@ function grocery(p, raw) {
   const badge = allNeeds && run.wants.length === 0 ? GROCERY_BADGE : null;
   const progress = {
     ...p,
-    wallet: budget - spent, // quirk (a): a replay after Chapter 2 overwrites the wallet with tripBudget - spent
+    wallet: weekPlanned(p) ? p.wallet : budget - spent, // (formerly quirk (a): replays overwrote the wallet)
     tripBudget: budget,
     xp: p.xp + xpGain,
     stars: withBestStars(p, 'grocery', stars),

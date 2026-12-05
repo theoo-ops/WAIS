@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 251 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 253 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -235,7 +235,9 @@ check runs client-side, and nothing typed is sent, logged or stored.
 
 **Known quirks, kept on purpose** (pinned by the characterization tests):
 
-- (a) Replaying the grocery after Chapter 2 overwrites the wallet with `tripBudget - spent`.
+- (a) ~~Replaying the grocery after Chapter 2 overwrites the wallet with `tripBudget - spent`.~~ **Fixed on purpose
+  (2026-12-05)** when replays from the map were enabled: once the week is planned, a grocery replay records the trip,
+  stars and XP but leaves the wallet to the envelopes.
 - (b) Budget Master, completion and the Cafe unlock are given even at 1 star.
 - (c) Final stats `saved` (1500) and `scams` (4) are hardcoded.
 - (d) XP is improvement-based for grocery, home and cafe, but a flat 60 the first time only for mall, bank and town hall.
@@ -278,6 +280,13 @@ check runs client-side, and nothing typed is sent, logged or stored.
 18. The Finale's stats screen still computes from the game object with the core's `finalStats` (identical to
     `GET /final-stats`), so the screen is unchanged.
 19. The API runs migrations on start (`MIGRATE_ON_START=true`). Turn it off if you migrate separately.
+
+## Replaying mini-games
+
+Tap a finished place on the town map to get **"Play … again?"**; **Play again** starts its mini-game. Best stars
+are kept (a worse replay never lowers them). XP follows the original rules: Grocery, Home and the Internet Cafe pay
+only for improving the best, while Mall, Bank and Town Hall pay their XP the first time only. A replay doesn't re-show
+"Unlocked" on the Result screen or replay the map's unlock animation.
 
 ## Music, sound effects and settings
 

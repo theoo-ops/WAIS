@@ -87,7 +87,13 @@ export function applyLocally(game, place, input) {
 export function finish(place, game, run) {
   const input = toInput[place](run);
   const { game: next, facts, changed } = applyLocally(game, place, input);
-  return { game: next, facts, changed, input, result: buildResult(place, facts, next, run) };
+  const result = buildResult(place, facts, next, run);
+  // A replay of a finished place: the next place was already open, so no "Unlocked" line and no map celebration.
+  if (result.unlockId && game.unlocked.includes(result.unlockId)) {
+    result.unlockId = null;
+    result.unlocked = null;
+  }
+  return { game: next, facts, changed, input, result };
 }
 
 export const finishGrocery = (g, run) => finish('grocery', g, run);
