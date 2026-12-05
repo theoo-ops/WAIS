@@ -164,7 +164,7 @@ describe('mini-game sound effects', () => {
   const quiet = () => setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
 
   it('knows every sound the screens use', () => {
-    expect(quiet().music.sounds).toEqual(['good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock', 'buzz', 'bark', 'allocate']);
+    expect(quiet().music.sounds).toEqual(['good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock', 'buzz', 'bark', 'cheer', 'allocate']);
   });
   it('plays each one once unlocked, and stays silent before', () => {
     const { music, ctx } = quiet();
@@ -246,5 +246,60 @@ describe("Ate Bea's good-job jingle", () => {
     const before = ctx.oscillators.length;
     expect(() => play('goodJob')).not.toThrow();
     expect(ctx.oscillators.length).toBeGreaterThan(before);
+  });
+});
+
+describe('recorded samples (real bark, applause)', () => {
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  function sampleSetup({ fail = false } = {}) {
+    const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
+    const ctx = fakeAudio();
+    ctx.sources = [];
+    ctx.decodeAudioData = vi.fn(async (data) => ({ duration: 0.3, from: data.byteLength }));
+    ctx.createBufferSource = () => {
+      const src = { buffer: null, connect: (n) => n, start: vi.fn(), stop: vi.fn() };
+      ctx.sources.push(src);
+      return src;
+    };
+    const fetchSample = vi.fn(async (url) => { if (fail) throw new Error(`404 ${url}`); return new ArrayBuffer(8); });
+    const music = createAudio({ storage, createContext: () => ctx, setTimer: () => 0, clearTimer: () => {}, samples: { bark: '/audio/dog-bark.wav', cheer: '/audio/applause.ogg' }, fetchSample });
+    return { music, ctx, fetchSample };
+  }
+
+  it('loads every sample once, only after audio is unlocked', async () => {
+    const { music, fetchSample } = sampleSetup();
+    expect(fetchSample).not.toHaveBeenCalled();
+    music.unlock();
+    music.unlock();
+    await flush();
+    expect(fetchSample.mock.calls.map(([u]) => u)).toEqual(['/audio/dog-bark.wav', '/audio/applause.ogg']);
+  });
+  it('plays the real bark and applause once loaded', async () => {
+    const { music, ctx } = sampleSetup();
+    music.unlock();
+    await flush(); await flush();
+    music.play('bark');
+    music.play('cheer');
+    expect(ctx.sources).toHaveLength(2);
+    expect(ctx.sources.every((src) => src.buffer && src.start.mock.calls.length === 1)).toBe(true);
+    expect(ctx.oscillators).toHaveLength(0); // no synthesized fallback
+  });
+  it('falls back to the synthesized bark and fanfare if a file cannot load', async () => {
+    const { music, ctx } = sampleSetup({ fail: true });
+    music.unlock();
+    await flush(); await flush();
+    music.play('bark');
+    music.play('cheer');
+    expect(ctx.sources).toHaveLength(0);
+    expect(ctx.oscillators.length).toBeGreaterThan(1);
+  });
+  it('respects the sound-effects switch', async () => {
+    const { music, ctx } = sampleSetup();
+    music.unlock();
+    await flush(); await flush();
+    music.setSfxOn(false);
+    music.play('bark');
+    music.play('cheer');
+    expect(ctx.sources).toHaveLength(0);
   });
 });
