@@ -107,6 +107,7 @@ describe('HTTP API (in-memory use cases)', () => {
       await post('townhall', { mistakes: -1 }).expect(422);
       await post('townhall', { mistakes: 1000 }).expect(422);
       await post('casino', {}).expect(404);
+      await post('townhall', { mistakes: 1, timedOut: 'yes' }).expect(422);
     });
   });
 

@@ -62,8 +62,8 @@ export default function Payslip({ wallet, onDone, onExit, hold = false }) {
     const final = mistakesRef.current + (TOTAL - answered.current);
     setMistakes(final);
     setDone(true);
-    setMsg({ text: "Time's up! Unanswered questions count as mistakes.", good: false, key: Date.now() });
-    const t = setTimeout(() => onDone({ mistakes: final }), 1800);
+    setMsg({ text: "Time's up! Try again to finish your payslip.", good: false, key: Date.now() });
+    const t = setTimeout(() => onDone({ mistakes: final, timedOut: true }), 1800); // a fail: 0 stars, Retry only
     return () => clearTimeout(t);
   }, [timedOut]); // eslint-disable-line react-hooks/exhaustive-deps
 

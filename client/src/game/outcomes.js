@@ -27,7 +27,7 @@ export const toInput = {
   cafe: (run) => ({ flags: run.flags, links: run.links.map(({ i, saysSafe }) => ({ i, saysSafe })) }),
   mall: (run) => ({ shop: run.shop }),
   bank: (run) => ({ goalFirstTry: Boolean(run.goalFirstTry), securityFirstTry: Boolean(run.securityFirstTry) }),
-  townhall: (run) => ({ mistakes: Math.min(run.mistakes, MAX_PAYSLIP_MISTAKES) }), // any 3+ is 1 star
+  townhall: (run) => ({ mistakes: Math.min(run.mistakes, MAX_PAYSLIP_MISTAKES), ...(run.timedOut ? { timedOut: true } : {}) }), // any 3+ is 1 star
 };
 
 /** The Result screen for a place, from the core's facts and the game after the result. */
@@ -67,6 +67,13 @@ export function buildResult(place, facts, game, run) {
         explanation: EXPLAIN_BANK,
       };
     case 'townhall':
+      if (facts.timedOut) { // out of time: no stars, nothing saved, Retry only
+        return {
+          retry: 'payslip', retryOnly: true, unlockId: null, title: "Time's Up!",
+          stars: 0, xpGain: 0, wallet, badge: null, unlocked: null,
+          explanation: 'Time ran out before you finished your payslip. Read the table one line at a time, and use Pause if you need a moment. Try again!',
+        };
+      }
       return {
         retry: 'payslip', unlockId: null, title: 'Task Completed!',
         stars, xpGain, wallet, badge, badge2: facts.badge2, unlocked: null,

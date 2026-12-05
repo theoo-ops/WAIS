@@ -39,5 +39,5 @@ export const resultBodies = {
   }).strict(),
   mall: z.object({ shop: z.enum(SHOPS) }).strict(),
   bank: z.object({ goalFirstTry: z.boolean(), securityFirstTry: z.boolean() }).strict(),
-  townhall: z.object({ mistakes: count(MAX_PAYSLIP_MISTAKES) }).strict(),
+  townhall: z.object({ mistakes: count(MAX_PAYSLIP_MISTAKES), timedOut: z.boolean().optional() }).strict(),
 };

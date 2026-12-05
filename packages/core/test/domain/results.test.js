@@ -161,6 +161,15 @@ describe('bank and townhall (client-reported)', () => {
       expect(err(() => applyResult(at('townhall'), 'townhall', { mistakes }))).toBeInstanceOf(ValidationError);
     }
   });
+  it('townhall: running out of time is a fail (0 stars) and saves nothing', () => {
+    const p = at('townhall', { xp: 100 });
+    expect(applyResult(p, 'townhall', { mistakes: 3, timedOut: true })).toEqual({
+      progress: p, facts: { stars: 0, xpGain: 0, badge: null, badge2: null, timedOut: true }, changed: false,
+    });
+    const done = { ...p, completed: ['townhall'], stars: { townhall: 3 } };
+    expect(applyResult(done, 'townhall', { mistakes: 0, timedOut: true }).progress.stars.townhall).toBe(3); // best kept
+    expect(() => applyResult(p, 'townhall', { mistakes: 0, timedOut: 'yes' })).toThrow(ValidationError);
+  });
   it('townhall unlocks nothing', () => {
     expect(applyResult(at('townhall'), 'townhall', { mistakes: 0 }).progress.unlocked).toEqual(PLACE_ORDER);
   });

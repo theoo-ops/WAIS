@@ -198,6 +198,13 @@ describe('finishPayslip (Chapter 6)', () => {
     expect(result).toMatchObject({ retry: 'payslip', unlockId: null, stars, xpGain: 60, badge: 'Tax Aware', badge2: 'Bookkeeper', unlocked: null });
   });
 
+  it('running out of time: 0 stars, Retry only, nothing saved', () => {
+    const g = at('townhall');
+    const { game: next, result } = finishPayslip(g, { mistakes: 2, timedOut: true });
+    expect(next).toBe(g);
+    expect(result).toMatchObject({ title: "Time's Up!", retryOnly: true, retry: 'payslip', stars: 0, xpGain: 0, badge: null, unlocked: null });
+  });
+
   it('flat XP once', () => {
     const first = finishPayslip(at('townhall'), { mistakes: 4 }).game;
     const again = finishPayslip(first, { mistakes: 0 });
