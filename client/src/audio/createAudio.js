@@ -38,6 +38,9 @@ export function createAudio({
   },
   setTimer = (fn, ms) => setInterval(fn, ms),
   clearTimer = (id) => clearInterval(id),
+  // recorded sounds, by name -> URL (see client/public/audio/CREDITS.md); each falls back to a synthesized one
+  samples = {},
+  fetchSample = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.arrayBuffer(); }),
 } = {}) {
   const read = () => {
     try {
@@ -227,7 +230,41 @@ export function createAudio({
     for (const o of [motor, wobble]) { o.start(t); o.stop(t + dur + 0.02); }
   }
 
-  /** One dog bark ("woof"): a falling, nasal tone through a mouth-like band-pass, with a puff of breath. */
+  /* ---------- recorded samples ---------- */
+
+  const buffers = {}; // name -> decoded AudioBuffer, once loaded
+  let samplesRequested = false;
+
+  /** Fetches and decodes every sample in the background (once, after unlock). Failures just keep the fallback. */
+  function loadSamples() {
+    if (samplesRequested || !ctx?.decodeAudioData) return;
+    samplesRequested = true;
+    for (const [name, url] of Object.entries(samples)) {
+      Promise.resolve()
+        .then(() => fetchSample(url))
+        .then((data) => new Promise((resolve, reject) => {
+          const p = ctx.decodeAudioData(data, resolve, reject); // callback form for older Safari
+          if (p?.then) p.then(resolve, reject);
+        }))
+        .then((buffer) => { buffers[name] = buffer; })
+        .catch(() => { /* unsupported format or offline: the synthesized version plays instead */ });
+    }
+  }
+
+  /** Plays a loaded sample on the sound-effects output. Returns false if it is not loaded (yet). */
+  function playSample(name, level = 1) {
+    const buffer = buffers[name];
+    if (!buffer || !ctx.createBufferSource) return false;
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    src.buffer = buffer;
+    gain.gain.value = volumeToGain(state.sfxVolume) * level;
+    src.connect(gain).connect(sfx);
+    src.start(ctx.currentTime);
+    return true;
+  }
+
+  /** One dog bark ("woof"), synthesized: the fallback when the recording is unavailable. A falling, nasal tone through a mouth-like band-pass, with a puff of breath. */
   function bark() {
     const t = ctx.currentTime;
     const peak = volumeToGain(state.sfxVolume) * 2.6;
@@ -319,7 +356,9 @@ export function createAudio({
     message: () => { blip({ freq: 1175, dur: 0.07, level: 0.7 }); blip({ freq: 1568, at: 0.08, dur: 0.1, level: 0.7 }); },
     unlock: () => [1047, 1319, 1568, 2093].forEach((f, k) => blip({ freq: f, at: k * 0.06, dur: 0.14, level: 0.6 })),
     buzz: ({ duration = 0.5 } = {}) => buzz(duration),
-    bark: () => bark(),
+    bark: () => { if (!playSample('bark', 2.2)) bark(); }, // the real recording, else the synthesized woof
+    // the Certificate's cheer: real applause, else a short synthesized fanfare
+    cheer: () => { if (!playSample('cheer', 2.4)) [523, 659, 784, 1047, 1319].forEach((f, k) => blip({ freq: f, at: k * 0.09, dur: k === 4 ? 0.5 : 0.14 })); },
     allocate: ({ fill = 0 } = {}) => allocate(fill),
   };
   const SOUND_NAMES = Object.freeze(Object.keys(RECIPES));
@@ -342,6 +381,7 @@ export function createAudio({
         sfx = ctx.createGain();
         sfx.gain.value = 1;
         sfx.connect(ctx.destination);
+        loadSamples();
       }
       sync();
     },
@@ -399,7 +439,7 @@ export function createAudio({
 
     /**
      * A game sound effect by name ('good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock',
-     * 'buzz', 'bark', 'allocate'), with optional settings ({ stars } for 'win', { duration } for 'buzz', { fill }
+     * 'buzz', 'bark', 'allocate', 'cheer'), with optional settings ({ stars } for 'win', { duration } for 'buzz', { fill }
      * for 'allocate'). 'goodJob' plays the story jingle instead, on the music channel. Silent until audio is
      * unlocked, and when effects are off or at 0%. Unknown names are ignored.
      */

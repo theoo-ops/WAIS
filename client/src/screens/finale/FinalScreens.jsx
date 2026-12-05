@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { ALL_BADGES, finalStats, playerName } from '../../data/finale.js';
+import { useSound } from '../../audio/SoundContext.jsx';
 import { AteBea, Avatar } from '../../components/Characters.jsx';
 import { Icon, Pill, TownCard, useScreenFocus } from '../../components/town.jsx';
 import Plaza from './Plaza.jsx';
@@ -57,6 +59,8 @@ export function FinalStats({ game, onContinue }) {
 /** Finale-13: certificate of completion on the festival stage. */
 export function Certificate({ game, onPlayAgain, onMenu }) {
   const heading = useScreenFocus();
+  const play = useSound();
+  useEffect(() => { play('cheer'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the crowd cheers as it appears
   const kind = game.player.avatar === 'girl' ? 'girl' : 'boy';
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Certificate of completion">

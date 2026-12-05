@@ -40,7 +40,10 @@ store.init();
 
 // Audio: browsers allow sound only after the player interacts, so it unlocks on the first click or key.
 // (Registered before the press listener, so the very first press is heard too.)
-const audio = createAudio();
+const audio = createAudio({
+  // recorded sounds served from client/public/audio (credits in CREDITS.md there)
+  samples: { bark: `${import.meta.env.BASE_URL}audio/dog-bark.wav`, cheer: `${import.meta.env.BASE_URL}audio/applause.ogg` },
+});
 const unlockAudio = () => {
   audio.unlock();
   removeEventListener('pointerdown', unlockAudio, true);
