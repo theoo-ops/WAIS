@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required (add it to .env as in the README's Setup)'),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required (add it to .env, see Setup in the README)'),
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   CORS_ORIGINS: z.string().default('http://localhost:5173,http://127.0.0.1:5173')
     .transform((s) => s.split(',').map((o) => o.trim()).filter(Boolean)),
