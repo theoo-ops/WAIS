@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useSound } from '../audio/SoundContext.jsx';
 
 /* The background aspin, drawn from the dog reference: a compact, sturdy body (about 1.3x as long as the shoulder
    height), a big rounded head with a short cream muzzle and a cream blaze down the bridge of the nose, very large
@@ -210,6 +211,7 @@ function useReducedMotion() {
 }
 
 const CROSS_MS = 8000; // constant speed, both directions
+const BARK_AFTER_MS = 1100; // the dog enters off-screen; bark once it is in view
 const rest = () => 6000 + Math.random() * 9000; // 6–15 s between runs
 
 /**
@@ -225,6 +227,14 @@ export function BackgroundDog({ ground = 320, scale = 0.48, standX = 188 }) {
   const [woof, setWoof] = useState(0);
   const timers = useRef([]);
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms));
+  const play = useSound();
+
+  // one bark each time the dog runs into view (every crossing, both directions)
+  useEffect(() => {
+    if (!run.on || reduced || hidden) return undefined;
+    const t = setTimeout(() => play('bark'), BARK_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [run.n, run.on]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const vis = () => setHidden(document.hidden);
@@ -242,7 +252,8 @@ export function BackgroundDog({ ground = 320, scale = 0.48, standX = 188 }) {
   const bark = useCallback(() => {
     setHop((h) => h + 1);
     setWoof((w) => w + 1);
-  }, []);
+    play('bark'); // tapping it barks too, with the "Woof!" bubble
+  }, [play]);
 
   if (reduced) {
     return <g transform={`translate(${standX} ${ground}) scale(${scale})`}><RunningDog still /></g>;

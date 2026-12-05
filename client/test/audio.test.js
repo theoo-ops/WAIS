@@ -164,7 +164,7 @@ describe('mini-game sound effects', () => {
   const quiet = () => setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
 
   it('knows every sound the screens use', () => {
-    expect(quiet().music.sounds).toEqual(['good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock', 'buzz']);
+    expect(quiet().music.sounds).toEqual(['good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock', 'buzz', 'bark', 'allocate']);
   });
   it('plays each one once unlocked, and stays silent before', () => {
     const { music, ctx } = quiet();
@@ -185,12 +185,32 @@ describe('mini-game sound effects', () => {
     music.play('win', { stars: 3 });
     expect(ctx.oscillators).toHaveLength(6);
   });
-  it('the buzzer is a motor and a rattle that last as long as asked', () => {
+  it('the buzzer is a buzzy motor with a wobble, lasting as long as asked', () => {
     const { music, ctx } = quiet();
     music.unlock();
     music.play('buzz', { duration: 0.42 });
-    expect(ctx.oscillators.map((o) => o.type)).toEqual(['sawtooth', 'square']);
-    expect(ctx.oscillators[0].stop).toHaveBeenCalledWith(expect.closeTo(0.44, 5));
+    const [motor, wobble] = ctx.oscillators;
+    expect([motor.type, wobble.type]).toEqual(['square', 'sine']);
+    expect(motor.stop).toHaveBeenCalledWith(expect.closeTo(0.44, 5));
+  });
+  it('the bark is one short falling "woof"', () => {
+    const { music, ctx } = quiet();
+    music.unlock();
+    music.play('bark');
+    expect(ctx.oscillators).toHaveLength(1);
+    expect(ctx.oscillators[0].type).toBe('sawtooth');
+    expect(ctx.oscillators[0].stop).toHaveBeenCalledWith(expect.closeTo(0.26, 5));
+  });
+  it('allocation ticks rise with the fill and are throttled while dragging', () => {
+    const { music, ctx } = quiet();
+    music.unlock();
+    music.play('allocate', { fill: 0 });
+    music.play('allocate', { fill: 0.1 }); // same instant: merged
+    ctx.currentTime = 0.1;
+    music.play('allocate', { fill: 1 });
+    expect(ctx.oscillators).toHaveLength(2);
+    const pitch = (o) => o.frequency.setValueAtTime.mock.calls[0][0];
+    expect(pitch(ctx.oscillators[1])).toBeGreaterThan(pitch(ctx.oscillators[0]));
   });
   it('respects the sound-effects switch and ignores unknown names', () => {
     const { music, ctx } = setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false, sfxOn: false }) });
@@ -201,5 +221,30 @@ describe('mini-game sound effects', () => {
     music.setSfxOn(true);
     expect(() => music.play('kazoo')).not.toThrow();
     expect(ctx.oscillators).toHaveLength(0);
+  });
+});
+
+describe("Ate Bea's good-job jingle", () => {
+  it('is music: plays on the music switch even with sound effects off, and dips the background loop', () => {
+    const { music, ctx } = setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, sfxOn: false }) });
+    music.unlock(); // the loop starts
+    const loopNotes = ctx.oscillators.length;
+    music.play('goodJob');
+    expect(ctx.oscillators.length - loopNotes).toBe(7 + 3 + 4 + 3); // melody, two chords, bass
+  });
+  it('stays silent with the music off', () => {
+    const { music, ctx } = setup({ [SETTINGS_KEY]: JSON.stringify({ ...DEFAULT_SETTINGS, musicOn: false }) });
+    music.unlock();
+    music.jingle('goodJob');
+    music.play('goodJob');
+    expect(ctx.oscillators).toHaveLength(0);
+  });
+  it('works when play is passed around on its own (as screens receive it)', () => {
+    const { music, ctx } = setup();
+    music.unlock();
+    const { play } = music;
+    const before = ctx.oscillators.length;
+    expect(() => play('goodJob')).not.toThrow();
+    expect(ctx.oscillators.length).toBeGreaterThan(before);
   });
 });

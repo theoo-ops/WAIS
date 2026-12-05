@@ -136,7 +136,7 @@ and `DATABASE_POOL_MAX=1` in `.env` (PGlite has a single backend).
 
 ### Tests
 
-`npm test` runs 242 tests in Vitest projects: characterization tests of the original rules (written before
+`npm test` runs 247 tests in Vitest projects: characterization tests of the original rules (written before
 any code moved), domain tests, use-case tests on the in-memory adapters, the shared port contract suites
 against the in-memory, Postgres and localStorage repositories, Postgres integration tests (schema checks, a
 concurrent race), supertest HTTP tests, and the client gateway and store tests (offline queue, refresh, refused
@@ -294,12 +294,17 @@ download. Browsers allow sound only after the player interacts, so audio unlocks
   link, from one delegated listener in `client/src/main.jsx` (and Enter/Space on a focused button). Game keys stay
   silent. Buttons marked `data-own-sound` skip it because their result plays its own sound.
 - **Mini-game sounds** (`audio.play(name)`, reached by screens through `useSound()` in `SoundContext.jsx`):
-  `good` (a Need caught, a red flag found, a right answer), `bad` (a Want, a decoy, a wrong answer, falling short),
-  `coin` (an envelope pays, a weekly deposit), `tick` (the last five seconds of a timer), `timeUp`, `message` (the
-  seller writes), `win` (one note per star on the Result screen) and `lose` (0 stars), and `unlock` (a new place
-  on the map).
-- **Phone buzzer:** the Prologue phone and the Chapter 3 suspicious text buzz in step with their shake animation
+  `good` (a Need caught, a red flag found, a right answer, every peso budgeted), `bad` (a Want, a decoy, a wrong
+  answer, falling short), `coin` (an envelope pays, a weekly deposit), `allocate` (a soft tick per ₱10 step on the
+  budget sliders, rising in pitch as the allowance fills), `tick` (the last five seconds of a timer), `timeUp`,
+  `message` (the seller writes), `win` (one note per star on the Result screen) and `lose` (0 stars), `unlock` (a
+  new place on the map), and `bark` (the Finale's dog, once each time it runs into view, and when tapped).
+- **Phone buzzer:** a phone ringing on vibrate on a table (a buzzy motor with a wobble plus the clatter against the
+  surface). The Prologue phone and the Chapter 3 suspicious text buzz in step with their shake animation
   (`useBuzz`), up to four times, and stop when the scene moves on.
+- **Story music:** Ate Bea's "GOOD JOB!" placard (Chapter 4, after paying the safe shop) plays a short fanfare
+  (`play('goodJob')`). It counts as music: it follows the Background music switch and volume, and the background
+  loop dips while it plays.
 
 To use recorded audio instead, replace the recipes in `createAudio.js`; the settings, hooks and UI stay the same.
 
