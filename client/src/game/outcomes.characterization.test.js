@@ -74,9 +74,22 @@ describe('finishGrocery', () => {
     expect(worse.game).toMatchObject({ xp: 40, stars: { grocery: 3 }, wallet: 450, completed: ['grocery'] });
   });
 
-  it('quirk (a): replaying grocery after home overwrites the wallet with tripBudget - spent', () => {
-    const g = game({ wallet: 120, tripBudget: 500, stars: { grocery: 3, home: 3 }, completed: ['grocery', 'home'], unlocked: ['grocery', 'home', 'cafe'] });
-    expect(finishGrocery(g, run(ALL_NEEDS), g.tripBudget ?? g.wallet).game.wallet).toBe(336);
+  // Quirk (a) was fixed on purpose (2026-12-05): a grocery replay after Chapter 2 used to overwrite the wallet with
+  // tripBudget - spent. Now the wallet belongs to the envelopes once the week is planned.
+  it('replaying grocery after home keeps the wallet (formerly quirk (a))', () => {
+    const g = game({ wallet: 120, tripBudget: 500, weekBudget: 336, stars: { grocery: 3, home: 3 }, completed: ['grocery', 'home'], unlocked: ['grocery', 'home', 'cafe'] });
+    const { game: next, result } = finishGrocery(g, run(ALL_NEEDS, ['candy']));
+    expect(next).toMatchObject({ wallet: 120, wants: ['candy'], stars: { grocery: 3 }, tripBudget: 500 });
+    expect(result.wallet).toBe(120);
+  });
+});
+
+describe('replays', () => {
+  it('do not announce or celebrate an unlock that already happened', () => {
+    const first = finishGrocery(game(), run(ALL_NEEDS));
+    expect(first.result).toMatchObject({ unlockId: 'home', unlocked: 'Home' });
+    const again = finishGrocery(first.game, run(ALL_NEEDS));
+    expect(again.result).toMatchObject({ unlockId: null, unlocked: null, title: 'Task Completed!', stars: 3 });
   });
 });
 

@@ -39,6 +39,12 @@ describe('grocery', () => {
     const p = at('grocery', { wallet: 10, tripBudget: 500 });
     expect(applyResult(p, 'grocery', { caught: ALL_NEEDS, wants: [] }).progress.wallet).toBe(336);
   });
+  it('after the week is planned, a replay records the trip but leaves the wallet to the envelopes', () => {
+    const p = at('cafe', { wallet: 126, tripBudget: 500, weekBudget: 336, completed: ['grocery', 'home'], stars: { grocery: 2, home: 3 } });
+    const { progress, facts } = applyResult(p, 'grocery', { caught: ALL_NEEDS, wants: [] });
+    expect(progress).toMatchObject({ wallet: 126, stars: { grocery: 3 }, xp: 10, wants: [] });
+    expect(facts.spent).toBe(164);
+  });
   it(`caps catches at the ${MAX_DROPS} drops a 45 s round can produce`, () => {
     expect(MAX_DROPS).toBe(53);
     const many = Array(MAX_DROPS - 7).fill('candy');

@@ -675,9 +675,37 @@ function InventoryModal({ wallet, phoneFixed, onClose }) {
  * (while the Grocery is current). `celebrate` = id of a place just unlocked: its padlock pops off, it
  * saturates, and a "{Name} unlocked!" toast plays once.
  */
+/** Tapping a finished place: play its mini-game again (best stars are kept), or not now. */
+function ReplayPrompt({ place, onPlay, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div
+      className="absolute inset-0 z-40 grid place-items-center bg-town-ink/30 motion-safe:animate-fade"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="replay-title"
+      onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <TownCard className="flex w-[340px] flex-col items-center px-7 pb-6 pt-5 text-center motion-safe:animate-pop">
+        <h2 id="replay-title" className="font-display text-[24px] font-extrabold leading-tight text-town-ink">Play {place.label} again?</h2>
+        <p className="mt-1 font-body text-[14px] font-semibold text-town-muted">Your best stars are kept.</p>
+        <div className="mt-4 flex gap-3">
+          <Pill tone="orange" autoFocus className="h-[38px] min-w-[130px] text-[16px] font-extrabold active:scale-[0.97]" onClick={onPlay}>Play again</Pill>
+          <Pill tone="coral" className="h-[38px] min-w-[110px] text-[16px] font-extrabold active:scale-[0.97]" onClick={onClose}>Not now</Pill>
+        </div>
+      </TownCard>
+    </div>
+  );
+}
+
 export default function TownMap({ game, playable, onVisit, celebrate = null, onCelebrated, onFinale, broke = false, onBrokeSeen, welcome = false, onWelcomed }) {
   const [bagOpen, setBagOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [replay, setReplay] = useState(null); // a completed place the player tapped: offer to play it again
   const [shaking, setShaking] = useState(null);
   const [unlocking, setUnlocking] = useState(null); // { id, phase: 'start' | 'saturate' }
   const play = useSound();
@@ -711,7 +739,7 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
       if (playable.includes(p.id)) return onVisit(p.id);
       return setToast({ text: PLACE_NOTES[p.id] || `${p.label} opens in a later chapter!`, key: Date.now() });
     }
-    if (status === 'completed') return setToast({ text: 'Already done!', key: Date.now() });
+    if (status === 'completed') return playable.includes(p.id) ? setReplay(p) : setToast({ text: 'Already done!', key: Date.now() });
     setShaking(p.id);
     setTimeout(() => setShaking(null), 420);
     return setToast({ text: current ? `Not yet! Visit the ${current.label} first.` : 'Earn XP to unlock', key: Date.now() });
@@ -775,6 +803,8 @@ export default function TownMap({ game, playable, onVisit, celebrate = null, onC
       )}
 
       {/* Welcome back (away a day or more): the player leans in from the left edge, phone in hand, and calls you back. */}
+      {replay && <ReplayPrompt place={replay} onPlay={() => { setReplay(null); onVisit(replay.id); }} onClose={() => setReplay(null)} />}
+
       {welcome && (
         <>
           <p role="status" className="sr-only">{`${playerName(game.player)}: ${WELCOME_LINE}`}</p>
