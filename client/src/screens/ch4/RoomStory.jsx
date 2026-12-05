@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SCAM_STEPS } from '../../data/chapter4.js';
 import { AteBea, Avatar } from '../../components/Characters.jsx';
 import { Banner, Dialogue, NextButton, ProgressDots, useAdvanceKeys, useTypewriter } from '../../components/vn.jsx';
+import { useSound } from '../../audio/SoundContext.jsx';
 
 /* Layout on the 960 x 540 stage. The wall/floor line is at 62.5% (y 337.5); both characters stand with
    their feet at 68% (y 367) and are about 57% of the stage tall. The dialogue box (top 70%) sits
@@ -348,6 +349,9 @@ function SellerProfile() {
 export default function RoomStory({ beats, player, onDone, label }) {
   const [i, setI] = useState(0);
   const beat = beats[i];
+  const play = useSound();
+  // Ate Bea's "GOOD JOB!" placard gets its own little fanfare
+  useEffect(() => { if (beat.pose === 'placard') play('goodJob'); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const typer = useTypewriter(beat.text);
   const last = i === beats.length - 1;
   const [kind, setKind] = useState(player === 'girl' ? 'girl' : 'boy'); // 4-2 test toggle, local only

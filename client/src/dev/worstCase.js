@@ -21,7 +21,7 @@ export const NAMES = {
   cyrillic: 'Ангелина Ивано',
 };
 
-export const SCREENS = ['character', 'prologue', 'map', 'deal', 'chat', 'finale', 'celebrate', 'finalStats', 'certificate', 'start'];
+export const SCREENS = ['character', 'prologue', 'map', 'deal', 'chat', 'safe', 'finale', 'celebrate', 'finalStats', 'certificate', 'start'];
 export const SCENES = ['done', 'welcome', 'broke'];
 
 const ALL = ['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall'];

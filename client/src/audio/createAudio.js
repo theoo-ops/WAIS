@@ -112,7 +112,7 @@ export function createAudio({
 
   function start() {
     if (!shouldPlay() || timer !== null) return;
-    ctx.resume?.();
+    Promise.resolve(ctx.resume?.()).catch(() => {}); // the browser may refuse until a gesture; never an uncaught error
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(master.gain.value, now);
@@ -155,34 +155,155 @@ export function createAudio({
     osc.stop(t + dur + 0.02);
   }
 
-  /** A phone on vibrate: a low motor hum with a fast rattle (amplitude modulation), `dur` seconds long. */
+  /** White noise, made once and reused (for the buzzer's rattle and the bark's breath). */
+  let noiseBuffer = null;
+  function noise(start, dur) {
+    if (!ctx.createBuffer || !ctx.createBufferSource) return null;
+    if (!noiseBuffer) {
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    src.start(start);
+    src.stop(start + dur + 0.02);
+    return src;
+  }
+
+  const filter = (type, freq, q = 1) => {
+    if (!ctx.createBiquadFilter) return null;
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    return f;
+  };
+  const chain = (...nodes) => nodes.filter(Boolean).reduce((a, n) => a.connect(n));
+
+  /**
+   * A phone ringing on vibrate on a table, `dur` seconds: a buzzy motor (square wave ~175 Hz with a quick wobble,
+   * as the off-centre weight spins) plus the clatter of the phone against the surface (band-passed noise chopped at
+   * the motor's speed).
+   */
   function buzz(dur) {
     const t = ctx.currentTime;
-    const peak = volumeToGain(state.sfxVolume) * 1.1;
-    const motor = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter ? ctx.createBiquadFilter() : null;
-    const rattle = ctx.createOscillator();
-    const depth = ctx.createGain();
+    const peak = volumeToGain(state.sfxVolume) * 1.15;
     const env = ctx.createGain();
-    motor.type = 'sawtooth';
-    motor.frequency.setValueAtTime(150, t);
-    rattle.type = 'square';
-    rattle.frequency.setValueAtTime(32, t);
-    depth.gain.setValueAtTime(peak * 0.45, t);
     env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(peak * 0.55, t + 0.02);
-    env.gain.setValueAtTime(peak * 0.55, t + dur - 0.05);
+    env.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+    env.gain.setValueAtTime(peak, t + Math.max(0.03, dur - 0.04));
     env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    rattle.connect(depth).connect(env.gain); // the rattle wobbles the loudness
-    if (filter) {
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(420, t);
-      motor.connect(filter).connect(env);
-    } else {
-      motor.connect(env);
-    }
     env.connect(sfx);
-    for (const o of [motor, rattle]) { o.start(t); o.stop(t + dur + 0.02); }
+
+    const motor = ctx.createOscillator();
+    motor.type = 'square';
+    motor.frequency.setValueAtTime(175, t);
+    const wobble = ctx.createOscillator(); // spin-up wobble, about 9 times a second
+    const wobbleDepth = ctx.createGain();
+    wobble.type = 'sine';
+    wobble.frequency.setValueAtTime(9, t);
+    wobbleDepth.gain.setValueAtTime(6, t);
+    chain(wobble, wobbleDepth, motor.frequency);
+    const motorLevel = ctx.createGain();
+    motorLevel.gain.value = 0.55;
+    chain(motor, filter('lowpass', 1600, 0.7), motorLevel, env);
+
+    const clatter = noise(t, dur);
+    if (clatter) {
+      const chop = ctx.createOscillator(); // the phone tapping the table, at the motor's speed
+      const chopDepth = ctx.createGain();
+      const clatterLevel = ctx.createGain();
+      chop.type = 'square';
+      chop.frequency.setValueAtTime(87.5, t);
+      chopDepth.gain.setValueAtTime(0.5, t);
+      clatterLevel.gain.setValueAtTime(0.5, t);
+      chain(chop, chopDepth, clatterLevel.gain);
+      chain(clatter, filter('bandpass', 1800, 1.4), clatterLevel, env);
+      chop.start(t);
+      chop.stop(t + dur + 0.02);
+    }
+    for (const o of [motor, wobble]) { o.start(t); o.stop(t + dur + 0.02); }
+  }
+
+  /** One dog bark ("woof"): a falling, nasal tone through a mouth-like band-pass, with a puff of breath. */
+  function bark() {
+    const t = ctx.currentTime;
+    const peak = volumeToGain(state.sfxVolume) * 2.6;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    env.gain.setValueAtTime(peak, t + 0.05);
+    env.gain.exponentialRampToValueAtTime(peak * 0.45, t + 0.12);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    env.connect(sfx);
+    const voice = ctx.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(560, t);
+    voice.frequency.exponentialRampToValueAtTime(250, t + 0.18);
+    chain(voice, filter('bandpass', 900, 1.1), env);
+    voice.start(t);
+    voice.stop(t + 0.26);
+    const breath = noise(t, 0.08);
+    if (breath) {
+      const breathLevel = ctx.createGain();
+      breathLevel.gain.setValueAtTime(0.35, t);
+      breathLevel.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      chain(breath, filter('bandpass', 1500, 1), breathLevel, env);
+    }
+  }
+
+  /** Allocating money into an envelope: a soft tick that rises in pitch as the budget fills (fill 0..1). */
+  let lastAllocate = -Infinity;
+  function allocate(fill = 0) {
+    if (ctx.currentTime - lastAllocate < 0.05) return; // dragging a slider makes many steps
+    lastAllocate = ctx.currentTime;
+    const f = 560 + Math.min(1, Math.max(0, fill)) * 700;
+    blip({ freq: f, to: f * 1.12, dur: 0.07, level: 0.55 });
+  }
+
+  /** "Good job!": a bright two-phrase fanfare (about 2 s) over C major, on its own output at music volume. */
+  function goodJob() {
+    const t = ctx.currentTime;
+    const out = ctx.createGain();
+    out.gain.value = volumeToGain(state.musicVolume) * 1.4;
+    out.connect(ctx.destination);
+    const note = (freq, at, dur, type = 'triangle', level = 0.5) => {
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t + at);
+      env.gain.setValueAtTime(0.0001, t + at);
+      env.gain.exponentialRampToValueAtTime(level, t + at + 0.015);
+      env.gain.setValueAtTime(level, t + at + Math.max(0.02, dur - 0.08));
+      env.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      osc.connect(env).connect(out);
+      osc.start(t + at);
+      osc.stop(t + at + dur + 0.02);
+    };
+    // melody: G5 C6 E6 G6 (held), then E6 G6 C7 (held long)
+    [[784, 0, 0.13], [1047, 0.12, 0.13], [1319, 0.24, 0.13], [1568, 0.36, 0.34], [1319, 0.72, 0.13], [1568, 0.84, 0.13], [2093, 0.96, 0.95]]
+      .forEach(([f, at, d]) => note(f, at, d));
+    // chords underneath (C, then C again with the octave), and a bass C-G-C
+    [523, 659, 784].forEach((f) => note(f, 0, 0.7, 'sine', 0.12));
+    [523, 659, 784, 1047].forEach((f) => note(f, 0.72, 1.2, 'sine', 0.1));
+    [[131, 0, 0.36], [98, 0.36, 0.36], [131, 0.72, 1.1]].forEach(([f, at, d]) => note(f, at, d, 'sine', 0.35));
+    // the background loop steps aside for the jingle, then comes back
+    if (timer !== null) {
+      const g = master.gain;
+      const full = volumeToGain(state.musicVolume);
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(full * 0.2, t + 0.15);
+      g.setValueAtTime(full * 0.2, t + 1.9);
+      g.linearRampToValueAtTime(full, t + 2.6);
+    }
+  }
+
+  function playJingle(name) {
+    if (!ctx || !state.musicOn || state.musicVolume === 0 || name !== 'goodJob') return;
+    try { goodJob(); } catch { /* a jingle must never break the game */ }
   }
 
   /** The game's sound effects, by name. Notes are in Hz (C6 = 1047). */
@@ -198,6 +319,8 @@ export function createAudio({
     message: () => { blip({ freq: 1175, dur: 0.07, level: 0.7 }); blip({ freq: 1568, at: 0.08, dur: 0.1, level: 0.7 }); },
     unlock: () => [1047, 1319, 1568, 2093].forEach((f, k) => blip({ freq: f, at: k * 0.06, dur: 0.14, level: 0.6 })),
     buzz: ({ duration = 0.5 } = {}) => buzz(duration),
+    bark: () => bark(),
+    allocate: ({ fill = 0 } = {}) => allocate(fill),
   };
   const SOUND_NAMES = Object.freeze(Object.keys(RECIPES));
 
@@ -265,15 +388,23 @@ export function createAudio({
       osc.stop(t + 0.1);
     },
 
+    /**
+     * A short piece of music for a moment in the story ('goodJob': Ate Bea's "GOOD JOB!" placard). It counts as
+     * music, so it follows the Background music switch and volume, and the background loop dips while it plays.
+     */
+    jingle: playJingle,
+
     /** Every sound effect play() knows. */
     sounds: SOUND_NAMES,
 
     /**
      * A game sound effect by name ('good', 'bad', 'coin', 'tick', 'timeUp', 'win', 'lose', 'message', 'unlock',
-     * 'buzz'), with optional settings ({ stars } for 'win', { duration } for 'buzz'). Silent until audio is
+     * 'buzz', 'bark', 'allocate'), with optional settings ({ stars } for 'win', { duration } for 'buzz', { fill }
+     * for 'allocate'). 'goodJob' plays the story jingle instead, on the music channel. Silent until audio is
      * unlocked, and when effects are off or at 0%. Unknown names are ignored.
      */
     play(name, options) {
+      if (name === 'goodJob') { playJingle(name); return; } // story music, on the music channel
       if (!ctx || !state.sfxOn || state.sfxVolume === 0 || !Object.hasOwn(RECIPES, name)) return;
       try { RECIPES[name](options); } catch { /* a sound must never break the game */ }
     },
