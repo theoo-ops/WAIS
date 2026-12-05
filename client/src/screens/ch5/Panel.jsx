@@ -1,8 +1,11 @@
 import { BagButton, Pill } from '../../components/town.jsx';
 import { SkyFrame } from '../../components/SkyFrame.jsx';
 
-/** Sky frame (no sun or clouds unless `sky`), label, Bag, Exit and the large teal-bordered panel (5-4, 5-5, 6-4). */
-export function BankPanel({ label, ariaLabel, wallet, onExit, sky = false, children }) {
+/**
+ * Sky frame (no sun or clouds unless `sky`), label, Bag, Exit and the large teal-bordered panel (5-4, 5-5, 6-4).
+ * Pass `onPause` to show a Pause / Resume button beside Exit (`paused` sets its label).
+ */
+export function BankPanel({ label, ariaLabel, wallet, onExit, onPause, paused = false, sky = false, children }) {
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label={ariaLabel}>
       <SkyFrame sun={sky} clouds={sky} />
@@ -11,6 +14,9 @@ export function BankPanel({ label, ariaLabel, wallet, onExit, sky = false, child
       <div className="absolute left-[24px] top-[66px] flex h-[378px] w-[912px] flex-col gap-3 rounded-[24px] border-[3px] border-town-teal bg-white px-5 py-4 shadow-card">
         {children}
       </div>
+      {onPause && (
+        <Pill tone="orange" className="absolute bottom-6 right-[148px] h-[40px] min-w-[110px] text-[20px] font-extrabold" onClick={onPause}>{paused ? 'Resume' : 'Pause'}</Pill>
+      )}
       <Pill tone="coral" className="absolute bottom-6 right-6 h-[40px] min-w-[110px] text-[20px] font-extrabold" onClick={onExit}>Exit</Pill>
     </section>
   );

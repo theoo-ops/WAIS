@@ -15,18 +15,39 @@ export const PAYSLIP_HOWTO = {
   subtitle: 'Payslip & Tax Rush',
   steps: [
     { icon: 'doc', title: 'Read the table', text: 'Check the PH contribution table for SSS, PhilHealth, Pag-IBIG and Tax.' },
-    { icon: 'peso', title: 'Beat the timer', text: 'Pick the right deduction amount for each salary before time runs out.' },
+    { icon: 'peso', title: 'Beat the timer', text: 'Read your ₱20,000 payslip line by line before time runs out. Pause if you need to.' },
     { icon: 'checkCircle', title: 'Pick take-home pay', text: 'Check the payslip and choose your final net pay.' },
   ],
 };
 
-export const GROSS = 10000;
+/*
+ * Simplified PH payroll for Chapter 6 (employee share only):
+ *   SSS 5% of salary, PhilHealth 2.5% (the employer pays the other 2.5%), Pag-IBIG 2% capped at ₱200.
+ *   Taxable income = salary − SSS − PhilHealth − Pag-IBIG.
+ *   Withholding tax (TRAIN Law, monthly): ₱0 up to ₱20,833; 15% of the excess above ₱20,833 (up to ₱33,332).
+ */
+export const TAX_FREE_UP_TO = 20833;
+const payroll = (salary) => {
+  const sss = salary * 0.05;
+  const philhealth = salary * 0.025;
+  const pagibig = Math.min(200, salary * 0.02);
+  const taxable = salary - sss - philhealth - pagibig;
+  const tax = Math.round(Math.max(0, taxable - TAX_FREE_UP_TO) * 0.15 * 100) / 100;
+  return { salary, sss, philhealth, pagibig, taxable, tax };
+};
+
+/** The reference table: three tax-free salaries and one (₱25,000) where income tax starts. */
+export const CONTRIBUTION_TABLE = [10000, 15000, 20000, 25000].map(payroll);
+
+/** This month's payslip: the story all five questions follow. */
+export const PAYSLIP = payroll(20000);
+export const GROSS = PAYSLIP.salary;
 /** Each deduction and the purpose it pays for. */
 export const DEDUCTIONS = [
-  { id: 'sss', label: 'SSS', amount: 500, zone: 'pension' },
-  { id: 'philhealth', label: 'PhilHealth', amount: 250, zone: 'health' },
-  { id: 'pagibig', label: 'Pag-IBIG', amount: 200, zone: 'housing' },
-  { id: 'tax', label: 'Withholding tax', amount: 350, zone: 'public' },
+  { id: 'sss', label: 'SSS', amount: PAYSLIP.sss, zone: 'pension' },
+  { id: 'philhealth', label: 'PhilHealth', amount: PAYSLIP.philhealth, zone: 'health' },
+  { id: 'pagibig', label: 'Pag-IBIG', amount: PAYSLIP.pagibig, zone: 'housing' },
+  { id: 'tax', label: 'Withholding tax', amount: PAYSLIP.tax, zone: 'public' },
 ];
 export const ZONES = [
   { id: 'pension', label: 'Pension & benefits' },
@@ -34,52 +55,64 @@ export const ZONES = [
   { id: 'housing', label: 'Housing fund' },
   { id: 'public', label: 'Public services' },
 ];
-/** Simplified 3-tier PH contribution table for Chapter 6. */
-export const CONTRIBUTION_TABLE = [
-  { salary: 10000, sss: 500, philhealth: 250, pagibig: 200, tax: 350 },
-  { salary: 15000, sss: 750, philhealth: 375, pagibig: 200, tax: 500 },
-  { salary: 20000, sss: 1000, philhealth: 500, pagibig: 200, tax: 850 },
-];
 
 export const PAYSLIP_SECONDS = 45;
 
-/** Four table-lookup rounds covering SSS, PhilHealth, Pag-IBIG, and Withholding tax. */
+const amounts = (...values) => values.map((v) => ({ value: v }));
+
+/**
+ * One payslip, read top to bottom (₱20,000 a month): SSS, PhilHealth, Pag-IBIG, why the tax is ₱0, then the net
+ * pay (the final quiz below). Each question: prompt, choices ({ value, label? }), answer, and feedback lines.
+ */
 export const PAYDAY_QUESTIONS = [
   {
-    salary: 15000,
-    field: 'philhealth',
-    label: 'PhilHealth',
-    purpose: 'Health insurance',
-    answer: 375,
-    choices: [250, 375, 500, 750],
-  },
-  {
-    salary: 20000,
-    field: 'sss',
     label: 'SSS',
     purpose: 'Pension & benefits',
-    answer: 1000,
-    choices: [500, 750, 850, 1000],
+    prompt: `Your monthly salary is ₱20,000.`,
+    ask: 'How much goes to SSS?',
+    answer: PAYSLIP.sss,
+    choices: amounts(500, 750, 1000, 1250),
+    right: 'Correct! ₱1,000 goes to your pension and benefits.',
+    hint: 'Not quite! Check the ₱20,000 row under SSS.',
   },
   {
-    salary: 20000,
-    field: 'pagibig',
+    label: 'PhilHealth',
+    purpose: 'Health insurance',
+    prompt: 'Next line on your payslip.',
+    ask: 'How much is your PhilHealth employee share?',
+    answer: PAYSLIP.philhealth,
+    choices: amounts(250, 375, 500, 1000),
+    right: 'Correct! ₱500 is your share; your employer pays another ₱500.',
+    hint: 'Not quite! The table shows your share only (the ₱20,000 row).',
+  },
+  {
     label: 'Pag-IBIG',
     purpose: 'Housing fund',
-    answer: 200,
-    choices: [200, 350, 400, 500],
+    prompt: 'Next line on your payslip.',
+    ask: 'How much is deducted for Pag-IBIG?',
+    answer: PAYSLIP.pagibig,
+    choices: amounts(100, 200, 400, 500),
+    right: 'Correct! Pag-IBIG takes ₱200, the employee cap.',
+    hint: 'Not quite! Remember the Pag-IBIG cap.',
   },
   {
-    salary: 15000,
-    field: 'tax',
     label: 'Withholding tax',
     purpose: 'Public services',
-    answer: 500,
-    choices: [350, 500, 750, 850],
+    prompt: 'Your payslip shows ₱0 withholding tax.',
+    ask: 'Why is your tax ₱0 at ₱20,000?',
+    answer: 'exempt',
+    choices: [
+      { value: 'exempt', label: 'Taxable income ₱18,300 is under ₱20,833' },
+      { value: 'young', label: 'Workers under 25 pay no income tax' },
+      { value: 'sss', label: 'SSS already covers your tax' },
+      { value: 'yearly', label: 'Tax is only taken once a year' },
+    ],
+    right: 'Correct! Up to ₱20,833 of taxable income a month is tax-free.',
+    hint: 'Not quite! Look at the Taxable Income column for ₱20,000.',
   },
 ];
 
-export const NET = GROSS - DEDUCTIONS.reduce((a, d) => a + d.amount, 0); // 8,700
+export const NET = GROSS - DEDUCTIONS.reduce((a, d) => a + d.amount, 0); // ₱18,300
 
 export const HINTS = {
   sss: 'SSS saves for your pension and benefits.',
@@ -93,7 +126,8 @@ export const QUIZ = [
   { value: GROSS - NET, why: 'That is the total taken out in deductions.' },
 ];
 
-export const peso = (n) => `₱${n.toLocaleString('en-US')}`;
+/** Pesos with thousands separators; centavos only when there are any (₱313.80). */
+export const peso = (n) => `₱${n.toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export const EXPLAIN_PAYSLIP = 'You read your payslip, kept a ledger and learned why filing matters. Now you know where your pay goes.';
 
