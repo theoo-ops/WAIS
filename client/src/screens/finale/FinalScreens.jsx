@@ -60,7 +60,8 @@ export function FinalStats({ game, onContinue }) {
 export function Certificate({ game, onPlayAgain, onMenu }) {
   const heading = useScreenFocus();
   const play = useSound();
-  useEffect(() => { play('cheer'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the crowd cheers as it appears
+  // Ate Bea's "GOOD JOB!" fanfare (music) with the crowd's applause (sound effect) as it appears
+  useEffect(() => { play('goodJob'); play('cheer'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const kind = game.player.avatar === 'girl' ? 'girl' : 'boy';
   return (
     <section className="absolute inset-0 overflow-hidden" aria-label="Certificate of completion">
