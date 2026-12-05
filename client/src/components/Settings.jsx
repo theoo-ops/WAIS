@@ -10,19 +10,34 @@ const NoteIcon = ({ off = false, ...p }) => (
   </svg>
 );
 
+/** The round button look shared by the map's back button and the music button. */
+const ROUND = 'absolute z-20 grid h-[40px] w-[40px] place-items-center rounded-full border-[3px] border-town-teal bg-white text-town-ink shadow-card transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none';
+
+/** On the map, right after the XP badge: back to the title screen (progress is already saved; Continue returns). */
+export function BackToTitleButton({ onBack }) {
+  return (
+    <button type="button" onClick={onBack} aria-label="Back to the title screen" title="Back to the title screen" className={`${ROUND} left-[194px] top-[7px]`}>
+      <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="h-[20px] w-[20px]">
+        <path d="M10 6l-6 6 6 6" />
+        <path d="M4.5 12H20" />
+      </svg>
+    </button>
+  );
+}
+
 /**
  * The round music button that opens Settings. `placement`: 'corner' (top-right, title screen) or
- * 'hud' (beside the map's XP badge). It shows a crossed note while the music is off.
+ * 'hud' (on the map, after the back button). It shows a crossed note while the music is off.
  */
 export function SettingsButton({ musicOn, onOpen, placement = 'corner' }) {
-  const where = placement === 'hud' ? 'left-[194px] top-[7px]' : 'right-4 top-4';
+  const where = placement === 'hud' ? 'left-[242px] top-[7px]' : 'right-4 top-4'; // hud: after the back button
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`Settings, music ${musicOn ? 'on' : 'off'}`}
       title="Settings"
-      className={`absolute z-20 grid h-[40px] w-[40px] place-items-center rounded-full border-[3px] border-town-teal bg-white text-town-ink shadow-card transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink motion-reduce:transition-none ${where}`}
+      className={`${ROUND} ${where}`}
     >
       <NoteIcon off={!musicOn} className="h-[20px] w-[20px]" />
     </button>

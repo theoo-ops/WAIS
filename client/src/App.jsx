@@ -4,7 +4,7 @@ import { isBroke } from './game/outcomes.js';
 import { useGameStore } from './store/useGameStore.js';
 import SyncStatus from './components/SyncStatus.jsx';
 import ImportSavePrompt from './components/ImportSavePrompt.jsx';
-import { SettingsButton, SettingsDialog } from './components/Settings.jsx';
+import { BackToTitleButton, SettingsButton, SettingsDialog } from './components/Settings.jsx';
 import { useAudio } from './audio/useAudio.js';
 import { SoundProvider } from './audio/SoundContext.jsx';
 import BeforeStart from './components/BeforeStart.jsx';
@@ -155,7 +155,10 @@ export default function App({ store, audio, initialScreen = 'start' }) {
     />
   );
   const settingsButton = (screen === 'start' || screen === 'map') && (
-    <SettingsButton musicOn={musicOn} placement={screen === 'map' ? 'hud' : 'corner'} onOpen={() => setSettingsOpen(true)} />
+    <>
+      {screen === 'map' && <BackToTitleButton onBack={() => setScreen('start')} />}
+      <SettingsButton musicOn={musicOn} placement={screen === 'map' ? 'hud' : 'corner'} onOpen={() => setSettingsOpen(true)} />
+    </>
   );
 
   // Prefetch what the player will need next while the browser is idle: the opening story from the title screens,
