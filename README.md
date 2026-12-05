@@ -65,7 +65,6 @@ an npm package or Node built-in imported into the core is caught. It runs clean.
 ```
 package.json              npm workspaces; dev, build, test, lint:arch, db:migrate, db:lite
 docker-compose.yml        postgres:16, volume, healthcheck (+ a wais_test database)
-.env.example              every setting, with local-dev defaults
 packages/core/
   domain/                 rules/ (grocery, home, cafe, mall, bank, townhall), places, badges, player,
                           progress (GameProgress aggregate + DTO + invariants), results (applyResult),
@@ -97,8 +96,16 @@ Requires Node 20.19+ (or 22.12+) and Docker (for PostgreSQL).
 npm install
 ```
 
-```powershell
-Copy-Item .env.example .env
+Then create a file named `.env` in the project root (it's git-ignored) with these local-development settings.
+They match `docker-compose.yml` and are not secrets:
+
+```
+PORT=3001
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+DATABASE_URL=postgres://wais:wais_local_dev@localhost:5432/wais
+MIGRATE_ON_START=true
+VITE_GATEWAY=http
+VITE_API_URL=http://localhost:3001
 ```
 
 ```powershell

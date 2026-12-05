@@ -1,5 +1,3 @@
-import { useId } from 'react';
-
 /**
  * The game's one style for hands and shoes, shared by every character so they all read as complete figures.
  *
@@ -176,67 +174,6 @@ export function Grip({ x, y, size = 24, rotate = 0, thumb = -1, skin, line }) {
       {/* thumb curling over the index finger toward the fingertips */}
       <path d="M10 -3 Q8 -11 -1 -10.6" fill="none" stroke={line} strokeWidth="7.4" strokeLinecap="round" />
       <path d="M10 -3 Q8 -11 -1 -10.6" fill="none" stroke={skin} strokeWidth="5.3" strokeLinecap="round" />
-    </g>
-  );
-}
-
-/**
- * A smartphone held in one hand, seen from the front with its screen toward the viewer (as if we were looking at our own
- * phone). Drawn in a 26 x 40 phone space centred on (x, y), then scaled by `scale` and turned by `rotate`. At the default
- * scale the hand matches <Hand size={13}>, so both of a character's hands share one size.
- *   layer 'back': the wrist, the palm cupping the lower back of the phone and the fingers reaching across its back.
- *   layer 'front': the phone, each fingertip hooking over the left edge onto the bezel, and the thumb resting on the screen.
- *   Draw the sleeve between the two layers so the wrist comes out from under the cuff.
- *   wrist: where the forearm enters (local units) · fingers: y of each finger round the left edge (top to bottom)
- *   pinky: curl the pinky under the bottom edge to carry the phone
- *   thumb: 'side' (default: a simple grip, the thumb lies along the right edge) or [x, y] where the thumb pad rests on the screen
- */
-export function PhoneInHand({ x, y, scale = 0.4, rotate = 0, layer = 'all', skin, line, body = '#1F2A44', screen = '#5CBFAE',
-  wrist = [17, 23], fingers = [-7, -1, 5, 11], pinky = false, thumb = 'side' }) {
-  const clip = `ph-${useId().replace(/:/g, '')}`;
-  const W = 4.8; // finger width (same as <Hand> fingers)
-  const O = 2.2; // outline (same weight as <Hand>)
-  const base = (fy) => `M-4 ${fy + 3} Q-12 ${fy + 2.6} -15.8 ${fy + 1}`;
-  const tip = (fy) => `M-15.8 ${fy + 1} Q-16.4 ${fy - 1.3} -12.4 ${fy - 1.1}`;
-  const stroke = (d, w, c, key) => <path key={key} d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" />;
-  const thumbPath = thumb === 'side'
-    ? 'M12.6 17 Q14.6 10 13.4 3'
-    : `M13.2 15.5 Q13 ${thumb[1] + 5} ${thumb[0] + 1.5} ${thumb[1]}`;
-  const wristPath = `M9 11 L${wrist[0]} ${wrist[1]}`;
-  const palm = (props) => <ellipse cx="6" cy="10" rx="10.5" ry="10.5" {...props} />;
-  const back = (
-    <>
-      {/* wrist and palm share one outline, then one fill, so the hand flows out of the arm without a seam */}
-      {stroke(wristPath, 15.5 + O, line, 'wo')}
-      {palm({ fill: line, stroke: line, strokeWidth: O })}
-      {stroke(wristPath, 15.5, skin, 'wf')}
-      {palm({ fill: skin })}
-      {/* fingers reaching across the back toward the left edge */}
-      {fingers.map((fy, i) => <g key={i}>{stroke(base(fy), W + O, line, 'o')}{stroke(base(fy), W, skin, 'f')}</g>)}
-      {pinky && (
-        <g>{stroke('M-1 22 Q-9 25.5 -11.6 20.6', W * 0.9 + O, line, 'po')}{stroke('M-1 22 Q-9 25.5 -11.6 20.6', W * 0.9, skin, 'pf')}</g>
-      )}
-    </>
-  );
-  const front = (
-    <>
-      <defs><clipPath id={clip}><rect x="-40" y="-40" width="27" height="80" /></clipPath></defs>
-      <rect x="-13" y="-20" width="26" height="40" rx="5" fill={body} />
-      <rect x="-9" y="-15.5" width="18" height="30" rx="2.5" fill={screen} />
-      <rect x="-3" y="-18.2" width="6" height="1.4" rx=".7" fill="#fff" opacity=".35" />
-      {/* fingertips hooking over the left edge (outline first, then the finger re-filled so the join has no seam) */}
-      {fingers.map((fy, i) => stroke(tip(fy), W + O, line, `to${i}`))}
-      <g clipPath={`url(#${clip})`}>{fingers.map((fy, i) => stroke(base(fy), W, skin, `rf${i}`))}</g>
-      {fingers.map((fy, i) => stroke(tip(fy), W, skin, `tf${i}`))}
-      {/* thumb: resting along the right edge for a simple grip, or on the screen */}
-      {stroke(thumbPath, 6 + O, line, 'tho')}
-      {stroke(thumbPath, 6, skin, 'thf')}
-    </>
-  );
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`}>
-      {layer !== 'front' && back}
-      {layer !== 'back' && front}
     </g>
   );
 }

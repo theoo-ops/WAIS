@@ -42,18 +42,12 @@ export const CONTRIBUTION_TABLE = [10000, 15000, 20000, 25000].map(payroll);
 /** This month's payslip: the story all five questions follow. */
 export const PAYSLIP = payroll(20000);
 export const GROSS = PAYSLIP.salary;
-/** Each deduction and the purpose it pays for. */
+/** This month's deductions, in payslip order. */
 export const DEDUCTIONS = [
-  { id: 'sss', label: 'SSS', amount: PAYSLIP.sss, zone: 'pension' },
-  { id: 'philhealth', label: 'PhilHealth', amount: PAYSLIP.philhealth, zone: 'health' },
-  { id: 'pagibig', label: 'Pag-IBIG', amount: PAYSLIP.pagibig, zone: 'housing' },
-  { id: 'tax', label: 'Withholding tax', amount: PAYSLIP.tax, zone: 'public' },
-];
-export const ZONES = [
-  { id: 'pension', label: 'Pension & benefits' },
-  { id: 'health', label: 'Health insurance' },
-  { id: 'housing', label: 'Housing fund' },
-  { id: 'public', label: 'Public services' },
+  { id: 'sss', label: 'SSS', amount: PAYSLIP.sss },
+  { id: 'philhealth', label: 'PhilHealth', amount: PAYSLIP.philhealth },
+  { id: 'pagibig', label: 'Pag-IBIG', amount: PAYSLIP.pagibig },
+  { id: 'tax', label: 'Withholding tax', amount: PAYSLIP.tax },
 ];
 
 export const PAYSLIP_SECONDS = 45;
@@ -114,12 +108,6 @@ export const PAYDAY_QUESTIONS = [
 
 export const NET = GROSS - DEDUCTIONS.reduce((a, d) => a + d.amount, 0); // ₱18,300
 
-export const HINTS = {
-  sss: 'SSS saves for your pension and benefits.',
-  philhealth: 'PhilHealth is health insurance.',
-  pagibig: 'Pag-IBIG is the housing fund.',
-  tax: 'Withholding tax pays for public services.',
-};
 export const QUIZ = [
   { value: GROSS, why: 'That is gross pay, before deductions.' },
   { value: NET, why: null },

@@ -27,7 +27,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // Hosted Postgres (Neon via Vercel) also provides a direct, unpooled URL; migrations need a session for their lock.
   const databaseUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!databaseUrl) {
-    console.error('DATABASE_URL is not set (copy .env.example to .env, or connect a database in Vercel)');
+    console.error('DATABASE_URL is not set (add it to .env as in the README's Setup, or connect a database in Vercel)');
     process.exit(1);
   }
   const direction = process.argv[2] === 'down' ? 'down' : 'up';
