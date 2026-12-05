@@ -354,7 +354,7 @@ export default function RoomStory({ beats, player, onDone, label }) {
   useEffect(() => { if (beat.pose === 'placard') play('goodJob'); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const typer = useTypewriter(beat.text);
   const last = i === beats.length - 1;
-  const [kind, setKind] = useState(player === 'girl' ? 'girl' : 'boy'); // 4-2 test toggle, local only
+  const kind = player === 'girl' ? 'girl' : 'boy'; // the player's saved character
   const [toast, setToast] = useState(null);
   const [wobble, setWobble] = useState(false);
 
@@ -405,16 +405,6 @@ export default function RoomStory({ beats, player, onDone, label }) {
       )}
 
       <Banner>{beat.banner}</Banner>
-      {beat.player && (
-        <button
-          type="button"
-          onClick={() => setKind((k) => (k === 'boy' ? 'girl' : 'boy'))}
-          aria-label={`Preview player: ${kind === 'boy' ? 'Boy' : 'Girl'}. Switch`}
-          className="absolute bottom-4 left-4 z-30 rounded-full border-2 border-town-ink bg-white px-3 py-1 font-body text-[12px] font-extrabold text-town-ink shadow-btn focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-town-ink"
-        >
-          Player: {kind === 'boy' ? 'Boy' : 'Girl'} ⇄
-        </button>
-      )}
       <Dialogue low speaker="Ate Bea" text={beat.text} typer={typer} />
       {beats.length > 1 && <ProgressDots total={beats.length} current={i} />}
       <NextButton onClick={next} />
