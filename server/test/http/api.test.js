@@ -54,29 +54,30 @@ describe('HTTP API (in-memory use cases)', () => {
   });
 
   it('plays the whole game over HTTP, then reports final stats', async () => {
-    const { player } = await newPlayer();
+    const { player, token } = await newPlayer();
     let res;
     for (const place of Object.keys(PLAYTHROUGH)) {
-      res = await request(app).post(`/api/players/${player.id}/results/${place}`).send(PLAYTHROUGH[place]).expect(200);
+      res = await request(app).post(`/api/players/${player.id}/results/${place}`).set('Authorization', `Bearer ${token}`).send(PLAYTHROUGH[place]).expect(200);
       expect(res.body.facts).toHaveProperty('stars');
     }
     expect(res.body.progress.completed).toEqual(['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall']);
-    const stats = await request(app).get(`/api/players/${player.id}/final-stats`).expect(200);
+    const stats = await request(app).get(`/api/players/${player.id}/final-stats`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(stats.body.finalStats).toEqual({ saved: 1500, scams: 4, accuracy: Math.round((3 + 3 + 3 + 3 + 2 + 2) / 18 * 100), badges: expect.arrayContaining(['Smart Shopper', 'Bookkeeper']) });
-    const got = await request(app).get(`/api/players/${player.id}/progress`).expect(200);
+    const got = await request(app).get(`/api/players/${player.id}/progress`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(got.body.progress).toEqual(res.body.progress);
   });
 
   it('returns the facts the explanation text needs', async () => {
-    const { player } = await newPlayer();
-    const g = await request(app).post(`/api/players/${player.id}/results/grocery`).send({ caught: { rice: 1, eggs: 2, soap: 3, busfare: 1 }, wants: ['candy'] }).expect(200);
+    const { player, token } = await newPlayer();
+    const g = await request(app).post(`/api/players/${player.id}/results/grocery`).set('Authorization', `Bearer ${token}`).send({ caught: { rice: 1, eggs: 2, soap: 3, busfare: 1 }, wants: ['candy'] }).expect(200);
     expect(g.body.facts).toEqual({ stars: 1, xpGain: 20, badge: null, allNeeds: false, spent: 159 });
   });
 
   describe('results: what the server refuses', () => {
     let id;
-    beforeEach(async () => { id = (await newPlayer()).player.id; });
-    const post = (place, body) => request(app).post(`/api/players/${id}/results/${place}`).send(body);
+    let token;
+    beforeEach(async () => { ({ player: { id }, token } = await newPlayer()); });
+    const post = (place, body) => request(app).post(`/api/players/${id}/results/${place}`).set('Authorization', `Bearer ${token}`).send(body);
 
     it('409 for a locked place', async () => {
       const res = await post('bank', PLAYTHROUGH.bank).expect(409);
@@ -124,24 +125,47 @@ describe('HTTP API (in-memory use cases)', () => {
     });
   });
 
+  describe('player tokens', () => {
+    it('create and import hand out a token; the id alone is not enough', async () => {
+      const { player, token } = await newPlayer();
+      expect(token).toEqual(expect.any(String));
+      const paths = [['post', '/session'], ['post', '/seen'], ['get', '/progress'], ['post', '/broke-seen'], ['get', '/final-stats'], ['post', '/results/grocery']];
+      for (const [method, path] of paths) {
+        const res = await request(app)[method](`/api/players/${player.id}${path}`).expect(401);
+        expect(res.body.error.code).toBe('UNAUTHORIZED');
+        await request(app)[method](`/api/players/${player.id}${path}`).set('Authorization', 'Bearer wrong').expect(401);
+      }
+      const imported = await request(app).post('/api/players/import').send({ save: { player: { name: 'Ana', avatar: 'girl' } } }).expect(201);
+      expect(imported.body.token).toEqual(expect.any(String));
+      await request(app).get(`/api/players/${imported.body.player.id}/progress`).set('Authorization', `Bearer ${token}`).expect(401);
+    });
+    it('a sendBeacon to /seen carries the token in its text/plain body', async () => {
+      const { player, token } = await newPlayer();
+      clock.advance(1000);
+      await request(app).post(`/api/players/${player.id}/seen`).set('Content-Type', 'text/plain;charset=UTF-8').send(JSON.stringify({ token: 'wrong' })).expect(401);
+      await request(app).post(`/api/players/${player.id}/seen`).set('Content-Type', 'text/plain;charset=UTF-8').send(JSON.stringify({ token })).expect(204);
+      expect((await request(app).get(`/api/players/${player.id}/progress`).set('Authorization', `Bearer ${token}`)).body.progress.lastPlayed).toBe(clock.now());
+    });
+  });
+
   it('POST /session: welcomeBack after 24 h away, decided before lastPlayed is touched', async () => {
-    const { player } = await newPlayer();
-    expect((await request(app).post(`/api/players/${player.id}/session`).expect(200)).body.welcomeBack).toBe(false);
+    const { player, token } = await newPlayer();
+    expect((await request(app).post(`/api/players/${player.id}/session`).set('Authorization', `Bearer ${token}`).expect(200)).body.welcomeBack).toBe(false);
     clock.advance(AWAY_MS);
-    const res = await request(app).post(`/api/players/${player.id}/session`).expect(200);
+    const res = await request(app).post(`/api/players/${player.id}/session`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(res.body).toMatchObject({ welcomeBack: true, progress: { lastPlayed: clock.now() } });
   });
 
   it('POST /seen accepts a sendBeacon (text/plain, empty body) and answers 204', async () => {
-    const { player } = await newPlayer();
+    const { player, token } = await newPlayer();
     clock.advance(1000);
-    await request(app).post(`/api/players/${player.id}/seen`).set('Content-Type', 'text/plain;charset=UTF-8').send('').expect(204);
-    expect((await request(app).get(`/api/players/${player.id}/progress`)).body.progress.lastPlayed).toBe(clock.now());
+    await request(app).post(`/api/players/${player.id}/seen`).set('Authorization', `Bearer ${token}`).set('Content-Type', 'text/plain;charset=UTF-8').send('').expect(204);
+    expect((await request(app).get(`/api/players/${player.id}/progress`).set('Authorization', `Bearer ${token}`)).body.progress.lastPlayed).toBe(clock.now());
   });
 
   it('POST /broke-seen', async () => {
-    const { player } = await newPlayer();
-    const res = await request(app).post(`/api/players/${player.id}/broke-seen`).expect(200);
+    const { player, token } = await newPlayer();
+    const res = await request(app).post(`/api/players/${player.id}/broke-seen`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(res.body.progress).toMatchObject({ brokeSeen: true, brokeEvent: false });
   });
 
@@ -150,7 +174,7 @@ describe('HTTP API (in-memory use cases)', () => {
     it('imports a legacy save as a new player', async () => {
       const res = await request(app).post('/api/players/import').send({ save: legacy }).expect(201);
       expect(res.body.progress).toMatchObject({ xp: 40, wallet: 336, unlocked: ['grocery', 'home'], completed: ['grocery'] });
-      await request(app).post(`/api/players/${res.body.player.id}/results/home`).send({ start: { food: 136, transport: 100, savings: 50, fun: 50 }, choices: ['transport', 'food', 'fun', 'food', 'food', null, null] }).expect(200);
+      await request(app).post(`/api/players/${res.body.player.id}/results/home`).set('Authorization', `Bearer ${res.body.token}`).send({ start: { food: 136, transport: 100, savings: 50, fun: 50 }, choices: ['transport', 'food', 'fun', 'food', 'food', null, null] }).expect(200);
     });
     it('rejects a broken save with 422', async () => {
       await request(app).post('/api/players/import').send({ save: { ...legacy, wallet: -1 } }).expect(422);
@@ -175,7 +199,7 @@ describe('HTTP API (in-memory use cases)', () => {
 
   it('unknown routes answer 404; unexpected errors answer a bare 500 and are logged', async () => {
     await request(app).get('/api/nope').expect(404);
-    const broken = createApp({ useCases: { ...createUseCases(createInMemoryDeps()), getProgress: async () => { throw new Error('db exploded'); } }, corsOrigins: [], log: { error: (m) => errors.push(m) } });
+    const broken = createApp({ useCases: { ...createUseCases(createInMemoryDeps()), authenticatePlayer: async () => {}, getProgress: async () => { throw new Error('db exploded'); } }, corsOrigins: [], log: { error: (m) => errors.push(m) } });
     const res = await request(broken).get(`/api/players/${GHOST}/progress`).expect(500);
     expect(res.body).toEqual({ error: { code: 'INTERNAL', message: 'Something went wrong' } });
     expect(errors.join()).toMatch(/db exploded/);

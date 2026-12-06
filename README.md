@@ -231,12 +231,21 @@ check runs client-side, and nothing typed is sent, logged or stored.
 
 ## Limitations
 
-- **No authentication yet.** A player is whoever knows their UUID (kept in `localStorage`). All player routes
-  go through one middleware, `server/src/adapters/inbound/http/identity.js`. That is the seam where a session or
-  token check goes.
+- **No accounts, but each player has a secret token.** Creating or importing a player returns a random token
+  (32 bytes). The server keeps only its SHA-256 hash (`players.token_hash`); the browser keeps the token next to
+  the player id in `localStorage` and sends it as `Authorization: Bearer …` (the `/seen` beacon, which cannot set
+  headers, sends `{"token": …}` as its body). Every player route goes through
+  `server/src/adapters/inbound/http/identity.js`, which runs the `authenticatePlayer` use case: the id alone answers
+  **401**. Players saved before tokens existed get one on their next session (first come, first served).
+  Losing the token (cleared browser data) means that game cannot be reached again; the store then re-imports its
+  local copy as a new player.
+- **Shared computers.** The title screen offers "Not {name}? Remove this saved game", and Start over an existing
+  save asks first. Both forget the player on this device at once (cached game, token, unsent results; in local
+  mode the records too), so the next person cannot open it with Continue.
 - `POST /players/import` accepts any save that passes validation, so it can create a player with any
   *consistent* progress. That is fine for anonymous players; revisit once there are accounts.
-- New game and Play again create a new player. Old players are not deleted (no delete endpoint yet).
+- New game and Play again create a new player. Old players stay in the database (no delete endpoint yet), but
+  without their token nobody can reach them.
 
 ## Decisions I made
 

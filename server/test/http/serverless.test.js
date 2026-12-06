@@ -28,9 +28,9 @@ describe('serverless handler (Vercel)', () => {
   it('plays the whole game through the function, same origin, no CORS needed', async () => {
     const { body } = await request(handler).post('/api/players').set('Origin', 'https://wais.vercel.app').send({ name: 'Vercel', avatar: 'girl' }).expect(201);
     for (const place of Object.keys(PLAYTHROUGH)) {
-      await request(handler).post(`/api/players/${body.player.id}/results/${place}`).send(PLAYTHROUGH[place]).expect(200);
+      await request(handler).post(`/api/players/${body.player.id}/results/${place}`).set('Authorization', `Bearer ${body.token}`).send(PLAYTHROUGH[place]).expect(200);
     }
-    const final = await request(handler).get(`/api/players/${body.player.id}/final-stats`).expect(200);
+    const final = await request(handler).get(`/api/players/${body.player.id}/final-stats`).set('Authorization', `Bearer ${body.token}`).expect(200);
     expect(final.body.finalStats.badges).toHaveLength(8);
   });
 });

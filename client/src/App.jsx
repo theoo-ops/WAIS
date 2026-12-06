@@ -3,6 +3,7 @@ import { CATCH_HOWTO, CATCH_NOTE, CATCH_RULES } from './data/chapter1.js';
 import { isBroke } from './game/outcomes.js';
 import { useGameStore } from './store/useGameStore.js';
 import SyncStatus from './components/SyncStatus.jsx';
+import ForgetSaveDialog from './components/ForgetSaveDialog.jsx';
 import ImportSavePrompt from './components/ImportSavePrompt.jsx';
 import { BackToTitleButton, SettingsButton, SettingsDialog } from './components/Settings.jsx';
 import { useAudio } from './audio/useAudio.js';
@@ -42,6 +43,7 @@ export default function App({ store, audio, initialScreen = 'start' }) {
   const { musicOn, musicVolume, sfxOn, sfxVolume } = useAudio(audio);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [screen, setScreen] = useState(initialScreen);
+  const [forgetAsk, setForgetAsk] = useState(null); // null | 'forget' | 'new': the shared-computer confirm
   const [budget, setBudget] = useState(game.wallet); // wallet when the shopping trip started, so Retry starts fresh
   const [result, setResult] = useState(null);
   const [round, setRound] = useState(0); // remounts a mini-game on Retry
@@ -82,7 +84,7 @@ export default function App({ store, audio, initialScreen = 'start' }) {
   }
 
   const screens = {
-    start: <Start canContinue={Boolean(game.player.name)} onStart={() => { store.newGame(); setScreen('character'); }} onContinue={() => setScreen('map')} onHowTo={() => setScreen('howto')} />,
+    start: <Start savedName={game.player.name} onStart={() => { if (game.player.name) { setForgetAsk('new'); return; } store.newGame(); setScreen('character'); }} onContinue={() => setScreen('map')} onForget={() => setForgetAsk('forget')} onHowTo={() => setScreen('howto')} />,
     howto: <HowToPlay onBack={() => setScreen('start')} />,
     character: <Character initial={game.player} onConfirm={(player) => { store.confirmCharacter(player); setScreen('prologue'); }} />,
     prologue: <Prologue player={game.player} onDone={() => setScreen('kitchen')} />,
@@ -179,6 +181,15 @@ export default function App({ store, audio, initialScreen = 'start' }) {
           <div key={screen} className="absolute inset-0 motion-safe:animate-screen"><ScreenBoundary>{screens[screen]}</ScreenBoundary></div>
         </Scene>
         {settingsButton}
+        {screen === 'start' && forgetAsk && game.player.name && (
+          <ForgetSaveDialog
+            name={game.player.name}
+            avatar={game.player.avatar}
+            startingNew={forgetAsk === 'new'}
+            onCancel={() => setForgetAsk(null)}
+            onConfirm={() => { const next = forgetAsk; setForgetAsk(null); store.newGame(); if (next === 'new') setScreen('character'); }}
+          />
+        )}
         {screen === 'start' && legacy && <ImportSavePrompt name={legacy.name} avatar={legacy.avatar} onImport={() => store.importLegacy()} onDismiss={() => store.dismissLegacy()} />}
         <SyncStatus sync={sync} pending={pending} onRetry={() => store.retry()} />
         {settings}

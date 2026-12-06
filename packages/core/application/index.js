@@ -1,4 +1,4 @@
-import { CLOCK, ID_GENERATOR, PLAYER_REPOSITORY, PROGRESS_REPOSITORY, assertImplements } from './ports/out/index.js';
+import { CLOCK, ID_GENERATOR, PLAYER_REPOSITORY, PROGRESS_REPOSITORY, TOKEN_SERVICE, assertImplements } from './ports/out/index.js';
 import { makeCreatePlayer } from './use-cases/createPlayer.js';
 import { makeStartSession } from './use-cases/startSession.js';
 import { makeGetProgress } from './use-cases/getProgress.js';
@@ -12,6 +12,7 @@ import { makeDismissBrokeEvent } from './use-cases/dismissBrokeEvent.js';
 import { makeMarkSeen } from './use-cases/markSeen.js';
 import { makeGetFinalStats } from './use-cases/getFinalStats.js';
 import { makeImportLegacySave } from './use-cases/importLegacySave.js';
+import { makeAuthenticatePlayer } from './use-cases/authenticatePlayer.js';
 
 export * from './ports/out/index.js';
 
@@ -22,13 +23,15 @@ export * from './ports/out/index.js';
  * @param {{ players: import('./ports/out/PlayerRepository.js').PlayerRepository,
  *           progress: import('./ports/out/ProgressRepository.js').ProgressRepository,
  *           clock: import('./ports/out/Clock.js').Clock,
- *           ids: import('./ports/out/IdGenerator.js').IdGenerator }} deps
+ *           ids: import('./ports/out/IdGenerator.js').IdGenerator,
+ *           tokens?: import('./ports/out/TokenService.js').TokenService }} deps
  */
 export function createUseCases(deps) {
   assertImplements(deps.players, PLAYER_REPOSITORY);
   assertImplements(deps.progress, PROGRESS_REPOSITORY);
   assertImplements(deps.clock, CLOCK);
   assertImplements(deps.ids, ID_GENERATOR);
+  if (deps.tokens) assertImplements(deps.tokens, TOKEN_SERVICE); // optional: the browser-only mode has none
   const submitResult = {
     grocery: makeSubmitGroceryResult(deps),
     home: makeSubmitHomeResult(deps),
@@ -46,5 +49,6 @@ export function createUseCases(deps) {
     markSeen: makeMarkSeen(deps),
     getFinalStats: makeGetFinalStats(deps),
     importLegacySave: makeImportLegacySave(deps),
+    authenticatePlayer: makeAuthenticatePlayer(deps),
   });
 }

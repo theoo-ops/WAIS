@@ -9,7 +9,12 @@ export class InMemoryPlayerRepository {
 
   async create(player) {
     if (this.#rows.has(player.id)) throw new Error(`player ${player.id} already exists`);
-    this.#rows.set(player.id, structuredClone(player));
+    this.#rows.set(player.id, structuredClone({ tokenHash: null, ...player }));
     return structuredClone(player);
+  }
+
+  async setTokenHash(id, tokenHash) {
+    const row = this.#rows.get(id);
+    if (row && !row.tokenHash) this.#rows.set(id, { ...row, tokenHash });
   }
 }

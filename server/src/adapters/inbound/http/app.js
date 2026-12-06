@@ -17,7 +17,7 @@ export function createApp({ useCases, corsOrigins, health = async () => ({}), lo
   app.use(cors({
     origin: (origin, done) => done(null, !origin || corsOrigins.includes(origin)), // no Origin: curl, same-origin
     methods: ['GET', 'POST'],
-    allowedHeaders: ['Content-Type'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     maxAge: 600,
   }));
   // sendBeacon may post text/plain; parse JSON whatever the declared type, but keep bodies small.

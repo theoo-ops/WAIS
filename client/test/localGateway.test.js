@@ -21,18 +21,27 @@ describe('LocalProgressGateway', () => {
     const storage = memoryStorage();
     const gw = createLocalProgressGateway({ storage });
     const { player } = await gw.createPlayer({ name: 'Ana', avatar: 'girl' });
-    for (const place of Object.keys(RUNS)) await gw.submitResult(player.id, place, RUNS[place]);
+    for (const place of Object.keys(RUNS)) await gw.submitResult({ id: player.id }, place, RUNS[place]);
     const reopened = createLocalProgressGateway({ storage }); // a new page load
-    const { progress } = await reopened.startSession(player.id);
+    const { progress } = await reopened.startSession({ id: player.id });
     expect(progress.completed).toEqual(['grocery', 'home', 'cafe', 'mall', 'bank', 'townhall']);
-    expect((await reopened.getFinalStats(player.id)).accuracy).toBe(100);
+    expect((await reopened.getFinalStats({ id: player.id })).accuracy).toBe(100);
+  });
+  it('forgetPlayer removes the player and its progress from this browser', async () => {
+    const storage = memoryStorage();
+    const gw = createLocalProgressGateway({ storage });
+    const { player } = await gw.createPlayer({ name: 'Ana', avatar: 'girl' });
+    gw.forgetPlayer({ id: player.id });
+    await new Promise((r) => setTimeout(r, 0));
+    await expect(gw.getProgress({ id: player.id })).rejects.toMatchObject({ status: 404 });
+    expect(JSON.stringify([storage.getItem('wais-local-players-v1'), storage.getItem('wais-local-progress-v1')])).not.toContain('Ana');
   });
   it('turns domain errors into the same rejected GatewayErrors the API gives', async () => {
     const gw = createLocalProgressGateway({ storage: memoryStorage() });
     const { player } = await gw.createPlayer({ name: 'Ana', avatar: 'girl' });
-    await expect(gw.submitResult(player.id, 'bank', RUNS.bank)).rejects.toMatchObject({ kind: 'rejected', status: 409, code: 'PLACE_LOCKED' });
-    await expect(gw.submitResult(player.id, 'grocery', { caught: {}, wants: [] })).rejects.toMatchObject({ kind: 'rejected', status: 422 });
-    await expect(gw.getProgress('nobody')).rejects.toMatchObject({ kind: 'rejected', status: 404 });
-    await expect(gw.submitResult(player.id, 'toString', {})).rejects.toMatchObject({ kind: 'rejected', status: 404 });
+    await expect(gw.submitResult({ id: player.id }, 'bank', RUNS.bank)).rejects.toMatchObject({ kind: 'rejected', status: 409, code: 'PLACE_LOCKED' });
+    await expect(gw.submitResult({ id: player.id }, 'grocery', { caught: {}, wants: [] })).rejects.toMatchObject({ kind: 'rejected', status: 422 });
+    await expect(gw.getProgress({ id: 'nobody' })).rejects.toMatchObject({ kind: 'rejected', status: 404 });
+    await expect(gw.submitResult({ id: player.id }, 'toString', {})).rejects.toMatchObject({ kind: 'rejected', status: 404 });
   });
 });

@@ -22,10 +22,11 @@ describe('API on Postgres', () => {
   it('a full playthrough persists; a new session sees it', async () => {
     const { body: created } = await request(container.app).post('/api/players').send({ name: 'José 李', avatar: 'boy' }).expect(201);
     const id = created.player.id;
+    expect(created.token).toMatch(/^[\w-]{43}$/); // 32 random bytes, base64url
     for (const place of Object.keys(PLAYTHROUGH)) {
-      await request(container.app).post(`/api/players/${id}/results/${place}`).send(PLAYTHROUGH[place]).expect(200);
+      await request(container.app).post(`/api/players/${id}/results/${place}`).set('Authorization', `Bearer ${created.token}`).send(PLAYTHROUGH[place]).expect(200);
     }
-    const { body } = await request(container.app).post(`/api/players/${id}/session`).expect(200);
+    const { body } = await request(container.app).post(`/api/players/${id}/session`).set('Authorization', `Bearer ${created.token}`).expect(200);
     expect(body.welcomeBack).toBe(false);
     expect(body.progress).toMatchObject({
       player: { name: 'José 李', avatar: 'boy' },
@@ -35,5 +36,20 @@ describe('API on Postgres', () => {
     });
     const rows = await db.pool.query('SELECT count(*)::int AS n FROM place_progress WHERE player_id = $1', [id]);
     expect(rows.rows[0].n).toBe(6);
+    const stored = await db.pool.query('SELECT token_hash FROM players WHERE id = $1', [id]);
+    expect(stored.rows[0].token_hash).toMatch(/^[0-9a-f]{64}$/); // only the SHA-256 is kept
+    expect(stored.rows[0].token_hash).not.toContain(created.token);
+    await request(container.app).get(`/api/players/${id}/progress`).expect(401);
+  });
+
+  it('a player saved before tokens claims one on its next session, once', async () => {
+    const { body: created } = await request(container.app).post('/api/players').send({ name: 'Old', avatar: 'boy' }).expect(201);
+    const id = created.player.id;
+    await db.pool.query('UPDATE players SET token_hash = NULL WHERE id = $1', [id]); // as saved before this migration
+    const { body } = await request(container.app).post(`/api/players/${id}/session`).expect(200);
+    expect(body.token).toMatch(/^[\w-]{43}$/);
+    await request(container.app).post(`/api/players/${id}/session`).expect(401);
+    const again = await request(container.app).post(`/api/players/${id}/session`).set('Authorization', `Bearer ${body.token}`).expect(200);
+    expect(again.body.token).toBeNull();
   });
 });

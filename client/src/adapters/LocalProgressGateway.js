@@ -19,9 +19,12 @@ const STATUS = { NOT_FOUND: 404, PLACE_LOCKED: 409, INVARIANT: 409, CONFLICT: 40
  * @returns {import('../ports/ProgressGateway.js').ProgressGateway}
  */
 export function createLocalProgressGateway({ storage = globalThis.localStorage, clock = { now: () => Date.now() }, ids = { newId: randomId } } = {}) {
+  const players = new LocalStoragePlayerRepository(storage);
+  const progress = new LocalStorageProgressRepository(storage);
+  // No TokenService: this browser's own storage is the only copy, so there is nobody else to keep out.
   const uc = createUseCases({
-    players: new LocalStoragePlayerRepository(storage),
-    progress: new LocalStorageProgressRepository(storage),
+    players,
+    progress,
     clock,
     ids,
   });
@@ -36,15 +39,16 @@ export function createLocalProgressGateway({ storage = globalThis.localStorage, 
   return {
     createPlayer: (input) => run(() => uc.createPlayer(input)),
     importLegacySave: (save) => run(() => uc.importLegacySave(save)),
-    startSession: (id) => run(() => uc.startSession(id)),
-    getProgress: (id) => run(() => uc.getProgress(id)),
-    submitResult: async (id, place, input) => {
+    startSession: ({ id }) => run(() => uc.startSession(id)),
+    getProgress: ({ id }) => run(() => uc.getProgress(id)),
+    submitResult: async ({ id }, place, input) => {
       const submit = Object.hasOwn(uc.submitResult, place) ? uc.submitResult[place] : null;
       if (!submit) throw new GatewayError('rejected', 'Unknown place', { status: 404, code: 'NOT_FOUND' });
       return run(() => submit(id, input));
     },
-    dismissBrokeEvent: (id) => run(() => uc.dismissBrokeEvent(id)),
-    getFinalStats: (id) => run(() => uc.getFinalStats(id)),
-    markSeen(id) { uc.markSeen(id).catch(() => {}); },
+    dismissBrokeEvent: ({ id }) => run(() => uc.dismissBrokeEvent(id)),
+    getFinalStats: ({ id }) => run(() => uc.getFinalStats(id)),
+    markSeen({ id }) { uc.markSeen(id).catch(() => {}); },
+    forgetPlayer({ id }) { players.remove(id).catch(() => {}); },
   };
 }
