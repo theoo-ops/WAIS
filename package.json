@@ -3,23 +3,29 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   },
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+  "workspaces": [
+    "packages/core",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @wais/server\" \"npm run dev -w @wais/client\"",
+    "dev:local": "npm run dev:local -w @wais/client",
+    "build": "npm run build -w @wais/client",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint:arch": "depcruise packages server/src client/src --config .dependency-cruiser.cjs",
+    "db:migrate": "npm run db:migrate -w @wais/server",
+    "db:lite": "npm run db:lite -w @wais/server",
+    "vercel-build": "npm run db:migrate && npm run build"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "vite": "^5.4.11"
+    "concurrently": "^10.1.0",
+    "dependency-cruiser": "^18.9.0",
+    "vitest": "^5.1.2"
   },
-  "allowScripts": {
-    "esbuild@0.21.5": true
-  }
+  "allowScripts": {}
 }

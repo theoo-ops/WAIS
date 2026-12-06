@@ -1,9 +1,0 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-wais-sky font-sans text-wais-ink antialiased; overscroll-behavior: none; }
-  input { @apply text-base; } /* 16px stops iOS zooming on focus */
-}
