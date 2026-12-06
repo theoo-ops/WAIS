@@ -5,7 +5,7 @@
 import { createUseCases } from '@wais/core';
 import { createApp } from '../adapters/inbound/http/index.js';
 import { PostgresPlayerRepository, PostgresProgressRepository, createPool, migrate } from '../adapters/outbound/postgres/index.js';
-import { SystemClock, UuidGenerator } from '../adapters/outbound/system/index.js';
+import { NodeTokenService, SystemClock, UuidGenerator } from '../adapters/outbound/system/index.js';
 
 /**
  * @param {{ databaseUrl: string, corsOrigins: string[], migrateOnStart?: boolean, poolMax?: number, pool?: import('pg').Pool, log?: Console }} config
@@ -18,6 +18,7 @@ export async function createContainer({ databaseUrl, corsOrigins, migrateOnStart
     progress: new PostgresProgressRepository(pool),
     clock: new SystemClock(),
     ids: new UuidGenerator(),
+    tokens: new NodeTokenService(),
   });
   const health = async () => {
     try {

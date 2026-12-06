@@ -25,9 +25,11 @@ export function validateAvatar(avatar) {
 }
 
 /**
- * @typedef {{ id: string, name: string, avatar: 'boy'|'girl', createdAt: number }} Player
+ * tokenHash: the fingerprint (hash) of the player's secret token, or null for a player made before tokens
+ * existed (that player claims one at its next session). The token itself is never stored.
+ * @typedef {{ id: string, name: string, avatar: 'boy'|'girl', createdAt: number, tokenHash: string|null }} Player
  * @returns {Player}
  */
-export function createPlayer({ id, name, avatar, createdAt }) {
-  return Object.freeze({ id, name: validateName(name), avatar: validateAvatar(avatar), createdAt });
+export function createPlayer({ id, name, avatar, createdAt, tokenHash = null }) {
+  return Object.freeze({ id, name: validateName(name), avatar: validateAvatar(avatar), createdAt, tokenHash });
 }

@@ -25,7 +25,7 @@ describe('player names', () => {
     expect(() => validateName(42)).toThrow(ValidationError);
   });
   it('createPlayer validates the avatar', () => {
-    expect(createPlayer({ id: 'x', name: 'Ana', avatar: 'girl', createdAt: 1 })).toEqual({ id: 'x', name: 'Ana', avatar: 'girl', createdAt: 1 });
+    expect(createPlayer({ id: 'x', name: 'Ana', avatar: 'girl', createdAt: 1 })).toEqual({ id: 'x', name: 'Ana', avatar: 'girl', createdAt: 1, tokenHash: null });
     expect(() => createPlayer({ id: 'x', name: 'Ana', avatar: 'cat', createdAt: 1 })).toThrow(ValidationError);
   });
 });

@@ -61,5 +61,6 @@ export function devFixture(params) {
   if (sync === 'offline') gateway = Object.fromEntries(Object.keys(local).map((k) => [k, fail(new GatewayError('network', 'Cannot reach the server'))]));
   if (sync === 'error') gateway = Object.fromEntries(Object.keys(local).map((k) => [k, fail(new GatewayError('rejected', 'nope', { status: 422, code: 'INVALID_INPUT' }))]));
   gateway.markSeen = () => {};
+  gateway.forgetPlayer = () => {};
   return { storage, gateway, screen: SCREENS.includes(params.get('screen')) ? params.get('screen') : 'map' };
 }

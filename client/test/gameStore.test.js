@@ -81,7 +81,7 @@ describe('game store', () => {
     await settle();
     const lostId = store.getState().playerId;
     const realSubmit = gateway.submitResult;
-    gateway.submitResult = async (id, ...rest) => (id === lostId ? Promise.reject(new GatewayError('rejected', 'Player not found', { status: 404, code: 'NOT_FOUND' })) : realSubmit(id, ...rest));
+    gateway.submitResult = async (key, ...rest) => (key.id === lostId ? Promise.reject(new GatewayError('rejected', 'Player not found', { status: 404, code: 'NOT_FOUND' })) : realSubmit(key, ...rest));
     store.submit('grocery', groceryRun);
     await settle(); await settle();
     const s = store.getState();
@@ -100,17 +100,61 @@ describe('game store', () => {
     expect(gateway.calls.length).toBe(before);
   });
 
-  it('New game keeps the old save until the new character is confirmed', async () => {
-    const { store, storage } = makeStore();
+  it('New game forgets the old player on this device at once (shared computers)', async () => {
+    const { store, storage, gateway } = makeStore();
+    gateway.forgetPlayer = vi.fn();
     store.confirmCharacter({ name: 'Ana', avatar: 'girl' });
     store.submit('grocery', groceryRun);
     await settle();
+    const anaId = store.getState().playerId;
     store.newGame();
-    expect(store.getState().game.player.name).toBe('');
-    expect(JSON.parse(storage.getItem(CACHE_KEY)).game.player.name).toBe('Ana');
+    expect(store.getState()).toMatchObject({ game: { player: { name: '' } }, playerId: null, pending: 0 });
+    expect(storage.getItem(CACHE_KEY)).toBeNull(); // a refresh now shows no Continue
+    expect(gateway.forgetPlayer).toHaveBeenCalledWith({ id: anaId, token: null });
+    expect(makeStore({ storage }).store.getState().game.player.name).toBe('');
     store.confirmCharacter({ name: 'Ben', avatar: 'boy' });
     await settle();
     expect(JSON.parse(storage.getItem(CACHE_KEY)).game).toMatchObject({ player: { name: 'Ben' }, xp: 0 });
+  });
+
+  describe('player token', () => {
+    /** The local gateway behind an API-like lock: create hands out a token, everything else needs it. */
+    function lockedGateway(storage = memoryStorage()) {
+      const gw = flakyGateway(storage);
+      const need = (fn) => async (key, ...rest) => {
+        if (key.token !== 'secret') throw new GatewayError('rejected', 'This player needs its token', { status: 401, code: 'UNAUTHORIZED' });
+        return fn(key, ...rest);
+      };
+      const create = gw.createPlayer;
+      gw.createPlayer = async (input) => ({ ...(await create(input)), token: 'secret' });
+      for (const k of ['startSession', 'getProgress', 'submitResult', 'dismissBrokeEvent']) gw[k] = need(gw[k]);
+      return gw;
+    }
+    it('keeps the token from create, caches it, and sends it after a refresh', async () => {
+      const storage = memoryStorage();
+      const gateway = lockedGateway();
+      const a = makeStore({ gateway, storage });
+      a.store.confirmCharacter({ name: 'Ana', avatar: 'girl' });
+      a.store.submit('grocery', groceryRun);
+      await settle();
+      expect(a.store.getState()).toMatchObject({ pending: 0, sync: { status: 'saved' } });
+      expect(JSON.parse(storage.getItem(CACHE_KEY)).token).toBe('secret');
+      expect(a.store.getState()).not.toHaveProperty('token'); // the UI never sees it
+      const b = makeStore({ gateway, storage });
+      await b.store.init();
+      expect(b.store.getState().game.completed).toEqual(['grocery']);
+    });
+    it('a player cached before tokens claims one from its next session', async () => {
+      const storage = memoryStorage();
+      const gateway = flakyGateway(storage);
+      const a = makeStore({ gateway, storage });
+      a.store.confirmCharacter({ name: 'Ana', avatar: 'girl' });
+      await settle();
+      const session = gateway.startSession;
+      gateway.startSession = async (key) => ({ ...(await session(key)), token: 'claimed' });
+      await makeStore({ gateway, storage }).store.init();
+      expect(JSON.parse(storage.getItem(CACHE_KEY)).token).toBe('claimed');
+    });
   });
 
   it('welcome back: from the cached save at once, then from the session', async () => {
@@ -136,7 +180,7 @@ describe('game store', () => {
     store.confirmCharacter({ name: 'Ana', avatar: 'girl' });
     await settle();
     store.markSeen();
-    expect(gateway.markSeen).toHaveBeenCalledWith(store.getState().playerId);
+    expect(gateway.markSeen).toHaveBeenCalledWith({ id: store.getState().playerId, token: null });
     expect(JSON.parse(storage.getItem(CACHE_KEY)).game.lastPlayed).toBe(12345);
   });
 

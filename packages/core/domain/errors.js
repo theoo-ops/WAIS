@@ -22,6 +22,11 @@ export class NotFoundError extends DomainError {
   constructor(message = 'Player not found') { super('NOT_FOUND', message); }
 }
 
+/** The request did not prove it may act as this player (missing or wrong player token). */
+export class UnauthorizedError extends DomainError {
+  constructor(message = 'This player needs its token') { super('UNAUTHORIZED', message); }
+}
+
 /** A result was sent for a place the player has not unlocked yet. */
 export class PlaceLockedError extends DomainError {
   constructor(place) { super('PLACE_LOCKED', `${place} is not unlocked yet`, { place }); }

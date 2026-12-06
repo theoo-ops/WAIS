@@ -26,6 +26,23 @@ export class LocalStoragePlayerRepository {
     writeMap(this.storage, PLAYERS, all);
     return structuredClone(player);
   }
+
+  async setTokenHash(id, tokenHash) {
+    const all = readMap(this.storage, PLAYERS);
+    if (!all[id] || all[id].tokenHash) return;
+    all[id] = { ...all[id], tokenHash };
+    writeMap(this.storage, PLAYERS, all);
+  }
+
+  /** Removes a player and its progress (Not you? / New game on a shared computer). */
+  async remove(id) {
+    const players = readMap(this.storage, PLAYERS);
+    const progress = readMap(this.storage, PROGRESS);
+    delete players[id];
+    delete progress[id];
+    writeMap(this.storage, PLAYERS, players);
+    writeMap(this.storage, PROGRESS, progress);
+  }
 }
 
 export class LocalStorageProgressRepository {

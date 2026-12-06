@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AWAY_MS, ConcurrencyError, NotFoundError, PlaceLockedError, ValidationError, createUseCases } from '../../index.js';
+import { AWAY_MS, ConcurrencyError, NotFoundError, PlaceLockedError, UnauthorizedError, ValidationError, createUseCases } from '../../index.js';
 import { FixedClock, createInMemoryDeps } from '../../testing/index.js';
 
 const SAFE = [true, false, false, true, false, true];
@@ -20,6 +20,41 @@ describe('use cases (in-memory adapters)', () => {
     clock = new FixedClock(Date.UTC(2026, 0, 1, 9));
     deps = createInMemoryDeps(clock);
     uc = createUseCases(deps);
+  });
+
+  describe('player tokens', () => {
+    it('CreatePlayer returns the token once and stores only its hash', async () => {
+      const { player, token } = await uc.createPlayer({ name: 'Ana', avatar: 'girl' });
+      expect(token).toBe('tok-1');
+      expect((await deps.players.findById(player.id)).tokenHash).toBe('hash:tok-1');
+    });
+    it('AuthenticatePlayer accepts the right token and refuses a missing or wrong one', async () => {
+      const { player, token } = await uc.createPlayer({ name: 'Ana', avatar: 'girl' });
+      await expect(uc.authenticatePlayer(player.id, token)).resolves.toBeUndefined();
+      await expect(uc.authenticatePlayer(player.id, undefined)).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(uc.authenticatePlayer(player.id, 'tok-999')).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(uc.authenticatePlayer('00000000-0000-4000-8000-00000000dead', token)).rejects.toBeInstanceOf(NotFoundError);
+    });
+    it('a player from before tokens is let through, then claims a token at its next session (once)', async () => {
+      await deps.players.create({ id: 'old-1', name: 'Old', avatar: 'boy', createdAt: 1, tokenHash: null });
+      await deps.progress.save({ ...(await import('../../index.js')).blankProgress('old-1') });
+      await expect(uc.authenticatePlayer('old-1', undefined)).resolves.toBeUndefined();
+      const first = await uc.startSession('old-1');
+      expect(first.token).toBeTruthy();
+      await expect(uc.authenticatePlayer('old-1', undefined)).rejects.toBeInstanceOf(UnauthorizedError);
+      await expect(uc.authenticatePlayer('old-1', first.token)).resolves.toBeUndefined();
+      expect((await uc.startSession('old-1')).token).toBeNull();
+    });
+    it('ImportLegacySave gives the new player a token too', async () => {
+      const { token } = await uc.importLegacySave({ player: { name: 'Ana', avatar: 'girl' }, completed: [] });
+      expect(token).toMatch(/^tok-/);
+    });
+    it('without a TokenService (browser-only mode) players have no token', async () => {
+      const local = createUseCases({ ...createInMemoryDeps(clock), tokens: undefined });
+      const { player, token } = await local.createPlayer({ name: 'Ana', avatar: 'girl' });
+      expect(token).toBeNull();
+      await expect(local.authenticatePlayer(player.id, undefined)).resolves.toBeUndefined();
+    });
   });
 
   it('refuses to wire an adapter that does not implement its port', () => {

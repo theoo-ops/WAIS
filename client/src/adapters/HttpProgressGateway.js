@@ -12,14 +12,17 @@ export function createHttpProgressGateway({ baseUrl, fetch: doFetch = globalThis
   const beacon = sendBeacon ?? (typeof navigator !== 'undefined' && navigator.sendBeacon ? navigator.sendBeacon.bind(navigator) : null);
   const playerPath = (id) => `/players/${encodeURIComponent(id)}`;
 
-  async function call(method, path, body) {
+  async function call(method, path, body, token) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     let res;
     try {
       res = await doFetch(`${root}${path}`, {
         method,
-        headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+        headers: {
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
       });
@@ -38,17 +41,21 @@ export function createHttpProgressGateway({ baseUrl, fetch: doFetch = globalThis
   return {
     createPlayer: ({ name, avatar }) => call('POST', '/players', { name, avatar }),
     importLegacySave: (save) => call('POST', '/players/import', { save }),
-    startSession: (id) => call('POST', `${playerPath(id)}/session`),
-    getProgress: async (id) => (await call('GET', `${playerPath(id)}/progress`)).progress,
-    submitResult: (id, place, input) => call('POST', `${playerPath(id)}/results/${encodeURIComponent(place)}`, input),
-    dismissBrokeEvent: async (id) => (await call('POST', `${playerPath(id)}/broke-seen`)).progress,
-    getFinalStats: async (id) => (await call('GET', `${playerPath(id)}/final-stats`)).finalStats,
-    markSeen(id) {
-      const url = `${root}${playerPath(id)}/seen`;
+    startSession: (key) => call('POST', `${playerPath(key.id)}/session`, undefined, key.token),
+    getProgress: async (key) => (await call('GET', `${playerPath(key.id)}/progress`, undefined, key.token)).progress,
+    submitResult: (key, place, input) => call('POST', `${playerPath(key.id)}/results/${encodeURIComponent(place)}`, input, key.token),
+    dismissBrokeEvent: async (key) => (await call('POST', `${playerPath(key.id)}/broke-seen`, undefined, key.token)).progress,
+    getFinalStats: async (key) => (await call('GET', `${playerPath(key.id)}/final-stats`, undefined, key.token)).finalStats,
+    markSeen(key) {
+      const url = `${root}${playerPath(key.id)}/seen`;
+      // A beacon cannot set headers, so the token rides in the body (text/plain JSON; the API parses it).
+      const body = JSON.stringify({ token: key.token ?? undefined });
       try {
-        if (beacon && beacon(url)) return;
-        doFetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+        if (beacon && beacon(url, body)) return;
+        doFetch(url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body }).catch(() => {});
       } catch { /* closing page: nothing to do */ }
     },
+    // The server copy stays, but without the token (now gone from this device) nobody can reach it.
+    forgetPlayer() {},
   };
 }

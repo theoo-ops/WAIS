@@ -4,6 +4,7 @@ import { ZodError } from 'zod';
 /** Domain error codes -> HTTP status. */
 export const STATUS_BY_CODE = Object.freeze({
   NOT_FOUND: 404,
+  UNAUTHORIZED: 401,
   PLACE_LOCKED: 409,
   INVARIANT: 409,
   CONFLICT: 409,

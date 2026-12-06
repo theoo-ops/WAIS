@@ -17,15 +17,23 @@ export function playerRepositoryContract({ describe, it, expect, beforeEach }, m
       expect(await repo.findById(ID)).toBeNull();
     });
 
-    it('stores and finds a player, keeping name, avatar and createdAt', async () => {
-      const player = { id: ID, name: 'Zoë 李', avatar: 'girl', createdAt: Date.UTC(2026, 0, 1) };
+    it('stores and finds a player, keeping name, avatar, createdAt and token hash', async () => {
+      const player = { id: ID, name: 'Zoë 李', avatar: 'girl', createdAt: Date.UTC(2026, 0, 1), tokenHash: 'a'.repeat(64) };
       await repo.create(player);
       expect(await repo.findById(ID)).toEqual(player);
     });
 
+    it('gives a tokenless (older) player a token hash once, and never replaces an existing one', async () => {
+      await repo.create({ id: ID, name: 'Ana', avatar: 'girl', createdAt: 1, tokenHash: null });
+      expect((await repo.findById(ID)).tokenHash).toBeNull();
+      await repo.setTokenHash(ID, 'b'.repeat(64));
+      await repo.setTokenHash(ID, 'c'.repeat(64));
+      expect((await repo.findById(ID)).tokenHash).toBe('b'.repeat(64));
+    });
+
     it('refuses to reuse an id', async () => {
-      await repo.create({ id: ID, name: 'A', avatar: 'boy', createdAt: 1 });
-      await expect(repo.create({ id: ID, name: 'B', avatar: 'boy', createdAt: 2 })).rejects.toThrow();
+      await repo.create({ id: ID, name: 'A', avatar: 'boy', createdAt: 1, tokenHash: null });
+      await expect(repo.create({ id: ID, name: 'B', avatar: 'boy', createdAt: 2, tokenHash: null })).rejects.toThrow();
     });
   });
 }
@@ -36,7 +44,7 @@ export function progressRepositoryContract({ describe, it, expect, beforeEach },
     let repos;
     beforeEach(async () => {
       repos = await makeRepos();
-      await repos.players.create({ id: ID, name: 'Ana', avatar: 'girl', createdAt: Date.UTC(2026, 0, 1) });
+      await repos.players.create({ id: ID, name: 'Ana', avatar: 'girl', createdAt: Date.UTC(2026, 0, 1), tokenHash: null });
     });
 
     it('returns null when there is no progress', async () => {

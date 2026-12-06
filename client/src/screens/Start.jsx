@@ -1,7 +1,9 @@
 import { Badge, Icon, Pill, useScreenFocus } from '../components/town.jsx';
 
 /** Screen 1 — Title. Rendered inside the shared <Scene> by App. */
-export default function Start({ canContinue, onStart, onContinue, onHowTo }) {
+/** savedName: the player whose game this device holds ('' for none). */
+export default function Start({ savedName, onStart, onContinue, onForget, onHowTo }) {
+  const canContinue = Boolean(savedName);
   const heading = useScreenFocus();
   return (
     <div className="absolute inset-x-0 top-14 flex flex-col items-center text-center">
@@ -31,6 +33,16 @@ export default function Start({ canContinue, onStart, onContinue, onHowTo }) {
         </Pill>
       </div>
       <Pill tone="coral" className="mt-3.5 h-[38px] min-w-[150px] text-[15px]" onClick={onHowTo}>How to Play?</Pill>
+      {canContinue && (
+        // Shared computers (school labs): the next person can drop the last player's game from this device.
+        <button
+          type="button"
+          onClick={onForget}
+          className="mt-3 max-w-[340px] rounded-full bg-white/80 px-3 py-1 font-body text-[12px] font-bold text-town-ink underline decoration-town-ink/40 underline-offset-2 transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-town-ink [overflow-wrap:anywhere]"
+        >
+          Not {savedName}? Remove this saved game
+        </button>
+      )}
     </div>
   );
 }

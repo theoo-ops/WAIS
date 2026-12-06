@@ -7,15 +7,21 @@
  * @typedef {import('@wais/core').toProgressDTO extends (...a: any) => infer R ? R : object} ProgressDTO
  * @typedef {{ id: string, name: string, avatar: 'boy'|'girl' }} PlayerDTO
  *
+ * A player is reached with its id and its secret token (handed out once, by createPlayer, importLegacySave, or
+ * startSession for a player saved before tokens existed). The id alone is not enough: the API answers 401.
+ * @typedef {{ id: string, token: string|null }} PlayerKey
+ *
  * @typedef {object} ProgressGateway
- * @property {(input: { name: string, avatar: string }) => Promise<{ player: PlayerDTO, progress: ProgressDTO }>} createPlayer
- * @property {(save: object) => Promise<{ player: PlayerDTO, progress: ProgressDTO }>} importLegacySave
- * @property {(playerId: string) => Promise<{ progress: ProgressDTO, welcomeBack: boolean }>} startSession
- * @property {(playerId: string) => Promise<ProgressDTO>} getProgress
- * @property {(playerId: string, place: string, input: object) => Promise<{ facts: object, progress: ProgressDTO }>} submitResult
- * @property {(playerId: string) => Promise<ProgressDTO>} dismissBrokeEvent
- * @property {(playerId: string) => Promise<object>} getFinalStats
- * @property {(playerId: string) => void} markSeen  Fire-and-forget; must work while the page is closing.
+ * @property {(input: { name: string, avatar: string }) => Promise<{ player: PlayerDTO, progress: ProgressDTO, token: string|null }>} createPlayer
+ * @property {(save: object) => Promise<{ player: PlayerDTO, progress: ProgressDTO, token: string|null }>} importLegacySave
+ * @property {(key: PlayerKey) => Promise<{ progress: ProgressDTO, welcomeBack: boolean, token: string|null }>} startSession
+ *           token: a new one only when this player had none yet
+ * @property {(key: PlayerKey) => Promise<ProgressDTO>} getProgress
+ * @property {(key: PlayerKey, place: string, input: object) => Promise<{ facts: object, progress: ProgressDTO }>} submitResult
+ * @property {(key: PlayerKey) => Promise<ProgressDTO>} dismissBrokeEvent
+ * @property {(key: PlayerKey) => Promise<object>} getFinalStats
+ * @property {(key: PlayerKey) => void} markSeen  Fire-and-forget; must work while the page is closing.
+ * @property {(key: PlayerKey) => void} forgetPlayer  This device is done with the player (shared computers).
  */
 
 /**
