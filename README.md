@@ -1,6 +1,6 @@
-# WAIS: Web-based Adventure Game for Interactive Skills
-
-![WAIS title screen](docs/screenshots/title.png)
+<p align="center">
+  <img src="docs/wais-banner@2x.png" alt="WAIS" width="2000">
+</p>
 
 ## Project Overview
 
