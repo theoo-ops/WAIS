@@ -209,22 +209,30 @@ two files, the composition roots `server/src/config/container.js` and `client/sr
 
 | Member | GitHub | Role |
 | --- | --- | --- |
-| Marylein L. Orquinaza | Marylein | Game design, story scenes and art |
-| Aaron | chapsuy | Gameplay fixes, UI and testing |
-| *(full name)* | Nigzzzz / theooo | Backend, architecture and deployment |
+| De Castro, Aaron Rovic D. | chapsuy | Game design, Story Scenes, QA |
+| Orquinaza, Marylein L. | yamahoera | Frontend, UI/UX, QA |
+| Perez, Gabriel Theodore D. | theooo | Backend, Architecture and Deployment |
 
 ### Contributions
 
-- **Marylein L. Orquinaza** built the chapters and their scenes: Chapters 1 to 6 and the Finale, the town map
+- **De Castro, Aaron Rovic D.** designed the chapters and their scenes: Chapters 1 to 6 and the Finale, the town map
   and its vehicles, the characters with their expressions, hands and shoes, the cafe and mall store designs, the
   running aspin, the "Before you start" guides, and the broke and welcome-back scenes.
-- **Aaron** improved gameplay and usability: the retry option for 0-star results, easier navigation buttons,
-  consistent option colors and icons, more choices in the seller chat, and fixes to character backgrounds and
-  badge positions.
-- **Nigzzzz (theooo)** converted the game into the full-stack hexagonal system: the shared core rules, the
-  Express API, the PostgreSQL database and migrations, server-side scoring, offline saving, player tokens and
-  privacy fixes, the Vercel and Neon deployment, music and sound effects, map replays, the Chapter 6 tax table
-  and timer, and the automated tests.
+- **Orquinaza, Marylein L.** created the frontend, the part of WAIS that players see and interact with, using
+  React, Vite and Tailwind CSS. She built the screens and connected them into one game flow: the title screen, How
+  to Play, Create Your Character, the prologue, the town map, each chapter's story and mini-game screens, the
+  Result screen, and the Finale with its final stats and certificate. She made the mini-game interfaces, including
+  the item-catching grocery run, the budget sliders and week planner, the phishing email inbox, the online-seller
+  chat, the bank savings and password screens, and the timed payslip quiz. As UI/UX lead she shaped the
+  Brightville look shared by every screen, with its colors, rounded fonts, buttons, cards and dialogs, along with
+  the XP bar, wallet and Bag, the star ratings and answer feedback, and simple navigation such as Back to Title and
+  Retry. She also made the game screen scale to fit laptops and phones, added keyboard controls, focus on each new
+  screen and reduced motion for players who turn animations down, and played through every chapter as QA to find
+  bugs, layout problems and confusing steps before release.
+- **Perez, Gabriel Theodore D.** converted the game into the full-stack hexagonal system: the shared core rules,
+  the Express API, the PostgreSQL database and migrations, server-side scoring, offline saving, player tokens and
+  privacy fixes, the Vercel and Neon deployment, music and sound effects, map replays, the Chapter 6 tax table and
+  timer, and the automated tests.
 
 ## Acknowledgements
 
